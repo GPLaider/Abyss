@@ -1,4 +1,4 @@
-import { Container, type TUI } from "@step-harness/pi-tui";
+import { Container, type TUI } from "@abyss/pi-tui";
 import { beforeAll, describe, expect, test, vi } from "vitest";
 import { ToolExecutionComponent } from "../../../src/ui/view/transcript/tool-execution.ts";
 import { InteractiveMode } from "../../../src/ui/interactive-mode.ts";

@@ -2,8 +2,8 @@
  * Shared utilities for compaction and branch summarization.
  */
 
-import type { AgentMessage } from "@step-harness/agent-core";
-import { contentText, type Message } from "@step-harness/providers";
+import type { AgentMessage } from "@abyss/agent-core";
+import { contentText, type Message } from "@abyss/providers";
 import { collectSkillReadResults } from "./skill-instructions.ts";
 
 /** File paths touched by a session branch or compaction range. */

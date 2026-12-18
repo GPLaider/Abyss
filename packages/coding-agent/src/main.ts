@@ -8,9 +8,9 @@
 import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { setCapabilityOverrides } from "@step-harness/pi-tui";
-import { type ImageContent, modelsAreEqual } from "@step-harness/providers";
-import { STEP_PROVIDER_ID } from "@step-harness/providers/step-provider";
+import { setCapabilityOverrides } from "@abyss/pi-tui";
+import { type ImageContent, modelsAreEqual } from "@abyss/providers";
+import { STEP_PROVIDER_ID } from "@abyss/providers/step-provider";
 import chalk from "chalk";
 import { type Args, type Mode, normalizeSessionName, parseArgs, printHelp } from "./cli/args.ts";
 import {
@@ -786,7 +786,7 @@ export interface MainOptions {
 	stdioModeFactory?: (runtimeHost: AgentSessionRuntimeHost) => Promise<void>;
 	/**
 	 * Startup UI selectors injected by the product shell (dependency inversion).
-	 * The interactive selectors live in @step-harness/cli; `prepareMain` calls
+	 * The interactive selectors live in @abyss/cli; `prepareMain` calls
 	 * them through this bag so this package never imports the shell. Absent when
 	 * coding-agent's own `main()` runs a non-interactive command.
 	 */
@@ -1478,10 +1478,10 @@ async function dispatchAppMode(
 			planReviewSurface: prep.parsed.planReviewSurface,
 		});
 	} else if (appMode === "interactive") {
-		// The interactive TUI moved to @step-harness/cli (S4-0). coding-agent's own
+		// The interactive TUI moved to @abyss/cli (S4-0). coding-agent's own
 		// main() no longer dispatches it; product shells construct InteractiveMode
 		// from the returned MainPreparation and run their own dispatch switch.
-		throw new Error("interactive mode moved to @step-harness/cli; coding-agent main() no longer dispatches the TUI");
+		throw new Error("interactive mode moved to @abyss/cli; coding-agent main() no longer dispatches the TUI");
 	} else {
 		const exitCode = await runPrintMode(runtimeHost, {
 			mode: toPrintOutputMode(appMode),

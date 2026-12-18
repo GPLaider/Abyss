@@ -1,4 +1,4 @@
-import { stripTerminalSequences, Text, visibleWidth } from "@step-harness/pi-tui";
+import { stripTerminalSequences, Text, visibleWidth } from "@abyss/pi-tui";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { TuiMainScreen } from "../../../packages/tui/src/tui-main-screen.ts";
 import { VirtualTerminal } from "../../../packages/tui/test/virtual-terminal.ts";

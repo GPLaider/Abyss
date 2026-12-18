@@ -77,7 +77,7 @@ Dependencies flow from product entry points toward foundational capabilities. Fo
 | Coding product | [coding-agent](packages/coding-agent/AGENTS.md) | Coding sessions, tool policies, extensions, orchestration, Step integrations, and themes | agent-core, providers, config, tui |
 | Application host | [apps/cli](apps/cli/AGENTS.md) | argv, startup composition, mode routing, process lifecycle, and interactive UI | coding-agent, agent-core, providers, config, tui, lark-adapter |
 
-- Register new workspaces in `pnpm-workspace.yaml`, root `package.json`, and `scripts/workspace-registry.json`. Use the `@step-harness/*` scope for new internal packages.
+- Register new workspaces in `pnpm-workspace.yaml`, root `package.json`, and `scripts/workspace-registry.json`. Use the `@abyss/*` scope for new internal packages.
 - Use public package entry points for cross-package calls. Do not depend on another package's `dist/` layout or bypass boundaries with deep source imports.
 - `packages/**` must not import `apps/**`. `packages/tui` must not depend on Agent, provider, session, or product code.
 - Put new model-vendor SDKs behind adapters in `packages/providers`; other external protocol SDKs go in their own isolated adapter package, such as `packages/lark-adapter`. Coding-product integrations such as MCP and plugins belong in `packages/coding-agent`, not the generic Agent Loop or rendering library.

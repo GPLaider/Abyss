@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { fauxAssistantMessage, fauxToolCall } from "@step-harness/providers";
+import { fauxAssistantMessage, fauxToolCall } from "@abyss/providers";
 import { Type } from "typebox";
 import { beforeAll, expect, it } from "vitest";
 import { getPlanFilePath } from "../../../src/features/plan-mode-tools.ts";

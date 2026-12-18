@@ -24,7 +24,7 @@
  */
 
 import { execFile } from "node:child_process";
-import type { AgentMessage } from "@step-harness/agent-core";
+import type { AgentMessage } from "@abyss/agent-core";
 import type { ExtensionAPI, ExtensionFactory } from "../core/extensions/types.ts";
 import { encodeEnvironmentValue } from "../step/system-prompt.ts";
 

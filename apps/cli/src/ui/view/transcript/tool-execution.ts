@@ -1,4 +1,4 @@
-import type { ToolDefinition, ToolRenderContext } from "@step-harness/coding-agent";
+import type { ToolDefinition, ToolRenderContext } from "@abyss/coding-agent";
 import {
 	convertToPng,
 	createAllToolDefinitions,
@@ -10,7 +10,7 @@ import {
 	replaceTabs,
 	type ToolName,
 	theme,
-} from "@step-harness/coding-agent";
+} from "@abyss/coding-agent";
 import {
 	Box,
 	type Component,
@@ -25,7 +25,7 @@ import {
 	truncateToWidth,
 	visibleWidth,
 	wrapTextWithAnsi,
-} from "@step-harness/pi-tui";
+} from "@abyss/pi-tui";
 import { RenderLineCache } from "./render-line-cache.ts";
 import { prependAfterTerminalSequences } from "./step-message.ts";
 import type { StepToolSpinnerState } from "./step-spinner.ts";

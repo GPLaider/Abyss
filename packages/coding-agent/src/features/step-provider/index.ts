@@ -9,7 +9,7 @@ import {
 	resolveStepProviderOptions,
 	type StepProviderOptions,
 	stepOpenAiBaseUrl,
-} from "@step-harness/providers/step-provider";
+} from "@abyss/providers/step-provider";
 import type { ExtensionAPI, InlineExtension, ProviderConfig } from "../../core/extensions/types.ts";
 
 // The Step provider's identity / OAuth / model-catalog core now lives in the providers
@@ -17,7 +17,7 @@ import type { ExtensionAPI, InlineExtension, ProviderConfig } from "../../core/e
 // of this path keep working unchanged. The extension-registration glue below stays in the
 // product package because it consumes coding-agent's ExtensionAPI / ProviderConfig, which
 // belong to the extension system, not the neutral providers layer (§10.4 C8 split).
-export * from "@step-harness/providers/step-provider";
+export * from "@abyss/providers/step-provider";
 
 /** Build the legacy provider config accepted by `pi.registerProvider()`. */
 export function createStepProviderConfig(options: StepProviderOptions = {}): ProviderConfig {

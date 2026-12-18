@@ -1,5 +1,5 @@
-import { type AgentMessage, convertToLlm as agentCoreConvertToLlm } from "@step-harness/agent-core";
-import { estimateTextTokens, fauxAssistantMessage, fauxToolCall } from "@step-harness/providers";
+import { type AgentMessage, convertToLlm as agentCoreConvertToLlm } from "@abyss/agent-core";
+import { estimateTextTokens, fauxAssistantMessage, fauxToolCall } from "@abyss/providers";
 import { afterEach, describe, expect, it } from "vitest";
 import {
 	type CompactionDetails,

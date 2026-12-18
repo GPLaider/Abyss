@@ -23,10 +23,10 @@ export default defineConfig({
 	},
 	resolve: {
 		alias: [
-			{ find: /^@step-harness\/telemetry$/, replacement: telemetrySrcIndex },
-			{ find: /^@step-harness\/agent-core$/, replacement: agentSrcIndex },
-			{ find: /^@step-harness\/providers$/, replacement: aiSrcIndex },
-			{ find: /^@step-harness\/providers\/compat$/, replacement: aiSrcCompat },
+			{ find: /^@abyss\/telemetry$/, replacement: telemetrySrcIndex },
+			{ find: /^@abyss\/agent-core$/, replacement: agentSrcIndex },
+			{ find: /^@abyss\/providers$/, replacement: aiSrcIndex },
+			{ find: /^@abyss\/providers\/compat$/, replacement: aiSrcCompat },
 		],
 	},
 });

@@ -1,4 +1,4 @@
-import type { Component, Container } from "@step-harness/pi-tui";
+import type { Component, Container } from "@abyss/pi-tui";
 
 interface TaskUpdateTranscriptState {
 	nextOrdinal: number;

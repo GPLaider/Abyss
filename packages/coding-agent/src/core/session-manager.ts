@@ -1,5 +1,5 @@
-import type { AgentMessage } from "@step-harness/agent-core";
-import { type ImageContent, type Message, type TextContent, type Usage, uuidv7 } from "@step-harness/providers";
+import type { AgentMessage } from "@abyss/agent-core";
+import { type ImageContent, type Message, type TextContent, type Usage, uuidv7 } from "@abyss/providers";
 import { randomUUID } from "crypto";
 import {
 	appendFileSync,

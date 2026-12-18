@@ -34,7 +34,7 @@ import {
 	readClipboardImagePath,
 	readClipboardText,
 	wslPathToPosix,
-} from "@step-harness/coding-agent";
+} from "@abyss/coding-agent";
 import type { RuntimeContext } from "./context.ts";
 import { handleEscape } from "./interrupt.ts";
 import { resolvePastedImages } from "./pasted-images.ts";
@@ -279,6 +279,18 @@ export function wireSubmitHandler(ctx: RuntimeContext): void {
 			const searchTerm = text.startsWith("/model ") ? text.slice(7).trim() : undefined;
 			ctx.editor.setText("");
 			await ctx.handleModelCommand(searchTerm);
+			return;
+		}
+		if (text === "/connect" || text.startsWith("/connect ")) {
+			const query = text.startsWith("/connect ") ? text.slice(9).trim() : undefined;
+			ctx.editor.setText("");
+			await ctx.handleConnectCommand(query);
+			return;
+		}
+		if (text === "/sudoprompt" || text.startsWith("/sudoprompt ")) {
+			const query = text.startsWith("/sudoprompt ") ? text.slice(12).trim() : undefined;
+			ctx.editor.setText("");
+			await ctx.handleSudoPromptCommand(query);
 			return;
 		}
 		if (text === "/effort" || text.startsWith("/effort ")) {

@@ -1,8 +1,8 @@
 import { execFileSync } from "node:child_process";
 import { renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { AgentTool } from "@step-harness/agent-core";
-import { fauxAssistantMessage, fauxThinking, fauxToolCall, type ImageContent } from "@step-harness/providers";
+import type { AgentTool } from "@abyss/agent-core";
+import { fauxAssistantMessage, fauxThinking, fauxToolCall, type ImageContent } from "@abyss/providers";
 import { Type } from "typebox";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AgentSessionRuntimeHost } from "../../src/core/agent-session-runtime.ts";

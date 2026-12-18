@@ -1,6 +1,6 @@
-import type { CompactionSummaryMessage } from "@step-harness/coding-agent";
-import { getMarkdownTheme, keyText, theme } from "@step-harness/coding-agent";
-import { Box, isIncrementalRenderDisabled, Markdown, type MarkdownTheme, Spacer, Text } from "@step-harness/pi-tui";
+import type { CompactionSummaryMessage } from "@abyss/coding-agent";
+import { getMarkdownTheme, keyText, theme } from "@abyss/coding-agent";
+import { Box, isIncrementalRenderDisabled, Markdown, type MarkdownTheme, Spacer, Text } from "@abyss/pi-tui";
 import { renderStepDialogFrame } from "../dialogs/step-dialog.ts";
 import { RenderLineCache } from "./render-line-cache.ts";
 
@@ -10,6 +10,7 @@ import { RenderLineCache } from "./render-line-cache.ts";
  */
 export class CompactionSummaryMessageComponent extends Box {
 	private expanded = false;
+	private readonly korean: boolean;
 	private message: CompactionSummaryMessage;
 	private markdownTheme: MarkdownTheme;
 	private readonly presentation: "native" | "step";
@@ -20,10 +21,11 @@ export class CompactionSummaryMessageComponent extends Box {
 	constructor(
 		message: CompactionSummaryMessage,
 		markdownTheme: MarkdownTheme = getMarkdownTheme(),
-		options: { presentation?: "native" | "step" } = {},
+		options: { korean?: boolean; presentation?: "native" | "step" } = {},
 	) {
 		super(1, 1, (t) => theme.bg("customMessageBg", t));
 		this.message = message;
+		this.korean = !!options.korean;
 		this.markdownTheme = markdownTheme;
 		this.presentation = options.presentation ?? "native";
 		this.updateDisplay();
@@ -45,12 +47,12 @@ export class CompactionSummaryMessageComponent extends Box {
 		this.clear();
 
 		const tokenStr = this.message.tokensBefore.toLocaleString();
-		const label = theme.fg("customMessageLabel", `\x1b[1m[compaction]\x1b[22m`);
+		const label = theme.fg("customMessageLabel", `\x1b[1m[${this.korean ? "대화 압축" : "compaction"}]\x1b[22m`);
 		this.addChild(new Text(label, 0, 0));
 		this.addChild(new Spacer(1));
 
 		if (this.expanded) {
-			const header = `**Compacted from ${tokenStr} tokens**\n\n`;
+			const header = this.korean ? `**압축 전 ${tokenStr} 토큰**\n\n` : `**Compacted from ${tokenStr} tokens**\n\n`;
 			this.addChild(
 				new Markdown(header + this.message.summary, 0, 0, this.markdownTheme, {
 					color: (text: string) => theme.fg("customMessageText", text),
@@ -59,9 +61,12 @@ export class CompactionSummaryMessageComponent extends Box {
 		} else {
 			this.addChild(
 				new Text(
-					theme.fg("customMessageText", `Compacted from ${tokenStr} tokens (`) +
+					theme.fg(
+						"customMessageText",
+						this.korean ? `압축 전 ${tokenStr} 토큰 (` : `Compacted from ${tokenStr} tokens (`,
+					) +
 						theme.fg("dim", keyText("app.tools.expand")) +
-						theme.fg("customMessageText", " to expand)"),
+						theme.fg("customMessageText", this.korean ? " 펼치기)" : " to expand)"),
 					0,
 					0,
 				),
@@ -78,12 +83,24 @@ export class CompactionSummaryMessageComponent extends Box {
 		}
 		const contentWidth = Math.max(1, safeWidth - 4);
 		const tokenStr = this.message.tokensBefore.toLocaleString();
-		const rows: string[] = [theme.fg("accent", theme.bold(`● Compaction · ${tokenStr} tokens`))];
+		const rows: string[] = [
+			theme.fg(
+				"accent",
+				theme.bold(this.korean ? `● 대화 압축 · 압축 전 ${tokenStr} 토큰` : `● Compaction · ${tokenStr} tokens`),
+			),
+		];
 		if (this.expanded) {
 			const markdown = this.children[this.children.length - 1];
 			if (markdown) rows.push(...trimRows(markdown.render(contentWidth)));
 		} else {
-			rows.push(theme.fg("muted", `Compacted from ${tokenStr} tokens (${keyText("app.tools.expand")} to expand)`));
+			rows.push(
+				theme.fg(
+					"muted",
+					this.korean
+						? `${keyText("app.tools.expand")} 요약 펼치기`
+						: `Compacted from ${tokenStr} tokens (${keyText("app.tools.expand")} to expand)`,
+				),
+			);
 		}
 		return this.stepCache.store(safeWidth, this.contentVersion, renderStepDialogFrame(rows, safeWidth));
 	}

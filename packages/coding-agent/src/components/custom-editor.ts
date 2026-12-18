@@ -1,4 +1,4 @@
-import { Editor, type EditorOptions, type EditorTheme, type TUI } from "@step-harness/pi-tui";
+import { Editor, type EditorOptions, type EditorTheme, type TUI } from "@abyss/pi-tui";
 import type { AppKeybinding, KeybindingsManager } from "../core/keybindings.ts";
 
 /**

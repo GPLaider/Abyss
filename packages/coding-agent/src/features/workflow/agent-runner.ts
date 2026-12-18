@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { ThinkingLevel } from "@step-harness/agent-core";
+import type { ThinkingLevel } from "@abyss/agent-core";
 import {
 	finalOutput,
 	isFailed,

@@ -1,4 +1,4 @@
-import type { AgentMessage, StreamFn } from "@step-harness/agent-core";
+import type { AgentMessage, StreamFn } from "@abyss/agent-core";
 import {
 	type AssistantMessage,
 	contentText,
@@ -6,8 +6,8 @@ import {
 	fauxAssistantMessage,
 	type RetryCallbacks,
 	type RetryPolicy,
-} from "@step-harness/providers";
-import type { Context, Model, SimpleStreamOptions, Usage } from "@step-harness/providers/compat";
+} from "@abyss/providers";
+import type { Context, Model, SimpleStreamOptions, Usage } from "@abyss/providers/compat";
 import { describe, expect, it, vi } from "vitest";
 import {
 	type CompactionPreparation,

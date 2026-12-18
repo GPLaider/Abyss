@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { type Context, fauxAssistantMessage, fauxToolCall } from "@step-harness/providers";
+import { type Context, fauxAssistantMessage, fauxToolCall } from "@abyss/providers";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createStepTasksExtension } from "../../src/features/step-tasks.ts";
 import { STEP_TASK_STATE_MESSAGE } from "../../src/features/step-tasks-context.ts";

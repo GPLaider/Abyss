@@ -1,4 +1,4 @@
-import type { AuthResult } from "@step-harness/providers";
+import type { AuthResult } from "@abyss/providers";
 import { APP_NAME } from "../config.ts";
 import type { Args } from "./args.ts";
 

@@ -1,7 +1,7 @@
 import { basename, dirname, isAbsolute, relative, resolve as resolvePath, sep } from "node:path";
-import type { AgentTool } from "@step-harness/agent-core";
-import { Text } from "@step-harness/pi-tui";
-import type { Api, ImageContent, Model, TextContent } from "@step-harness/providers";
+import type { AgentTool } from "@abyss/agent-core";
+import { Text } from "@abyss/pi-tui";
+import type { Api, ImageContent, Model, TextContent } from "@abyss/providers";
 import { constants } from "fs";
 import { access as fsAccess, readFile as fsReadFile } from "fs/promises";
 import { type Static, Type } from "typebox";

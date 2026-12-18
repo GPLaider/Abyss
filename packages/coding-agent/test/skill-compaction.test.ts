@@ -1,5 +1,5 @@
 import { dirname } from "node:path";
-import { fauxAssistantMessage, fauxToolCall, type Message } from "@step-harness/providers";
+import { fauxAssistantMessage, fauxToolCall, type Message } from "@abyss/providers";
 import { afterEach, describe, expect, it } from "vitest";
 import { buildSessionContext } from "../src/core/session-manager.ts";
 import { createSyntheticSourceInfo } from "../src/core/source-info.ts";

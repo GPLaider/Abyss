@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { type Context, fauxAssistantMessage, fauxToolCall } from "@step-harness/providers";
+import { type Context, fauxAssistantMessage, fauxToolCall } from "@abyss/providers";
 import { afterEach, describe, expect, it } from "vitest";
 import {
 	REPEAT_NOTICE_PREFIX,

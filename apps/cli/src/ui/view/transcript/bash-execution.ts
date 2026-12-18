@@ -16,7 +16,7 @@ import {
 	theme,
 	truncateTail,
 	truncateToVisualLines,
-} from "@step-harness/coding-agent";
+} from "@abyss/coding-agent";
 import {
 	Container,
 	isIncrementalRenderDisabled,
@@ -27,7 +27,7 @@ import {
 	truncateToWidth,
 	visibleWidth,
 	wrapTextWithAnsi,
-} from "@step-harness/pi-tui";
+} from "@abyss/pi-tui";
 import { RenderLineCache } from "./render-line-cache.ts";
 
 // Preview line limit when not expanded (matches tool execution behavior)

@@ -5,7 +5,7 @@ import {
 	truncateToWidth,
 	visibleWidth,
 	wrapTextWithAnsi,
-} from "@step-harness/pi-tui";
+} from "@abyss/pi-tui";
 import type { ExtensionCommandContext } from "../../core/extensions/types.ts";
 import type { Keybinding, KeybindingsManager } from "../../core/keybindings.ts";
 import { formatKeyText } from "../../render/keybinding-hints.ts";

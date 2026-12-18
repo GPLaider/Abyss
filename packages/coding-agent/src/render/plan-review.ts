@@ -9,7 +9,7 @@
  * safe to load from the plan extension, which also runs headless.
  */
 
-import type { AgentToolResult } from "@step-harness/agent-core";
+import type { AgentToolResult } from "@abyss/agent-core";
 import {
 	type Component,
 	type Focusable,
@@ -20,7 +20,7 @@ import {
 	truncateToWidth,
 	visibleWidth,
 	wrapTextWithAnsi,
-} from "@step-harness/pi-tui";
+} from "@abyss/pi-tui";
 import type { ToolRenderResultOptions } from "../core/extensions/types.ts";
 import { getMarkdownTheme, type Theme } from "../theme/theme.ts";
 import { formatKeyText } from "./keybinding-hints.ts";

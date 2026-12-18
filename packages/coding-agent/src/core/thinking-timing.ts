@@ -11,7 +11,7 @@
  * readers accept both names.
  */
 
-import type { AgentEvent } from "@step-harness/agent-core";
+import type { AgentEvent } from "@abyss/agent-core";
 import type { AgentSessionEvent } from "./agent-session.ts";
 import type { SessionEntry } from "./session-manager.ts";
 

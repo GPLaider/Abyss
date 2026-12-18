@@ -1,5 +1,5 @@
-import type { AgentToolResult } from "@step-harness/agent-core";
-import { type Component, stripTerminalSequences, truncateToWidth, wrapTextWithAnsi } from "@step-harness/pi-tui";
+import type { AgentToolResult } from "@abyss/agent-core";
+import { type Component, stripTerminalSequences, truncateToWidth, wrapTextWithAnsi } from "@abyss/pi-tui";
 import type { ToolRenderContext, ToolRenderResultOptions } from "../../core/extensions/types.ts";
 import { keyHint } from "../../render/keybinding-hints.ts";
 import type { Theme } from "../../theme/theme.ts";

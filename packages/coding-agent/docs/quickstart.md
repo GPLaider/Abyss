@@ -7,7 +7,7 @@ This page gets you from install to a useful first step session.
 Step is distributed as an npm package:
 
 ```bash
-npm install -g --ignore-scripts @step-harness/coding-agent
+npm install -g --ignore-scripts @abyss/coding-agent
 ```
 
 `--ignore-scripts` disables dependency lifecycle scripts during install. Step does not require install scripts for normal npm installs.
@@ -18,16 +18,16 @@ Use the package manager that installed step. The curl installer uses npm globall
 
 ```bash
 # curl installer or npm install -g
-npm uninstall -g @step-harness/coding-agent
+npm uninstall -g @abyss/coding-agent
 
 # pnpm
-pnpm remove -g @step-harness/coding-agent
+pnpm remove -g @abyss/coding-agent
 
 # Yarn
-yarn global remove @step-harness/coding-agent
+yarn global remove @abyss/coding-agent
 
 # Bun
-bun uninstall -g @step-harness/coding-agent
+bun uninstall -g @abyss/coding-agent
 ```
 
 Uninstalling step leaves settings, credentials, sessions, and installed step packages in `~/.stepcode/agent/`.

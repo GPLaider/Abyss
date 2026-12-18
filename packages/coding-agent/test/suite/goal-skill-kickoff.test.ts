@@ -1,7 +1,7 @@
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fauxAssistantMessage } from "@step-harness/providers/compat";
+import { fauxAssistantMessage } from "@abyss/providers/compat";
 import { afterEach, describe, expect, it } from "vitest";
 import { readSavedSkillInstructions } from "../../src/core/compaction/skill-instructions.ts";
 import { createSyntheticSourceInfo } from "../../src/core/source-info.ts";

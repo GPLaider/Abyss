@@ -8,7 +8,7 @@ import type {
 	ToolResultMessage,
 	Usage,
 	UserMessage,
-} from "@step-harness/providers";
+} from "@abyss/providers";
 import { describe, expect, it } from "vitest";
 import {
 	cutTextWithSalientLines,

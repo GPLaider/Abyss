@@ -1,4 +1,4 @@
-import { DynamicBorder, keyHint, rawKeyHint, theme } from "@step-harness/coding-agent";
+import { DynamicBorder, keyHint, rawKeyHint, theme } from "@abyss/coding-agent";
 import {
 	Container,
 	type Focusable,
@@ -10,8 +10,8 @@ import {
 	type SelectListLayoutOptions,
 	Spacer,
 	Text,
-} from "@step-harness/pi-tui";
-import type { ApiKeyAuth, AuthCheck, OAuthAuth } from "@step-harness/providers";
+} from "@abyss/pi-tui";
+import type { ApiKeyAuth, AuthCheck, OAuthAuth } from "@abyss/providers";
 import { renderStepDialogFrame, splitStepDialogTitle } from "./step-dialog.ts";
 
 export type AuthSelectorProvider = {

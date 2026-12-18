@@ -11,7 +11,7 @@ import {
 	type TUI,
 	truncateToWidth,
 	visibleWidth,
-} from "@step-harness/pi-tui";
+} from "@abyss/pi-tui";
 import type { ExtensionCommandContext } from "../../core/extensions/types.ts";
 import type { KeybindingsManager } from "../../core/keybindings.ts";
 import { DynamicBorder } from "../../render/dynamic-border.ts";

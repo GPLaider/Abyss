@@ -1,5 +1,5 @@
 import { appendFileSync } from "node:fs";
-import { fauxAssistantMessage, fauxProvider } from "@step-harness/providers";
+import { fauxAssistantMessage, fauxProvider } from "@abyss/providers";
 import type { ExtensionAPI } from "../../src/core/extensions/types.ts";
 
 /** Offline provider for the real CLI completion-check tests. */

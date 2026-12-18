@@ -1,6 +1,6 @@
 /** Step-only slash command adapters built on Pi's public extension actions. */
 
-import type { Message } from "@step-harness/providers";
+import type { Message } from "@abyss/providers";
 import type { ExtensionAPI, ExtensionCommandContext, RegisteredCommand } from "../core/extensions/types.ts";
 import { convertToLlm } from "../core/messages.ts";
 import { sessionEntryToContextMessages } from "../core/session-manager.ts";

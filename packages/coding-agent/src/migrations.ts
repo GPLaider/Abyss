@@ -1,7 +1,7 @@
 /**
  * Startup migrations wrapper.
  *
- * The migration mechanics now live in `@step-harness/config`. This module keeps
+ * The migration mechanics now live in `@abyss/config`. This module keeps
  * the coding-agent public surface (`runMigrations`, `showDeprecationWarnings`,
  * `migrateAuthToAuthJson`, `migrateSessionsFromAgentRoot`, `MigrationPathOptions`)
  * unchanged while supplying the Step-specific defaults (storage context / agent
@@ -13,7 +13,7 @@ import {
 	migrateSessionsFromAgentRoot as migrateSessionsFromAgentRootCore,
 	runMigrations as runMigrationsCore,
 	showDeprecationWarnings,
-} from "@step-harness/config";
+} from "@abyss/config";
 import { CONFIG_DIR_NAME, getAgentDir } from "./config.ts";
 import { migrateKeybindingsConfig } from "./core/keybindings.ts";
 import { isStepStorageContext, resolveStepAgentDir } from "./step/environment.ts";

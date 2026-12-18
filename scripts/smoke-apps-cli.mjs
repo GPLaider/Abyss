@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-// Real-entry smoke for @step-harness/cli.
+// Real-entry smoke for @abyss/cli.
 //
 // apps/cli/src/main.ts is now the product entry (not the S0 skeleton), so the
 // former "import main() and expect it to throw 'not implemented'" probe is gone:
@@ -30,10 +30,10 @@ import { fileURLToPath } from "node:url";
 
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(scriptDirectory, "..");
-const entryPath = join(repoRoot, "apps/cli/src/main.ts");
+const entryPath = join(repoRoot, "apps/cli/src/abyss.ts");
 const rootConfigPath = join(repoRoot, "tsconfig.json");
 
-const workingDirectory = mkdtempSync(join(tmpdir(), "step-harness-apps-cli-smoke-"));
+const workingDirectory = mkdtempSync(join(tmpdir(), "abyss-apps-cli-smoke-"));
 const results = [];
 
 function binaryPath(command) {

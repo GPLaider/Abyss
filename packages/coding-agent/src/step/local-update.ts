@@ -4,7 +4,7 @@ import { access, cp, mkdir, mkdtemp, readdir, readFile, realpath, rename, rm, wr
 import os from "node:os";
 import path from "node:path";
 import process from "node:process";
-import { childEnvironment } from "@step-harness/agent-core";
+import { childEnvironment } from "@abyss/agent-core";
 import lockfile from "proper-lockfile";
 import type { ExtensionUIContext } from "../core/extensions/types.ts";
 import { spawnProcess, waitForChildProcess } from "../utils/child-process.ts";

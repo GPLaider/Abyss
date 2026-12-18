@@ -1,4 +1,4 @@
-import { fauxAssistantMessage, fauxToolCall } from "@step-harness/providers";
+import { fauxAssistantMessage, fauxToolCall } from "@abyss/providers";
 import { describe, expect, it } from "vitest";
 import {
 	applyLiveContext,

@@ -5,8 +5,8 @@
  *   calls/results and user `!` bash executions
  */
 
-import { type AgentMessage, formatRetainedUserMessages, readCommandExecutionOutcome } from "@step-harness/agent-core";
-import { contentText, estimateTextTokens, type SkillInvocation, textUtf8ByteLength } from "@step-harness/providers";
+import { type AgentMessage, formatRetainedUserMessages, readCommandExecutionOutcome } from "@abyss/agent-core";
+import { contentText, estimateTextTokens, type SkillInvocation, textUtf8ByteLength } from "@abyss/providers";
 import { redactSecretString } from "../../step/secret-redaction.ts";
 import { parseSkillBlock } from "../../utils/skill-block.ts";
 

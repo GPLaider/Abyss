@@ -11,7 +11,7 @@
  * {@link resolveCompactionThreshold}.
  */
 
-import { CONTEXT_SAFETY_TOKENS } from "@step-harness/providers";
+import { CONTEXT_SAFETY_TOKENS } from "@abyss/providers";
 
 export type CompactionTriggerPolicy = "v2" | "legacy";
 

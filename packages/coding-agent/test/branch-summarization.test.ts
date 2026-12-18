@@ -1,11 +1,11 @@
-import type { StreamFn } from "@step-harness/agent-core";
+import type { StreamFn } from "@abyss/agent-core";
 import {
 	type AssistantMessage,
 	createAssistantMessageEventStream,
 	fauxAssistantMessage,
 	type Model,
 	type SimpleStreamOptions,
-} from "@step-harness/providers";
+} from "@abyss/providers";
 import { describe, expect, it } from "vitest";
 import { generateBranchSummary } from "../src/core/compaction/index.ts";
 import type { SessionEntry } from "../src/core/session-manager.ts";

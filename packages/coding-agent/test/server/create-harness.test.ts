@@ -7,9 +7,9 @@ import {
 	type Result,
 	Session,
 	type ShellExecOptions,
-} from "@step-harness/agent-core";
-import { NodeExecutionEnv } from "@step-harness/agent-core/node";
-import { createModels } from "@step-harness/providers";
+} from "@abyss/agent-core";
+import { NodeExecutionEnv } from "@abyss/agent-core/node";
+import { createModels } from "@abyss/providers";
 import { Type } from "typebox";
 import { describe, expect, test, vi } from "vitest";
 import {

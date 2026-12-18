@@ -1,4 +1,4 @@
-import type { AssistantMessage, ToolResultMessage, Usage, UserMessage } from "@step-harness/providers";
+import type { AssistantMessage, ToolResultMessage, Usage, UserMessage } from "@abyss/providers";
 import { describe, expect, it } from "vitest";
 import {
 	type EffectiveLaneConfiguration,

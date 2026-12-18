@@ -6,7 +6,7 @@
  * and schedules the optional autopilot continuation after a failed run.
  */
 
-import type { AgentMessage } from "@step-harness/agent-core";
+import type { AgentMessage } from "@abyss/agent-core";
 import type {
 	AgentEndEvent,
 	ExtensionContext,

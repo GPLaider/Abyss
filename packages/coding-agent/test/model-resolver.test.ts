@@ -1,10 +1,10 @@
 import { mkdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { Agent } from "@step-harness/agent-core";
-import type { Model } from "@step-harness/providers";
-import { streamSimple } from "@step-harness/providers/compat";
-import { getBuiltinModels, getBuiltinProviders } from "@step-harness/providers/providers/all";
+import { Agent } from "@abyss/agent-core";
+import type { Model } from "@abyss/providers";
+import { streamSimple } from "@abyss/providers/compat";
+import { getBuiltinModels, getBuiltinProviders } from "@abyss/providers/providers/all";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { AgentSession } from "../src/core/agent-session.ts";
 import { AuthStorage } from "../src/core/auth-storage.ts";

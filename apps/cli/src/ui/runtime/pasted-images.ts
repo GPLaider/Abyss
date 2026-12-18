@@ -18,8 +18,8 @@
  * reset + read.
  */
 
-import { imageFileToContent } from "@step-harness/coding-agent";
-import type { ImageContent } from "@step-harness/providers";
+import { imageFileToContent } from "@abyss/coding-agent";
+import type { ImageContent } from "@abyss/providers";
 
 /** Matches the `[Image #N]` placeholders inserted on paste. */
 const IMAGE_PLACEHOLDER_REGEX = /\[Image #(\d+)\]/g;

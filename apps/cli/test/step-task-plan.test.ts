@@ -1,5 +1,5 @@
-import type { ExtensionAPI, ExtensionContext, ToolDefinition } from "@step-harness/coding-agent";
-import { Container, stripTerminalSequences, type TUI, visibleWidth } from "@step-harness/pi-tui";
+import type { ExtensionAPI, ExtensionContext, ToolDefinition } from "@abyss/coding-agent";
+import { Container, stripTerminalSequences, type TUI, visibleWidth } from "@abyss/pi-tui";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createStepTasksExtension } from "../../../packages/coding-agent/src/features/step-tasks.ts";
 import { initTheme, theme } from "../../../packages/coding-agent/src/theme/theme.ts";

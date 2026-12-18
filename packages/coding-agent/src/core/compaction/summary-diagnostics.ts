@@ -1,5 +1,5 @@
-import type { AssistantMessage, Context, Model, RetryPolicy, SimpleStreamOptions } from "@step-harness/providers";
-import { estimateTextTokens } from "@step-harness/providers";
+import type { AssistantMessage, Context, Model, RetryPolicy, SimpleStreamOptions } from "@abyss/providers";
+import { estimateTextTokens } from "@abyss/providers";
 import { redactSecretString } from "../../step/secret-redaction.ts";
 
 /** Per-attempt numeric and status telemetry recorded across retries and degradations. */

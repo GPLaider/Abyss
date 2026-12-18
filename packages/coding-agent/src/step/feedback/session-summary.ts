@@ -15,7 +15,7 @@
 import { createReadStream } from "node:fs";
 import fs from "node:fs/promises";
 import { createInterface } from "node:readline";
-import type { Usage } from "@step-harness/providers";
+import type { Usage } from "@abyss/providers";
 import type { SessionEntry } from "../../core/session-manager.ts";
 import { LEGACY_THINKING_TIMING_ENTRY_TYPE, THINKING_TIMING_ENTRY_TYPE } from "../../core/thinking-timing.ts";
 import { isToolCommandFailure } from "../../core/tools/command-outcome.ts";

@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { fauxAssistantMessage, fauxToolCall } from "@step-harness/providers";
+import { fauxAssistantMessage, fauxToolCall } from "@abyss/providers";
 import { Type } from "typebox";
 import { expect, it, vi } from "vitest";
 import type { SystemPromptProduct } from "../../../src/core/system-prompt.ts";

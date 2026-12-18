@@ -1,1 +1,1 @@
-export const CLI_PACKAGE_NAME = "@step-harness/cli";
+export const CLI_PACKAGE_NAME = "@abyss/cli";

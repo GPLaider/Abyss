@@ -1,4 +1,4 @@
-import { visibleWidth } from "@step-harness/pi-tui";
+import { visibleWidth } from "@abyss/pi-tui";
 import QRCode from "qrcode";
 import { describe, expect, it, vi } from "vitest";
 import { createLarkPairingView } from "../src/ui/view/dialogs/lark-pairing.ts";

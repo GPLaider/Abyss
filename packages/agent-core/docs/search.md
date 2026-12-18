@@ -145,7 +145,7 @@ import {
   type SessionSearch,
   type SessionSearchHit,
   type SessionSearchOptions,
-} from "@step-harness/agent-core";
+} from "@abyss/agent-core";
 
 // JSONL-backed code can provide this locally from existing JSONL list/load helpers.
 async function* jsonlReadables(jsonl: JsonlSessionRepoOptions, options: { cwd?: string } = {}) {

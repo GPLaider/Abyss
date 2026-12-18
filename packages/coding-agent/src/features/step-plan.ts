@@ -12,7 +12,7 @@
  */
 
 import { existsSync, readFileSync } from "node:fs";
-import type { AgentMessage } from "@step-harness/agent-core";
+import type { AgentMessage } from "@abyss/agent-core";
 import type { EventBus } from "../core/event-bus.ts";
 import type {
 	ExtensionAPI,

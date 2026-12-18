@@ -13,7 +13,8 @@
 // The InteractiveMode options type is described by coding-agent (so MainOptions
 // can carry a Pick of it without a reverse dependency); re-export it here so the
 // shell's dispatch construction can reference it through the door.
-export type { InteractiveModeOptions } from "@step-harness/coding-agent";
+export type { InteractiveModeOptions } from "@abyss/coding-agent";
+export { AbyssControls } from "./abyss-chat.ts";
 export { selectConfig } from "./config-selector.ts";
 export { InteractiveMode } from "./interactive-mode.ts";
 export { createLarkConnectionExtension } from "./runtime/lark-connection.ts";
@@ -26,5 +27,4 @@ export {
 	showStartupSelector,
 	startStartupTui,
 } from "./startup-ui.ts";
-
 export { showUsagePanel, usagePresentationRows } from "./view/dialogs/usage-panel.ts";

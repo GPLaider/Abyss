@@ -10,7 +10,7 @@ import { build } from "esbuild";
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(scriptDir, "..");
 const codingAgentDir = join(repoRoot, "packages", "coding-agent");
-// The process entry moved to the @step-harness/cli app (S3). The bundle's `step`
+// The process entry moved to the @abyss/cli app (S3). The bundle's `step`
 // entry is that app's compiled main; the `index` library entry stays here. The
 // package directory is parameterised so a future move only touches this const.
 const appEntryDir = join(repoRoot, "apps", "cli");
@@ -175,15 +175,14 @@ function outputBytes(metafiles) {
 	);
 }
 
-// The bundle's `step` entry is the compiled app. Compile it here (against the
+// The bundle's `abyss` entry is the compiled app. Compile it here (against the
 // coding-agent dist produced by build:unbundled) so coding-agent's `build`
-// stays self-contained despite the entry now living in the app package. Always
-// rebuild rather than trusting a pre-existing dist/main.js: a stale app compile
-// from an earlier checkout would otherwise be baked into the bundle.
+// stays self-contained despite the entry now living in the app package.
+execFileSync("npm", ["--prefix", appEntryDir, "run", "clean"], { stdio: "inherit", cwd: repoRoot });
 execFileSync("npm", ["--prefix", appEntryDir, "run", "build"], { stdio: "inherit", cwd: repoRoot });
 
 for (const entry of [
-	join(appEntryDistDir, "main.js"),
+	join(appEntryDistDir, "abyss.js"),
 	join(codingAgentDistDir, "index.js"),
 	join(codingAgentDistDir, "utils", "image-resize-worker.js"),
 ]) {
@@ -199,7 +198,7 @@ const mainResult = await build({
 	...commonBuildOptions(),
 	entryNames: "[name]",
 	entryPoints: {
-		step: join(appEntryDistDir, "main.js"),
+		abyss: join(appEntryDistDir, "abyss.js"),
 		index: join(codingAgentDistDir, "index.js"),
 	},
 	outdir: bundleDir,
@@ -238,7 +237,7 @@ const sessionIndexResult = await build({
 	splitting: false,
 });
 validateExternalImports([sessionIndexResult.metafile]);
-chmodSync(join(bundleDir, "step.js"), 0o755);
+chmodSync(join(bundleDir, "abyss.js"), 0o755);
 
 const files = new Set([...Object.keys(mainResult.metafile.outputs), ...Object.keys(lazyResult.metafile.outputs), ...Object.keys(activityResult.metafile.outputs), ...Object.keys(sessionIndexResult.metafile.outputs)]).size;
 const mib = outputBytes([mainResult.metafile, lazyResult.metafile, activityResult.metafile, sessionIndexResult.metafile]) / (1024 * 1024);

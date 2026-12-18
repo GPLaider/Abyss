@@ -24,7 +24,7 @@ import type {
 	AgentTool,
 	PrepareNextTurnContext,
 	ThinkingLevel,
-} from "@step-harness/agent-core";
+} from "@abyss/agent-core";
 import {
 	classifyIncompleteAssistantTurn,
 	contentBlocks,
@@ -34,7 +34,7 @@ import {
 	type IncompleteTurnReason,
 	isIncompleteAssistantTurn,
 	isTruncatedWithoutOutput,
-} from "@step-harness/providers";
+} from "@abyss/providers";
 import type {
 	AssistantMessage,
 	AuthResult,
@@ -47,7 +47,7 @@ import type {
 	TextContent,
 	ToolResultMessage,
 	Usage,
-} from "@step-harness/providers/compat";
+} from "@abyss/providers/compat";
 import {
 	clampThinkingLevel,
 	cleanupSessionResources,
@@ -60,7 +60,7 @@ import {
 	type RetryCallbacks,
 	resetApiProviders,
 	streamSimple,
-} from "@step-harness/providers/compat";
+} from "@abyss/providers/compat";
 import { getAgentDir } from "../config.ts";
 import { AUTO_RESUME_PROMPT } from "../step/permissions.ts";
 import { redactSecretString } from "../step/secret-redaction.ts";

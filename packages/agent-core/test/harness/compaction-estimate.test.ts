@@ -1,4 +1,4 @@
-import type { AssistantMessage } from "@step-harness/providers";
+import type { AssistantMessage } from "@abyss/providers";
 import { describe, expect, it } from "vitest";
 import { estimateTokens } from "../../src/harness/compaction/compaction.ts";
 import { estimateMessageTokens } from "../../src/harness/compaction/projection-content.ts";

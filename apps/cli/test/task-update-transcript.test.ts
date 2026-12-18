@@ -1,4 +1,4 @@
-import { Container, Text } from "@step-harness/pi-tui";
+import { Container, Text } from "@abyss/pi-tui";
 import { describe, expect, it } from "vitest";
 import {
 	keepLatestTaskUpdateResult,

@@ -1,5 +1,5 @@
-import { APP_TITLE, initTheme, SessionManager } from "@step-harness/coding-agent";
-import { Container } from "@step-harness/pi-tui";
+import { APP_TITLE, initTheme, SessionManager } from "@abyss/coding-agent";
+import { Container } from "@abyss/pi-tui";
 import { describe, expect, it, vi } from "vitest";
 import { InteractiveMode } from "../src/ui/interactive-mode.ts";
 

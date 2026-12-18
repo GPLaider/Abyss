@@ -10,16 +10,9 @@
  * nothing is appended anywhere. This module owns the panel and that history.
  */
 
-import type { Component, KeybindingsManager, TUI } from "@step-harness/pi-tui";
-import {
-	getKeybindings,
-	Loader,
-	matchesKey,
-	truncateToWidth,
-	visibleWidth,
-	wrapTextWithAnsi,
-} from "@step-harness/pi-tui";
-import type { AssistantMessage, Message } from "@step-harness/providers";
+import type { Component, KeybindingsManager, TUI } from "@abyss/pi-tui";
+import { getKeybindings, Loader, matchesKey, truncateToWidth, visibleWidth, wrapTextWithAnsi } from "@abyss/pi-tui";
+import type { AssistantMessage, Message } from "@abyss/providers";
 import type { Theme } from "../theme/theme.ts";
 
 /** Marks the side question in telemetry and in the prompt; never a session entry. */

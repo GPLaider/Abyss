@@ -1,6 +1,6 @@
 # packages/coding-agent
 
-Inherits the [root rules](../../AGENTS.md). This package is `@step-harness/coding-agent`; it composes the generic runtime into the coding product. Keep package guidance in this file, with subdirectory responsibilities and constraints described below.
+Inherits the [root rules](../../AGENTS.md). This package is `@abyss/coding-agent`; it composes the generic runtime into the coding product. Keep package guidance in this file, with subdirectory responsibilities and constraints described below.
 
 ## Responsibilities and entry points
 
@@ -68,6 +68,7 @@ Features connect through existing extension and session-event interfaces. Reuse 
 
 ## Session, tool, and feature constraints
 
+- Preserve optional cache duration splits on request completion. Test observer changes with `test/sdk-stream-options.test.ts`.
 - Distinguish `agent_end` from `agent_settled`, which includes retry / compaction recovery. Background delivery, goal continuation, and final completion use full settlement semantics.
 - Propagate cancellation through model requests, retry waits, and automatic compaction. Late callbacks must not reactivate canceled runs or replaced sessions.
 - Reuse agent-core for lightweight context projection; change only the request view, without persisting it or rewriting the transcript. Product summaries retain user instructions, skills, and protected tails; do not permanently delete session history.

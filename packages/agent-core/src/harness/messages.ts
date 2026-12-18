@@ -1,4 +1,4 @@
-import type { ImageContent, Message, TextContent } from "@step-harness/providers";
+import type { ImageContent, Message, TextContent } from "@abyss/providers";
 import type { AgentMessage } from "../types.ts";
 import {
 	type CommandExecutionOutcome,

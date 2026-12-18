@@ -1,4 +1,4 @@
-import type { AssistantMessage } from "@step-harness/providers";
+import type { AssistantMessage } from "@abyss/providers";
 import { describe, expect, test } from "vitest";
 import { AssistantMessageComponent } from "../src/ui/view/transcript/assistant-message.ts";
 import { UserMessageComponent } from "../src/ui/view/transcript/user-message.ts";

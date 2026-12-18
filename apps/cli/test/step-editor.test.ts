@@ -1,4 +1,4 @@
-import { CURSOR_MARKER, resetCapabilitiesCache, setCapabilities, setKeybindings, visibleWidth } from "@step-harness/pi-tui";
+import { CURSOR_MARKER, resetCapabilitiesCache, setCapabilities, setKeybindings, visibleWidth } from "@abyss/pi-tui";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { KeybindingsManager } from "../../../packages/coding-agent/src/core/keybindings.ts";
 import { STEP_EDITOR_PLACEHOLDER, StepEditor } from "../src/ui/view/editor/step-editor.ts";

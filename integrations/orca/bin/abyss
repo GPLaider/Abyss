@@ -1,0 +1,7 @@
+#!/usr/bin/env node
+// Local OpenGateway launcher for terminal and ACP. Preserve the caller's workspace.
+process.env.ABYSS_OPENGATEWAY = "1";
+import("../../../apps/cli/dist/abyss.js").catch(() => {
+    console.error("Could not load Abyss. Run pnpm --dir apps/cli run build from Step-Code.");
+    process.exitCode = 1;
+});

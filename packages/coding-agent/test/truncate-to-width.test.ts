@@ -1,4 +1,4 @@
-import { truncateToWidth, visibleWidth } from "@step-harness/pi-tui";
+import { truncateToWidth, visibleWidth } from "@abyss/pi-tui";
 import { describe, expect, it } from "vitest";
 
 /**

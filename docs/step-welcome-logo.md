@@ -1,4 +1,14 @@
-# 欢迎页骑车鹈鹕
+# Abyss · 고래 로고
+
+[원화](../apps/cli/assets/abyss/whale.png)에서 투명도를 반영한 영역 평균으로 세 크기의 [색상 표](../apps/cli/src/abyss-whale.ts)를 만들고 눈과 입, 지느러미 경계를 픽셀 단위로 조정했다. [터미널 렌더러](../apps/cli/src/abyss-brand.ts)는 가로 40·26·12칸에 각각 세로 12·8·4줄을 쓰며 한 칸에 위아래 두 픽셀을 그린다. 15색 팔레트와 투명 배경을 사용한다. 256색은 별도 색상 번호로 매핑하고 색상 없는 출력에서는 블록 밀도로 명암을 표현한다. 원화 파일을 실행 중에 읽지 않는다.
+
+`pnpm --silent abyss --help`로 정지 화면을 확인할 수 있다. 80칸 이상이면 ABYSS 글자와 고래가 함께 표시된다. 대화형 환영 화면은 88칸 이상인 컬러 터미널에서 글자와 고래가 함께 등장하며 등 위로 빛이 지나가고 눈을 한 번 감는다. 좁은 창에서는 모델명과 경로를 표시할 공간에 맞춰 작은 고래나 글자만 표시한다. 아래는 출력 셀을 그린 예시이며 실제 글꼴, 줄 간격, 색상 설정에 따라 차이가 있다.
+
+![Abyss 터미널 로고 미리보기](../apps/cli/assets/abyss/terminal-preview.png)
+
+## 欢迎页骑车鹈鹕（上游历史设计）
+
+> Abyss 当前使用[鲸鱼与 ABYSS 字标](../apps/cli/src/abyss-brand.ts)。以下内容记录原版 Step 的设计和素材，供兼容性测试参考。
 
 `apps/cli/src/ui/view/chrome/step-welcome.ts` 使用已确认的 20×18 像素 Logo。
 源图位于 `apps/cli/assets/pelican-bike/`：`pedal-20x18.gif` 和 `logo-20x18.png`。

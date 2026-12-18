@@ -3,15 +3,15 @@ import { createServer, type ServerResponse } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay, setImmediate as yieldToEventLoop } from "node:timers/promises";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import type { CallToolResult, ListToolsResult, Tool as McpTool } from "@modelcontextprotocol/sdk/types.js";
-import { Agent } from "@step-harness/agent-core";
+import { Agent } from "@abyss/agent-core";
 import {
 	type AssistantMessage,
 	createAssistantMessageEventStream,
 	type ToolCall,
 	validateToolArguments,
-} from "@step-harness/providers";
+} from "@abyss/providers";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import type { CallToolResult, ListToolsResult, Tool as McpTool } from "@modelcontextprotocol/sdk/types.js";
 import { afterEach, expect, test, vi } from "vitest";
 import { createTestExtensionsResult, createTestResourceLoader, stepModel } from "../../test/utilities.ts";
 import { createEventBus } from "../core/event-bus.ts";

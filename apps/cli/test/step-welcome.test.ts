@@ -1,4 +1,4 @@
-import { stripTerminalSequences, visibleWidth } from "@step-harness/pi-tui";
+import { stripTerminalSequences, visibleWidth } from "@abyss/pi-tui";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BIRD_FRAME_COUNT, BIRD_FRAME_DURATIONS_MS } from "../src/ui/view/chrome/step-logo.ts";
 import { BIRD_ANIMATION_DURATION_MS, StepWelcomeComponent } from "../src/ui/view/chrome/step-welcome.ts";

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { stripTerminalSequences, visibleWidth } from "@step-harness/pi-tui";
-import { type ExtensionCommandContext, initTheme, type UsagePresentation } from "@step-harness/coding-agent";
+import { stripTerminalSequences, visibleWidth } from "@abyss/pi-tui";
+import { type ExtensionCommandContext, initTheme, type UsagePresentation } from "@abyss/coding-agent";
 import { Container } from "../../../packages/tui/src/tui.ts";
 import { Text } from "../../../packages/tui/src/components/text.ts";
 import { TuiMainScreen } from "../../../packages/tui/src/tui-main-screen.ts";

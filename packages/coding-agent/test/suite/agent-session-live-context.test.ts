@@ -1,7 +1,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import type { AgentTool } from "@step-harness/agent-core";
-import { type Context, fauxAssistantMessage, fauxThinking, fauxToolCall } from "@step-harness/providers";
+import type { AgentTool } from "@abyss/agent-core";
+import { type Context, fauxAssistantMessage, fauxThinking, fauxToolCall } from "@abyss/providers";
 import { Type } from "typebox";
 import { afterEach, describe, expect, it } from "vitest";
 import { createHarness, type Harness } from "./harness.ts";

@@ -5,8 +5,8 @@
  * and converting the ANSI output to HTML.
  */
 
-import type { Component } from "@step-harness/pi-tui";
-import type { ImageContent, TextContent } from "@step-harness/providers";
+import type { Component } from "@abyss/pi-tui";
+import type { ImageContent, TextContent } from "@abyss/providers";
 import type { Theme } from "../../theme/theme.ts";
 import type { ToolDefinition, ToolRenderContext } from "../extensions/types.ts";
 import { ansiLinesToHtml } from "./ansi-to-html.ts";

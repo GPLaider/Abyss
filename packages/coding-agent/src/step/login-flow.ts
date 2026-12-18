@@ -1,4 +1,4 @@
-import { ProcessTerminal, type TUI, TuiMainScreen } from "@step-harness/pi-tui";
+import { ProcessTerminal, type TUI, TuiMainScreen } from "@abyss/pi-tui";
 import { AuthStorage, readStoredCredential } from "../core/auth-storage.ts";
 import {
 	defaultStepCliClientInfo,

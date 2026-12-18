@@ -1,5 +1,5 @@
-import type { AssistantMessage } from "@step-harness/providers";
-import { resetCapabilitiesCache, setCapabilities, stripTerminalSequences, visibleWidth } from "@step-harness/pi-tui";
+import type { AssistantMessage } from "@abyss/providers";
+import { resetCapabilitiesCache, setCapabilities, stripTerminalSequences, visibleWidth } from "@abyss/pi-tui";
 import { afterEach, describe, expect, test } from "vitest";
 import {
 	StepAssistantMessageComponent,

@@ -12,6 +12,6 @@ export default defineConfig({
 		silent: "passed-only",
 	},
 	resolve: {
-		alias: [{ find: /^@step-harness\/telemetry$/, replacement: telemetrySrcIndex }],
+		alias: [{ find: /^@abyss\/telemetry$/, replacement: telemetrySrcIndex }],
 	},
 });

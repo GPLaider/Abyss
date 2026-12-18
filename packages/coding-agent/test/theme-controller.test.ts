@@ -1,4 +1,4 @@
-import type { TUI } from "@step-harness/pi-tui";
+import type { TUI } from "@abyss/pi-tui";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SettingsManager } from "../src/core/settings-manager.ts";
 import { initTheme, type TerminalTheme, theme } from "../src/theme/theme.ts";

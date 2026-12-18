@@ -1,5 +1,5 @@
-import { setKeybindings } from "@step-harness/pi-tui";
-import { SettingsManager } from "@step-harness/coding-agent";
+import { setKeybindings } from "@abyss/pi-tui";
+import { SettingsManager } from "@abyss/coding-agent";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { KeybindingsManager } from "../../../packages/coding-agent/src/core/keybindings.ts";
 import {

@@ -26,8 +26,8 @@ import {
 	Text,
 	type Terminal,
 	TuiMainScreen,
-} from "@step-harness/pi-tui";
-import type { AssistantMessage } from "@step-harness/providers";
+} from "@abyss/pi-tui";
+import type { AssistantMessage } from "@abyss/providers";
 import { AssistantMessageComponent } from "../apps/cli/src/ui/view/transcript/assistant-message.ts";
 import { BashExecutionComponent } from "../apps/cli/src/ui/view/transcript/bash-execution.ts";
 import { BranchSummaryMessageComponent } from "../apps/cli/src/ui/view/transcript/branch-summary-message.ts";

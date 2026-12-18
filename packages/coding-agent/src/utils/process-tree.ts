@@ -16,7 +16,7 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { childEnvironment } from "@step-harness/agent-core";
+import { childEnvironment } from "@abyss/agent-core";
 
 /**
  * Long enough for a shell `trap ... TERM` handler to run its own cleanup.

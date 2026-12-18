@@ -1,5 +1,5 @@
 import process from "node:process";
-import { type Api, clampThinkingLevel, type Model, modelsAreEqual } from "@step-harness/providers";
+import { type Api, clampThinkingLevel, type Model, modelsAreEqual } from "@abyss/providers";
 import type {
 	ExtensionAPI,
 	ExtensionCommandContext,

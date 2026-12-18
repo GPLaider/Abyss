@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { SkillInvocation } from "@step-harness/providers";
+import type { SkillInvocation } from "@abyss/providers";
 
 /** Parsed skill block from a user message */
 export interface ParsedSkillBlock {

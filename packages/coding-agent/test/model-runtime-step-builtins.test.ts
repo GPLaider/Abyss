@@ -1,4 +1,4 @@
-import { InMemoryCredentialStore } from "@step-harness/providers";
+import { InMemoryCredentialStore } from "@abyss/providers";
 import { describe, expect, it } from "vitest";
 import { ModelRuntime } from "../src/core/model-runtime.ts";
 

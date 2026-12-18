@@ -1,5 +1,5 @@
 // Barrel for the in-process (host-facing) contract surface.
-// Exported as the package root ("@step-harness/contracts").
+// Exported as the package root ("@abyss/contracts").
 
 export type {
 	AgentCapabilitySnapshot,

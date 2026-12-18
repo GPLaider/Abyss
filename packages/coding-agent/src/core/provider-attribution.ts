@@ -1,4 +1,4 @@
-import type { Api, Model, ProviderHeaders } from "@step-harness/providers";
+import type { Api, Model, ProviderHeaders } from "@abyss/providers";
 import { APP_NAME } from "../config.ts";
 
 const OPENCODE_HOST = "opencode.ai";

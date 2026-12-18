@@ -3,9 +3,9 @@
 	"compilerOptions": {
 		"outDir": "./dist",
 		"paths": {
-			"@step-harness/telemetry": ["../telemetry/dist/index.d.ts"],
-			"@step-harness/providers": ["../providers/dist/index.d.ts"],
-			"@step-harness/providers/*": ["../providers/dist/*.d.ts", "../providers/dist/providers/*.d.ts"]
+			"@abyss/telemetry": ["../telemetry/dist/index.d.ts"],
+			"@abyss/providers": ["../providers/dist/index.d.ts"],
+			"@abyss/providers/*": ["../providers/dist/*.d.ts", "../providers/dist/providers/*.d.ts"]
 		},
 		"rootDir": "./src"
 	},

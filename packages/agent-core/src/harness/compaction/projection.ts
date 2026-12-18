@@ -28,11 +28,11 @@
  *
  * NOTE: This is the canonical, single implementation.
  * `packages/coding-agent/src/core/compaction/projection.ts` re-exports it via
- * `@step-harness/agent-core`, so keep it pure and import only from
- * `@step-harness/providers`.
+ * `@abyss/agent-core`, so keep it pure and import only from
+ * `@abyss/providers`.
  */
 
-import type { Message } from "@step-harness/providers";
+import type { Message } from "@abyss/providers";
 import { estimateProjectionTokens, totalContentChars } from "./projection-content.ts";
 import { computeProtection, type ProtectionZones, verifyProjectionInvariants } from "./projection-invariants.ts";
 import {

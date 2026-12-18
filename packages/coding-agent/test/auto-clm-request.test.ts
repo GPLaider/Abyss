@@ -1,5 +1,5 @@
-import type { AgentMessage } from "@step-harness/agent-core";
-import { fauxAssistantMessage, fauxToolCall } from "@step-harness/providers";
+import type { AgentMessage } from "@abyss/agent-core";
+import { fauxAssistantMessage, fauxToolCall } from "@abyss/providers";
 import { describe, expect, it } from "vitest";
 import {
 	createAutoClmCorrection,

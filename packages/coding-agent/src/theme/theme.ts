@@ -1,6 +1,6 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
-import type { ThinkingLevel } from "@step-harness/agent-core";
+import type { ThinkingLevel } from "@abyss/agent-core";
 import {
 	type EditorTheme,
 	getCapabilities,
@@ -8,7 +8,7 @@ import {
 	type RgbColor,
 	type SelectListTheme,
 	type SettingsListTheme,
-} from "@step-harness/pi-tui";
+} from "@abyss/pi-tui";
 import chalk from "chalk";
 import type { Static } from "typebox";
 import { Compile } from "typebox/compile";
@@ -782,7 +782,7 @@ export function getDefaultTheme(): string {
 // ============================================================================
 
 // Use globalThis to share theme across module loaders (tsx + jiti in dev mode)
-const THEME_KEY_NEW = Symbol.for("@step-harness/coding-agent:theme");
+const THEME_KEY_NEW = Symbol.for("@abyss/coding-agent:theme");
 // A1: legacy scope keys are kept so a theme set by an older-scoped build is still found,
 // and one we set stays visible to it (only-add, never remove — §7.8.5).
 const THEME_KEY = Symbol.for("@earendil-works/pi-coding-agent:theme");

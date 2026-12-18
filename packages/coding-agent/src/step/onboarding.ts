@@ -1,6 +1,6 @@
 /** Shared Step login profiles and the side-effect-free onboarding reducer. */
 
-import type { StepCliLoginState } from "@step-harness/providers/step-provider";
+import type { StepCliLoginState } from "@abyss/providers/step-provider";
 
 export const STEP_LOGIN_PROFILE_IDS = ["step_plan", "step_plan_oversea", "platform_cn", "platform_oversea"] as const;
 

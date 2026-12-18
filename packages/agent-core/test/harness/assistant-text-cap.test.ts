@@ -1,4 +1,4 @@
-import type { AssistantMessage, Message, Usage } from "@step-harness/providers";
+import type { AssistantMessage, Message, Usage } from "@abyss/providers";
 import { describe, expect, it } from "vitest";
 import {
 	ASSISTANT_TEXT_CAP_FLOOR_CHARS,

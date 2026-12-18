@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { basename, resolve } from "node:path";
-import type { AnthropicMessagesCompat, Api } from "@step-harness/providers";
+import type { AnthropicMessagesCompat, Api } from "@abyss/providers";
 import lockfile from "proper-lockfile";
 import type { ExtensionAPI, InlineExtension, ProviderConfig, ProviderModelConfig } from "../core/extensions/types.ts";
 import { normalizeProviderBaseUrl } from "../core/provider-base-url.ts";

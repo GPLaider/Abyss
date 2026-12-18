@@ -1,4 +1,4 @@
-import { setKeybindings, stripTerminalSequences, visibleWidth } from "@step-harness/pi-tui";
+import { setKeybindings, stripTerminalSequences, visibleWidth } from "@abyss/pi-tui";
 import { beforeAll, describe, expect, test } from "vitest";
 import { KeybindingsManager } from "../src/core/keybindings.ts";
 import {

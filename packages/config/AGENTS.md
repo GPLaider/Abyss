@@ -1,6 +1,6 @@
 # packages/config
 
-Inherits the [root rules](../../AGENTS.md). This package is `@step-harness/config`; its current implementation provides product-neutral startup configuration migrations.
+Inherits the [root rules](../../AGENTS.md). This package is `@abyss/config`; its current implementation provides product-neutral startup configuration migrations.
 
 ## Responsibilities and entry points
 

@@ -8,7 +8,7 @@
 
 import { randomBytes, randomUUID } from "node:crypto";
 import { unlink } from "node:fs/promises";
-import type { AgentToolResult, AgentToolUpdateCallback } from "@step-harness/agent-core";
+import type { AgentToolResult, AgentToolUpdateCallback } from "@abyss/agent-core";
 import type { ExtensionAPI, ExtensionContext } from "../../core/extensions/types.ts";
 import { boundToolResultContent } from "../../core/tools/tool-output.ts";
 import type {

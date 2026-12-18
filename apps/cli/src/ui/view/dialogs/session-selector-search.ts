@@ -1,5 +1,5 @@
-import type { SessionInfo } from "@step-harness/coding-agent";
-import { fuzzyMatch } from "@step-harness/pi-tui";
+import type { SessionInfo } from "@abyss/coding-agent";
+import { fuzzyMatch } from "@abyss/pi-tui";
 
 export type SortMode = "threaded" | "recent" | "relevance";
 

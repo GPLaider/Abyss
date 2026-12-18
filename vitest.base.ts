@@ -19,22 +19,22 @@ export const workspaceSourcePaths = {
 export default {
 	resolve: {
 		alias: [
-			{ find: /^@step-harness\/telemetry$/, replacement: workspaceSourcePaths.telemetryIndex },
-			{ find: /^@step-harness\/telemetry\/testing$/, replacement: workspaceSourcePaths.telemetryTesting },
-			{ find: /^@step-harness\/providers$/, replacement: workspaceSourcePaths.aiIndex },
-			{ find: /^@step-harness\/providers\/step-provider$/, replacement: workspaceSourcePaths.stepProvider },
-			{ find: /^@step-harness\/providers\/compat$/, replacement: workspaceSourcePaths.aiCompat },
-			{ find: /^@step-harness\/providers\/oauth$/, replacement: workspaceSourcePaths.aiOAuth },
+			{ find: /^@abyss\/telemetry$/, replacement: workspaceSourcePaths.telemetryIndex },
+			{ find: /^@abyss\/telemetry\/testing$/, replacement: workspaceSourcePaths.telemetryTesting },
+			{ find: /^@abyss\/providers$/, replacement: workspaceSourcePaths.aiIndex },
+			{ find: /^@abyss\/providers\/step-provider$/, replacement: workspaceSourcePaths.stepProvider },
+			{ find: /^@abyss\/providers\/compat$/, replacement: workspaceSourcePaths.aiCompat },
+			{ find: /^@abyss\/providers\/oauth$/, replacement: workspaceSourcePaths.aiOAuth },
 			{
-				find: /^@step-harness\/providers\/providers\/(.+)$/,
+				find: /^@abyss\/providers\/providers\/(.+)$/,
 				replacement: `${workspaceSourcePaths.aiProviders}/$1.ts`,
 			},
-			{ find: /^@step-harness\/agent-core$/, replacement: workspaceSourcePaths.agentIndex },
-			{ find: /^@step-harness\/agent-core\/node$/, replacement: workspaceSourcePaths.agentNode },
-			{ find: /^@step-harness\/coding-agent$/, replacement: workspaceSourcePaths.codingAgentIndex },
-			{ find: /^@step-harness\/pi-tui$/, replacement: workspaceSourcePaths.tuiIndex },
-			{ find: /^@step-harness\/config$/, replacement: workspaceSourcePaths.configIndex },
-			{ find: /^@step-harness\/lark-adapter$/, replacement: workspaceSourcePaths.larkAdapterIndex },
+			{ find: /^@abyss\/agent-core$/, replacement: workspaceSourcePaths.agentIndex },
+			{ find: /^@abyss\/agent-core\/node$/, replacement: workspaceSourcePaths.agentNode },
+			{ find: /^@abyss\/coding-agent$/, replacement: workspaceSourcePaths.codingAgentIndex },
+			{ find: /^@abyss\/pi-tui$/, replacement: workspaceSourcePaths.tuiIndex },
+			{ find: /^@abyss\/config$/, replacement: workspaceSourcePaths.configIndex },
+			{ find: /^@abyss\/lark-adapter$/, replacement: workspaceSourcePaths.larkAdapterIndex },
 			// A1 backward-compat: legacy @earendil-works/pi-* specifiers (used by example
 			// extensions and old user extensions) resolve to the same renamed sources.
 			{ find: /^@earendil-works\/pi-telemetry$/, replacement: workspaceSourcePaths.telemetryIndex },

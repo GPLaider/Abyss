@@ -1,8 +1,8 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { Model } from "@step-harness/providers";
-import { validateToolArguments } from "@step-harness/providers";
+import type { Model } from "@abyss/providers";
+import { validateToolArguments } from "@abyss/providers";
 import { describe, expect, it, test } from "vitest";
 import type { ExtensionAPI, ExtensionContext, ToolDefinition } from "../src/core/extensions/types.ts";
 import { listModelsText } from "../src/features/step-models-catalog.ts";

@@ -12,7 +12,7 @@ import {
 	EventStream,
 	type ToolResultMessage,
 	validateToolArguments,
-} from "@step-harness/providers";
+} from "@abyss/providers";
 import { getDefaultStreamFn } from "./stream-fn.ts";
 import { ToolExecutionError } from "./tool-error.ts";
 import type {

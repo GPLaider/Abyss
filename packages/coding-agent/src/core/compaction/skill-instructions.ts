@@ -1,5 +1,5 @@
 import { dirname } from "node:path";
-import { contentText, type Message, type ToolResultMessage } from "@step-harness/providers";
+import { contentText, type Message, type ToolResultMessage } from "@abyss/providers";
 import { resolvePath } from "../../utils/paths.ts";
 import { type ParsedSkillBlock, parseSkillBlock } from "../../utils/skill-block.ts";
 

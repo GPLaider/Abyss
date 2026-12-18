@@ -1,4 +1,4 @@
-import { type AssistantMessage, type AssistantMessageEvent, EventStream, type Message } from "@step-harness/providers";
+import { type AssistantMessage, type AssistantMessageEvent, EventStream, type Message } from "@abyss/providers";
 import { Type } from "typebox";
 import { describe, expect, it } from "vitest";
 import { agentLoop } from "../src/agent-loop.ts";

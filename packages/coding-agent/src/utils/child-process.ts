@@ -11,7 +11,7 @@ import {
 	type StdioPipe,
 } from "node:child_process";
 import type { Readable } from "node:stream";
-import { childEnvironment } from "@step-harness/agent-core";
+import { childEnvironment } from "@abyss/agent-core";
 import crossSpawn from "cross-spawn";
 
 const EXIT_STDIO_GRACE_MS = 100;

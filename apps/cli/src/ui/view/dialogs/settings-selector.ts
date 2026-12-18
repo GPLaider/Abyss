@@ -1,10 +1,5 @@
-import type { ThinkingLevel } from "@step-harness/agent-core";
-import type {
-	DefaultProjectTrust,
-	FullscreenExitOutput,
-	MermaidRenderingMode,
-	TuiMode,
-} from "@step-harness/coding-agent";
+import type { ThinkingLevel } from "@abyss/agent-core";
+import type { DefaultProjectTrust, FullscreenExitOutput, MermaidRenderingMode, TuiMode } from "@abyss/coding-agent";
 import {
 	DynamicBorder,
 	formatHttpIdleTimeoutMs,
@@ -14,7 +9,7 @@ import {
 	parseAutoThemeSetting,
 	type TerminalTheme,
 	theme,
-} from "@step-harness/coding-agent";
+} from "@abyss/coding-agent";
 import {
 	type Component,
 	Container,
@@ -25,8 +20,8 @@ import {
 	SettingsList,
 	Spacer,
 	Text,
-} from "@step-harness/pi-tui";
-import { getSupportedThinkingLevels, type Model, type Transport } from "@step-harness/providers";
+} from "@abyss/pi-tui";
+import { getSupportedThinkingLevels, type Model, type Transport } from "@abyss/providers";
 import { SelectSubmenu, SteppedSubmenu, type SteppedSubmenuStep } from "./settings-submenu.ts";
 
 const MODEL_PICKER_LAYOUT = { minPrimaryColumnWidth: 12, maxPrimaryColumnWidth: 46 };

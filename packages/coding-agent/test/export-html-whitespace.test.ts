@@ -1,4 +1,4 @@
-import type { Component } from "@step-harness/pi-tui";
+import type { Component } from "@abyss/pi-tui";
 import { readFileSync } from "fs";
 import { describe, expect, it } from "vitest";
 import { ansiLinesToHtml } from "../src/core/export-html/ansi-to-html.ts";

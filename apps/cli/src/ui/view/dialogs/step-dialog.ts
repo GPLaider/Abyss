@@ -1,5 +1,5 @@
-import { theme } from "@step-harness/coding-agent";
-import { type Component, truncateToWidth, visibleWidth } from "@step-harness/pi-tui";
+import { theme } from "@abyss/coding-agent";
+import { type Component, truncateToWidth, visibleWidth } from "@abyss/pi-tui";
 
 /**
  * Presentation-only frame shared by Step's transient dialogs.

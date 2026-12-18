@@ -3,7 +3,7 @@
  * Displays a list of string options with keyboard navigation.
  */
 
-import { DynamicBorder, keyHint, rawKeyHint, theme } from "@step-harness/coding-agent";
+import { DynamicBorder, keyHint, rawKeyHint, theme } from "@abyss/coding-agent";
 import {
 	Container,
 	fuzzyFilter,
@@ -15,11 +15,12 @@ import {
 	Text,
 	type TUI,
 	wrapTextWithAnsi,
-} from "@step-harness/pi-tui";
+} from "@abyss/pi-tui";
 import { CountdownTimer } from "./countdown-timer.ts";
 import { renderStepDialogFrame, splitStepDialogTitle } from "./step-dialog.ts";
 
 export interface ExtensionSelectorOptions {
+	korean?: boolean;
 	tui?: TUI;
 	timeout?: number;
 	onToggleToolsExpanded?: () => void;
@@ -45,6 +46,7 @@ export class ExtensionSelectorComponent extends Container {
 	private currentTitle: string;
 	private countdown: CountdownTimer | undefined;
 	private onToggleToolsExpanded: (() => void) | undefined;
+	private readonly korean: boolean;
 	private readonly presentation: "native" | "step";
 	private readonly searchInput: Input | undefined;
 	private readonly allItems: SelectItem[];
@@ -63,6 +65,7 @@ export class ExtensionSelectorComponent extends Container {
 		this.onToggleToolsExpanded = opts?.onToggleToolsExpanded;
 		this.baseTitle = title;
 		this.currentTitle = title;
+		this.korean = !!opts?.korean;
 		this.presentation = opts?.presentation ?? "native";
 
 		const items: SelectItem[] = options.map((option) => ({
@@ -116,11 +119,11 @@ export class ExtensionSelectorComponent extends Container {
 		this.addChild(new Spacer(1));
 		this.addChild(
 			new Text(
-				rawKeyHint("↑↓", "navigate") +
+				rawKeyHint("↑↓", this.korean ? "이동" : "navigate") +
 					"  " +
-					keyHint("tui.select.confirm", "select") +
+					keyHint("tui.select.confirm", this.korean ? "선택" : "select") +
 					"  " +
-					keyHint("tui.select.cancel", "cancel"),
+					keyHint("tui.select.cancel", this.korean ? "취소" : "cancel"),
 				1,
 				0,
 			),
@@ -193,10 +196,13 @@ export class ExtensionSelectorComponent extends Container {
 		const contentWidth = Math.max(1, safeWidth - 4);
 		const rows: string[] = [];
 		if (heading.length > 0) rows.push(theme.fg("accent", theme.bold(`● ${heading}`)));
-		for (const line of body) rows.push(theme.fg("muted", line));
+		for (const line of body)
+			rows.push(
+				...(this.korean ? wrapTextWithAnsi(theme.fg("muted", line), contentWidth) : [theme.fg("muted", line)]),
+			);
 		if (rows.length > 0) rows.push("");
 		if (this.searchInput) {
-			rows.push(theme.fg("muted", "Search:"));
+			rows.push(theme.fg("muted", this.korean ? "검색" : "Search:"));
 			rows.push(...this.searchInput.render(contentWidth));
 			rows.push("");
 		}
@@ -206,12 +212,12 @@ export class ExtensionSelectorComponent extends Container {
 			...wrapTextWithAnsi(
 				theme.fg(
 					"muted",
-					rawKeyHint("↑↓", "navigate") +
+					rawKeyHint("↑↓", this.korean ? "이동" : "navigate") +
 						"  " +
-						keyHint("tui.select.confirm", "select") +
+						keyHint("tui.select.confirm", this.korean ? "선택" : "select") +
 						"  " +
-						keyHint("tui.select.cancel", "cancel") +
-						(this.searchInput ? "  type to search" : ""),
+						keyHint("tui.select.cancel", this.korean ? "취소" : "cancel") +
+						(this.searchInput ? (this.korean ? "  입력하여 검색" : "  type to search") : ""),
 				),
 				contentWidth,
 			),

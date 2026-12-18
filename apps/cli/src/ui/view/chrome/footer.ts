@@ -1,7 +1,7 @@
 import { isAbsolute, relative, resolve, sep } from "node:path";
-import type { AgentSession, ReadonlyFooterDataProvider } from "@step-harness/coding-agent";
-import { addUsageToTotals, createUsageTotals, theme } from "@step-harness/coding-agent";
-import { type Component, sliceByColumn, truncateToWidth, visibleWidth } from "@step-harness/pi-tui";
+import type { AgentSession, ReadonlyFooterDataProvider } from "@abyss/coding-agent";
+import { addUsageToTotals, createUsageTotals, theme } from "@abyss/coding-agent";
+import { type Component, sliceByColumn, truncateToWidth, visibleWidth } from "@abyss/pi-tui";
 
 /**
  * Sanitize text for display in a single-line status.
@@ -29,7 +29,7 @@ export function estimateTokens(chars: number): number {
  * next to "1m 30s"). Lives in coding-agent so extension status texts (e.g. the
  * goal footer segment) format durations identically.
  */
-export { formatElapsedTime } from "@step-harness/coding-agent";
+export { formatElapsedTime } from "@abyss/coding-agent";
 
 /**
  * Format token counts for compact footer display.
@@ -68,6 +68,7 @@ export class FooterComponent implements Component {
 	private session: AgentSession;
 	private footerData: ReadonlyFooterDataProvider;
 	private readonly presentation: FooterPresentation;
+	private readonly permissionLabel?: () => "Ask" | "YOLO";
 	private readonly permissionCycleKey: () => string | undefined;
 
 	constructor(
@@ -81,11 +82,13 @@ export class FooterComponent implements Component {
 			 * presentational and does not have to resolve keybindings itself.
 			 */
 			permissionCycleKey?: () => string | undefined;
+			permissionLabel?: () => "Ask" | "YOLO";
 		} = {},
 	) {
 		this.session = session;
 		this.footerData = footerData;
 		this.presentation = options.presentation ?? "native";
+		this.permissionLabel = options.permissionLabel;
 		this.permissionCycleKey = options.permissionCycleKey ?? (() => undefined);
 	}
 
@@ -343,13 +346,21 @@ export class FooterComponent implements Component {
 				: effectiveMode === "approveforme" || effectiveMode === "auto" || effectiveMode === "bypasspermissions"
 					? { label: "Approve for Me", paint: warning }
 					: { label: "Ask", paint: accent };
-		const displayMode = this.bashMode ? { label: "Shell", paint: (text: string) => theme.fg("error", text) } : mode;
+		const label = this.permissionLabel?.();
+		const actualMode = label
+			? { label: label === "Ask" ? "승인 요청" : label, paint: label === "YOLO" ? warning : accent }
+			: mode;
+		const displayMode = this.bashMode
+			? { label: label ? "셸" : "Shell", paint: (text: string) => theme.fg("error", text) }
+			: actualMode;
 		// The permission cycle was reachable but invisible: the footer named the
 		// mode and nothing said how to change it. Feedback issue-b39a464025061aa5.
 		const cycleHint = !this.bashMode && safeWidth >= 60 ? (this.permissionCycleKey() ?? "") : "";
 		const segments: string[] = [
 			displayMode.paint(`⏵ ${displayMode.label}`) + (cycleHint ? muted(` (${cycleHint})`) : ""),
 		];
+		const progress = extensionStatuses.get("abyss-progress");
+		if (progress) segments.push(muted(sanitizeStatusText(progress)));
 		// Keep session mode ahead of model/path details so it survives compact-layout truncation.
 		if (safeWidth >= 80) {
 			const ultracodeStatus = sanitizeStatusText(extensionStatuses.get("ultracode") ?? "");
@@ -360,7 +371,11 @@ export class FooterComponent implements Component {
 		if (safeWidth >= 60 && model) {
 			segments.push(muted(model));
 			if (state.model?.reasoning && state.thinkingLevel !== "off") {
-				segments.push(muted(abbreviateStepThinkingLevel(state.thinkingLevel)));
+				segments.push(
+					muted(
+						label ? koreanThinkingLevel(state.thinkingLevel) : abbreviateStepThinkingLevel(state.thinkingLevel),
+					),
+				);
 			}
 		}
 		if (safeWidth >= 80) {
@@ -380,7 +395,8 @@ export class FooterComponent implements Component {
 		if (safeWidth >= 100) {
 			for (const [key, status] of [...extensionStatuses.entries()].sort(([a], [b]) => a.localeCompare(b))) {
 				// Permission and Ultracode already have leading segments.
-				if (key === "step-permission" || key === "ultracode" || key === "lark") continue;
+				if (key === "abyss-progress" || key === "step-permission" || key === "ultracode" || key === "lark")
+					continue;
 				const cleaned = status
 					.replace(/[\r\n\t]+/gu, " ")
 					.replace(/ +/gu, " ")
@@ -397,7 +413,9 @@ export class FooterComponent implements Component {
 		}
 
 		const usedPercent = Math.max(0, Math.min(100, usage.percent));
-		const contextLeftText = `${Math.round(100 - usedPercent)}% context left`;
+		const contextLeftText = label
+			? `남은 맥락 ${Math.round(100 - usedPercent)}%`
+			: `${Math.round(100 - usedPercent)}% context left`;
 		// Same thresholds as the native footer: >90% used turns error, >70% warning.
 		const contextPaint = usedPercent > 90 ? error : usedPercent > 70 ? warning : muted;
 		const right = contextPaint(contextLeftText);
@@ -444,4 +462,15 @@ function abbreviateStepThinkingLevel(level: string): string {
 		default:
 			return level;
 	}
+}
+
+export function koreanThinkingLevel(raw: string) {
+	const levels: Record<string, string> = {
+		minimal: "최소",
+		low: "낮음",
+		medium: "보통",
+		high: "높음",
+		xhigh: "매우 높음",
+	};
+	return levels[raw] ?? raw;
 }

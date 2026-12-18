@@ -9,7 +9,7 @@ LLMs have limited context windows. When conversations grow too long, Step uses c
 - [`packages/coding-agent/src/core/session-manager.ts`](https://github.com/stepfun-ai/step-harness/blob/main/packages/coding-agent/src/core/session-manager.ts) - Entry types (`CompactionEntry`, `BranchSummaryEntry`)
 - [`packages/coding-agent/src/core/extensions/types.ts`](https://github.com/stepfun-ai/step-harness/blob/main/packages/coding-agent/src/core/extensions/types.ts) - Extension event types
 
-For TypeScript definitions in your project, inspect `node_modules/@step-harness/coding-agent/dist/`.
+For TypeScript definitions in your project, inspect `node_modules/@abyss/coding-agent/dist/`.
 
 ## Overview
 
@@ -372,7 +372,7 @@ pi.on("session_before_compact", async (event, ctx) => {
 To generate a summary with your own model, convert messages to text using `serializeConversation`:
 
 ```typescript
-import { convertToLlm, serializeConversation } from "@step-harness/coding-agent";
+import { convertToLlm, serializeConversation } from "@abyss/coding-agent";
 
 pi.on("session_before_compact", async (event, ctx) => {
   const { preparation } = event;

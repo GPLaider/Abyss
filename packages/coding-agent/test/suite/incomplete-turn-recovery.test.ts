@@ -1,6 +1,6 @@
-import type { AgentTool } from "@step-harness/agent-core";
-import { fauxAssistantMessage, fauxText, fauxThinking, fauxToolCall } from "@step-harness/providers";
-import type { AssistantMessage } from "@step-harness/providers/compat";
+import type { AgentTool } from "@abyss/agent-core";
+import { fauxAssistantMessage, fauxText, fauxThinking, fauxToolCall } from "@abyss/providers";
+import type { AssistantMessage } from "@abyss/providers/compat";
 import { Type } from "typebox";
 import { afterEach, describe, expect, it } from "vitest";
 import type { AgentRunFailure } from "../../src/core/agent-session.ts";

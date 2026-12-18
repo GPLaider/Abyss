@@ -1,7 +1,7 @@
-import type { MarkdownTransformer } from "@step-harness/coding-agent";
-import { getMarkdownTheme, theme } from "@step-harness/coding-agent";
-import { type MarkdownTheme, stripTerminalSequences, truncateToWidth, visibleWidth } from "@step-harness/pi-tui";
-import type { AssistantMessage } from "@step-harness/providers";
+import type { MarkdownTransformer } from "@abyss/coding-agent";
+import { getMarkdownTheme, keyText, theme } from "@abyss/coding-agent";
+import { type MarkdownTheme, stripTerminalSequences, truncateToWidth, visibleWidth } from "@abyss/pi-tui";
+import type { AssistantMessage } from "@abyss/providers";
 import { estimateTokens, formatElapsedTime, formatTokens } from "../chrome/footer.ts";
 import { AssistantMessageComponent } from "./assistant-message.ts";
 import { UserMessageComponent } from "./user-message.ts";
@@ -464,6 +464,7 @@ export class StepUserMessageComponent extends UserMessageComponent {
 export class StepAssistantMessageComponent extends AssistantMessageComponent {
 	private static readonly REASONING_COLLAPSED_LINES = 3;
 
+	private readonly koreanUI: boolean;
 	private outputPadding: number;
 	private expanded = false;
 	private hideThinking: boolean;
@@ -490,6 +491,7 @@ export class StepAssistantMessageComponent extends AssistantMessageComponent {
 		hiddenThinkingLabel = "Thinking...",
 		outputPad = 1,
 		markdownTransformers: readonly MarkdownTransformer[] = [],
+		korean = false,
 	) {
 		super(
 			message,
@@ -499,6 +501,7 @@ export class StepAssistantMessageComponent extends AssistantMessageComponent {
 			normalizeOutputPadding(outputPad),
 			markdownTransformers,
 		);
+		this.koreanUI = korean;
 		this.outputPadding = normalizeOutputPadding(outputPad);
 		this.hideThinking = hideThinkingBlock;
 		this.latestMessage = message;
@@ -561,6 +564,12 @@ export class StepAssistantMessageComponent extends AssistantMessageComponent {
 		const reasoning = this.latestMessage?.usage.reasoning ?? 0;
 		const tokens = reasoning > 0 ? reasoning : estimateTokens(this.thinkingChars);
 		const seconds = Math.ceil(this.thinkingTotalMs / 1000);
+		if (this.koreanUI)
+			return (
+				theme.italic(
+					theme.fg("thinkingText", seconds > 0 ? `추론 완료 · ${formatElapsedTime(seconds)}` : "추론 완료"),
+				) + theme.fg("muted", ` · ↓ ${formatTokens(tokens)} 토큰`)
+			);
 		const duration = seconds > 0 ? ` for ${formatElapsedTime(seconds)}` : "";
 		return (
 			`${theme.italic(theme.fg("thinkingText", `Thought${duration}`))}` +
@@ -727,6 +736,7 @@ export class StepAssistantMessageComponent extends AssistantMessageComponent {
 				undefined,
 				this.outputPadding,
 				this.stepMarkdownTransformers,
+				this.koreanUI,
 			);
 		} else {
 			this.nativeStatusComponent.updateContent(statusMessage, this.latestStreaming);
@@ -772,7 +782,7 @@ export class StepAssistantMessageComponent extends AssistantMessageComponent {
 		const rendered: Array<{ markers: string; body: string }> = [
 			{
 				markers: "",
-				body: `${theme.fg("muted", "•")} ${theme.italic(theme.fg("thinkingText", "thinking"))}`,
+				body: `${theme.fg("muted", "•")} ${theme.italic(theme.fg("thinkingText", this.koreanUI ? "추론" : "thinking"))}`,
 			},
 		];
 		for (const row of visible) {
@@ -788,7 +798,9 @@ export class StepAssistantMessageComponent extends AssistantMessageComponent {
 				markers: "",
 				body: `  ${theme.fg(
 					"muted",
-					`… +${hiddenCount} ${hiddenCount === 1 ? "line" : "lines"} (ctrl+o to expand)`,
+					this.koreanUI
+						? `… ${hiddenCount}줄 더 보기 (${keyText("app.tools.expand")})`
+						: `… +${hiddenCount} ${hiddenCount === 1 ? "line" : "lines"} (ctrl+o to expand)`,
 				)}`,
 			});
 		}

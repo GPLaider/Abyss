@@ -1,5 +1,5 @@
-import type { AssistantMessage } from "@step-harness/providers";
-import { resetCapabilitiesCache, setCapabilities } from "@step-harness/pi-tui";
+import type { AssistantMessage } from "@abyss/providers";
+import { resetCapabilitiesCache, setCapabilities } from "@abyss/pi-tui";
 import { afterEach, expect, test } from "vitest";
 import { initTheme, theme } from "../../../packages/coding-agent/src/theme/theme.ts";
 import { AssistantMessageComponent } from "../src/ui/view/transcript/assistant-message.ts";

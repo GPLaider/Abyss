@@ -3,8 +3,8 @@
  * Validates that the faux provider and session factory work correctly.
  */
 
-import type { AgentTool } from "@step-harness/agent-core";
-import type { AssistantMessage } from "@step-harness/providers";
+import type { AgentTool } from "@abyss/agent-core";
+import type { AssistantMessage } from "@abyss/providers";
 import { Type } from "typebox";
 import { afterEach, describe, expect, it } from "vitest";
 import { createHarness, createHarnessWithExtensions, type Harness } from "./test-harness.ts";

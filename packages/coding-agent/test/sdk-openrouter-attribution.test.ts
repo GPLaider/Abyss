@@ -9,7 +9,7 @@ import {
 	type Model,
 	type ProviderHeaders,
 	type SimpleStreamOptions,
-} from "@step-harness/providers";
+} from "@abyss/providers";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { APP_NAME } from "../src/config.ts";
 import { AuthStorage } from "../src/core/auth-storage.ts";

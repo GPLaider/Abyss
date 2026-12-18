@@ -1,7 +1,7 @@
-import type { ThinkingLevel } from "@step-harness/agent-core";
-import type { ScrollViewScrollbar, TerminalCapabilities } from "@step-harness/pi-tui";
-import { supportsTerminalProgress } from "@step-harness/pi-tui";
-import { DEFAULT_STREAM_IDLE_TIMEOUT_MS } from "@step-harness/providers";
+import type { ThinkingLevel } from "@abyss/agent-core";
+import type { ScrollViewScrollbar, TerminalCapabilities } from "@abyss/pi-tui";
+import { supportsTerminalProgress } from "@abyss/pi-tui";
+import { DEFAULT_STREAM_IDLE_TIMEOUT_MS } from "@abyss/providers";
 import { randomUUID } from "crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
 import { dirname, join } from "path";

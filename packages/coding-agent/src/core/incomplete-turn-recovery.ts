@@ -4,7 +4,7 @@ import {
 	contentBlocks,
 	INCOMPLETE_TURN_MESSAGES,
 	type IncompleteTurnReason,
-} from "@step-harness/providers";
+} from "@abyss/providers";
 import type { CustomMessage } from "./messages.ts";
 
 export const INCOMPLETE_TURN_RECOVERY_CUSTOM_TYPE = "step-incomplete-turn-recovery";

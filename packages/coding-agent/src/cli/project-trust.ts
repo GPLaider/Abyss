@@ -6,7 +6,7 @@ import type { StartupTuiPathOptions } from "../modes/interactive-contract.ts";
 
 /**
  * Startup selector primitives injected from the product shell. The interactive
- * selectors live in @step-harness/cli; this package receives them as callbacks
+ * selectors live in @abyss/cli; this package receives them as callbacks
  * (dependency inversion) so it never imports the shell. When they are absent
  * (e.g. coding-agent's own `main()` running a non-interactive command) the
  * context behaves exactly like a no-UI context.

@@ -14,7 +14,7 @@ describe("getNativeModuleCandidates", () => {
 			moduleUrl: pathToFileURL(bundledModule).href,
 			execPath: resolve("virtual", "node", "node.exe"),
 			resolvePackage: (specifier) => {
-				assert.equal(specifier, "@step-harness/pi-tui");
+				assert.equal(specifier, "@abyss/pi-tui");
 				return join(packageRoot, "dist", "index.js");
 			},
 		});

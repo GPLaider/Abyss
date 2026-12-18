@@ -1,4 +1,4 @@
-import { fauxAssistantMessage, fauxToolCall } from "@step-harness/providers";
+import { fauxAssistantMessage, fauxToolCall } from "@abyss/providers";
 import { afterEach, describe, expect, it } from "vitest";
 import { toJsonEvent } from "../../../src/modes/json-event.ts";
 import { createHarness, type Harness } from "../harness.ts";

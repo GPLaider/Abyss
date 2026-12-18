@@ -14,12 +14,8 @@
  */
 
 import { randomUUID } from "node:crypto";
-import {
-	type AgentEvent,
-	readCommandExecutionOutcome,
-	type ToolExecutionStartedContext,
-} from "@step-harness/agent-core";
-import type { AssistantMessage } from "@step-harness/providers/compat";
+import { type AgentEvent, readCommandExecutionOutcome, type ToolExecutionStartedContext } from "@abyss/agent-core";
+import type { AssistantMessage } from "@abyss/providers/compat";
 import {
 	type RequestLedger,
 	type RequestPurpose,

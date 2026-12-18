@@ -1,4 +1,4 @@
-import { DynamicBorder, keyText, theme } from "@step-harness/coding-agent";
+import { DynamicBorder, keyText, theme } from "@abyss/coding-agent";
 import {
 	Container,
 	type Focusable,
@@ -9,8 +9,8 @@ import {
 	matchesKey,
 	Spacer,
 	Text,
-} from "@step-harness/pi-tui";
-import type { Model } from "@step-harness/providers";
+} from "@abyss/pi-tui";
+import type { Model } from "@abyss/providers";
 import { getModelSearchText } from "../../model-search.ts";
 
 // EnabledIds: null = all enabled (no filter), string[] = explicit ordered list

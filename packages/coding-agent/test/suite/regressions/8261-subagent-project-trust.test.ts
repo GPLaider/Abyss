@@ -1,12 +1,12 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { fauxAssistantMessage, fauxToolCall } from "@step-harness/providers";
+import { fauxAssistantMessage, fauxToolCall } from "@abyss/providers";
 import { describe, expect, it, vi } from "vitest";
 import subagentExtension from "../../../examples/extensions/subagent/index.ts";
 import type { ExtensionUIContext } from "../../../src/core/extensions/index.ts";
 import { createHarness, getMessageText } from "../harness.ts";
 
-vi.mock("@step-harness/coding-agent", () => ({
+vi.mock("@abyss/coding-agent", () => ({
 	CONFIG_DIR_NAME: ".pi",
 	getAgentDir: () => "/missing-user-agent-dir",
 	getMarkdownTheme: () => ({}),

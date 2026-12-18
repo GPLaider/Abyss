@@ -21,7 +21,7 @@
 
 import { type ChildProcess, spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { isElectronNodeHost, nodeModeEnvironment } from "@step-harness/agent-core";
+import { isElectronNodeHost, nodeModeEnvironment } from "@abyss/agent-core";
 
 /** A live lease. `disarm` must be called once the guarded tree exited on its own. */
 export interface ParentDeathGuard {

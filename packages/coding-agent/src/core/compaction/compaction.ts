@@ -5,7 +5,7 @@
  * and after compaction the session is reloaded.
  */
 
-import type { AgentMessage, StreamFn, ThinkingLevel } from "@step-harness/agent-core";
+import type { AgentMessage, StreamFn, ThinkingLevel } from "@abyss/agent-core";
 import {
 	contentText,
 	estimateTextTokens,
@@ -16,9 +16,9 @@ import {
 	retryAssistantCall,
 	textUtf8ByteLength,
 	uuidv7,
-} from "@step-harness/providers";
-import type { AssistantMessage, Context, Model, SimpleStreamOptions, Usage } from "@step-harness/providers/compat";
-import { completeSimple } from "@step-harness/providers/compat";
+} from "@abyss/providers";
+import type { AssistantMessage, Context, Model, SimpleStreamOptions, Usage } from "@abyss/providers/compat";
+import { completeSimple } from "@abyss/providers/compat";
 import { convertToLlm } from "../messages.ts";
 import {
 	buildSessionContext,

@@ -36,8 +36,8 @@ import {
 	type SimpleStreamOptions,
 	type StreamOptions,
 	type UserAgentClient,
-} from "@step-harness/providers";
-import * as builtinProviderCatalog from "@step-harness/providers/providers/all";
+} from "@abyss/providers";
+import * as builtinProviderCatalog from "@abyss/providers/providers/all";
 import { getAgentDir, STEP_ENTRYPOINT } from "../config.ts";
 import { resolveStepClientIdentity } from "../step/client-identity.ts";
 import { operationSignal, raceWithAbortSignal } from "../utils/abort.ts";

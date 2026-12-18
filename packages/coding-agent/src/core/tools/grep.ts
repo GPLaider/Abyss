@@ -1,8 +1,8 @@
 import { readFile as fsReadFile, stat as fsStat } from "node:fs/promises";
 import { createInterface } from "node:readline";
-import type { AgentTool } from "@step-harness/agent-core";
-import { childEnvironment } from "@step-harness/agent-core";
-import { Text } from "@step-harness/pi-tui";
+import type { AgentTool } from "@abyss/agent-core";
+import { childEnvironment } from "@abyss/agent-core";
+import { Text } from "@abyss/pi-tui";
 import { spawn, spawnSync } from "child_process";
 import { minimatch } from "minimatch";
 import path from "path";

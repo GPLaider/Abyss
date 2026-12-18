@@ -1,6 +1,6 @@
 # packages/tui
 
-Inherits the [root rules](../../AGENTS.md). This package is `@step-harness/pi-tui`; it provides terminal input, layout, and rendering primitives with zero AI dependencies.
+Inherits the [root rules](../../AGENTS.md). This package is `@abyss/pi-tui`; it provides terminal input, layout, and rendering primitives with zero AI dependencies.
 
 ## Responsibilities and entry points
 

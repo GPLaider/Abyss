@@ -6,7 +6,7 @@ import {
 	type Message,
 	type Model,
 	type UserMessage,
-} from "@step-harness/providers";
+} from "@abyss/providers";
 import { Type } from "typebox";
 import { describe, expect, it } from "vitest";
 import { agentLoop, agentLoopContinue, runAgentLoop } from "../src/agent-loop.ts";

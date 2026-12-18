@@ -13,7 +13,7 @@ Inherits the [CLI rules](../../AGENTS.md). This directory presents session event
 
 - Dependencies flow UI host → runtime → view. Runtime uses its own `RuntimeContext` and must not import the UI host or shell; view must not import runtime. The check script also reserves leaf-layer constraints for `ui/state/`; new state modules must not depend on higher UI layers.
 - UI may cache rendering, queue presentation, selection, and input state. Read authoritative messages, tasks, goals, and session state from product sessions and events; do not reconstruct them from text.
-- Use `@step-harness/pi-tui` for differential rendering, layout, focus, and input sequences. Do not copy the renderer or add an independent refresh loop.
+- Use `@abyss/pi-tui` for differential rendering, layout, focus, and input sequences. Do not copy the renderer or add an independent refresh loop.
 - Request redraws through `runtime/redraw.ts`. Use the existing scheduler for streaming updates; force redraws only for established invalidation scenarios such as recovery, resizing, or theme changes.
 - Use coding-agent's active theme and configurable keybindings. Measure, wrap, and truncate by visible terminal column width, covering CJK, ANSI, images, and narrow screens.
 - Restore focus after closing dialogs. Async callbacks must not update closed or replaced sessions. Approval UI only presents and returns product-policy requests.

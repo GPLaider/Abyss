@@ -1,4 +1,4 @@
-import type { AssistantMessage } from "@step-harness/providers";
+import type { AssistantMessage } from "@abyss/providers";
 import type { SessionEntry } from "./session-manager.ts";
 
 /**

@@ -1,5 +1,5 @@
-import type { ThinkingLevel } from "@step-harness/agent-core";
-import { DynamicBorder, getSelectListTheme, theme } from "@step-harness/coding-agent";
+import type { ThinkingLevel } from "@abyss/agent-core";
+import { DynamicBorder, getSelectListTheme, theme } from "@abyss/coding-agent";
 import {
 	Container,
 	type Focusable,
@@ -11,7 +11,7 @@ import {
 	type SelectListLayoutOptions,
 	Spacer,
 	Text,
-} from "@step-harness/pi-tui";
+} from "@abyss/pi-tui";
 
 const THINKING_SELECT_LIST_LAYOUT: SelectListLayoutOptions = {
 	minPrimaryColumnWidth: 12,

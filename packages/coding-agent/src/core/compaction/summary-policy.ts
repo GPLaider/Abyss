@@ -10,7 +10,7 @@
  * @module summary-policy
  */
 
-import { getSupportedThinkingLevels, type Model, type ModelThinkingLevel } from "@step-harness/providers";
+import { getSupportedThinkingLevels, type Model, type ModelThinkingLevel } from "@abyss/providers";
 
 /** `"inherit"` keeps the session level; any other value is a ceiling on it. */
 export type CompactionThinkingLevelSetting = ModelThinkingLevel | "inherit";

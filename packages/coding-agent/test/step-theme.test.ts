@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { resetCapabilitiesCache, setCapabilities, stripTerminalSequences } from "@step-harness/pi-tui";
+import { resetCapabilitiesCache, setCapabilities, stripTerminalSequences } from "@abyss/pi-tui";
 import { afterEach, describe, expect, test } from "vitest";
 import { getStepDefaultTheme } from "../src/step/defaults.ts";
 import {

@@ -6,7 +6,7 @@ import {
 	createAssistantMessageEventStream,
 	type Model,
 	type Usage,
-} from "@step-harness/providers";
+} from "@abyss/providers";
 
 /** Wire outcome used by the Step-compatible model-request event. */
 export type ModelRequestOutcome = "ok" | "http_error" | "transport_error";
@@ -50,6 +50,8 @@ export interface ModelRequestUsage {
 	readonly output: number;
 	readonly cacheRead: number;
 	readonly cacheWrite: number;
+	/** Subset of cacheWrite, only when the adapter reports the split. */
+	readonly cacheWrite1h?: number;
 	readonly totalTokens: number;
 	readonly reasoning?: number;
 }
@@ -324,6 +326,7 @@ function copyUsage(usage: Usage): ModelRequestUsage {
 		output: finiteOrZero(usage.output),
 		cacheRead: finiteOrZero(usage.cacheRead),
 		cacheWrite: finiteOrZero(usage.cacheWrite),
+		...(usage.cacheWrite1h === undefined ? {} : { cacheWrite1h: usage.cacheWrite1h }),
 		totalTokens: finiteOrZero(usage.totalTokens),
 		...(usage.reasoning === undefined ? undefined : { reasoning: finiteOrZero(usage.reasoning) }),
 	};

@@ -1,8 +1,8 @@
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { AgentTool } from "@step-harness/agent-core";
-import { fauxAssistantMessage, fauxToolCall, type Model } from "@step-harness/providers";
+import type { AgentTool } from "@abyss/agent-core";
+import { fauxAssistantMessage, fauxToolCall, type Model } from "@abyss/providers";
 import { Type } from "typebox";
 import { afterEach, describe, expect, it } from "vitest";
 import type { ExtensionAPI, InputEvent } from "../../src/core/extensions/index.ts";

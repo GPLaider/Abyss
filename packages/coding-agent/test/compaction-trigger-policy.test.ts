@@ -1,4 +1,4 @@
-import { CONTEXT_SAFETY_TOKENS } from "@step-harness/providers";
+import { CONTEXT_SAFETY_TOKENS } from "@abyss/providers";
 import { describe, expect, it } from "vitest";
 import {
 	DEFAULT_COMPACTION_TRIGGER_RATIO,

@@ -1,6 +1,6 @@
 # packages/providers
 
-Inherits the [root rules](../../AGENTS.md). This package is `@step-harness/providers`; it owns model access, protocol adapters, catalogs, and credential resolution.
+Inherits the [root rules](../../AGENTS.md). This package is `@abyss/providers`; it owns model access, protocol adapters, catalogs, and credential resolution.
 
 ## Responsibilities and entry points
 

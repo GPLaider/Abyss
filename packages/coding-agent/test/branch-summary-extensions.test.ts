@@ -1,4 +1,4 @@
-import type { Usage } from "@step-harness/providers/compat";
+import type { Usage } from "@abyss/providers/compat";
 import { afterEach, describe, expect, it } from "vitest";
 import { createHarness, type Harness } from "./suite/harness.ts";
 import { assistantMsg, userMsg } from "./utilities.ts";

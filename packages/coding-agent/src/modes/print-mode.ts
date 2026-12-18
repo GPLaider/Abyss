@@ -6,8 +6,8 @@
  * - `pi --mode json "prompt"` - JSON event stream
  */
 
-import type { AgentMessage } from "@step-harness/agent-core";
-import { type AssistantMessage, type ImageContent, INCOMPLETE_TURN_MESSAGES } from "@step-harness/providers";
+import type { AgentMessage } from "@abyss/agent-core";
+import { type AssistantMessage, type ImageContent, INCOMPLETE_TURN_MESSAGES } from "@abyss/providers";
 import type { AgentSessionEvent } from "../core/agent-session.ts";
 import type { AgentSessionRuntimeHost } from "../core/agent-session-runtime.ts";
 import type { ModelQueueState } from "../core/model-fetch.ts";

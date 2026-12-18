@@ -4,7 +4,7 @@ A fired scheduled task is one execution of an existing task, not a request to
 schedule it again. `createStepCronExtension` delivers every job it fires this
 way, and embedding hosts that admit saved tasks themselves use the same pieces:
 `CronExecutionScope` and `renderCronExecution`, both exported from
-`@step-harness/coding-agent`.
+`@abyss/coding-agent`.
 
 ## Default delivery
 

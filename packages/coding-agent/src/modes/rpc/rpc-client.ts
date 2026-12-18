@@ -5,8 +5,8 @@
  */
 
 import { type ChildProcess, spawn } from "node:child_process";
-import { type AgentMessage, childEnvironment, type ThinkingLevel } from "@step-harness/agent-core";
-import type { ImageContent } from "@step-harness/providers";
+import { type AgentMessage, childEnvironment, type ThinkingLevel } from "@abyss/agent-core";
+import type { ImageContent } from "@abyss/providers";
 import type { SessionStats } from "../../core/agent-session.ts";
 import type { BashResult } from "../../core/bash-executor.ts";
 import type { CompactionResult } from "../../core/compaction/index.ts";

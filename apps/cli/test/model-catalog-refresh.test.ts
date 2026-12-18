@@ -1,4 +1,4 @@
-import type { ModelsRefreshOptions, ModelsRefreshResult } from "@step-harness/providers";
+import type { ModelsRefreshOptions, ModelsRefreshResult } from "@abyss/providers";
 import { describe, expect, it, vi } from "vitest";
 import { refreshModelCatalogs } from "../src/ui/model-catalog-refresh.ts";
 

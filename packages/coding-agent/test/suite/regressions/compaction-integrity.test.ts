@@ -1,5 +1,5 @@
-import type { AssistantMessage, Context } from "@step-harness/providers";
-import { fauxAssistantMessage, fauxToolCall } from "@step-harness/providers";
+import type { AssistantMessage, Context } from "@abyss/providers";
+import { fauxAssistantMessage, fauxToolCall } from "@abyss/providers";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { prepareCompaction } from "../../../src/core/compaction/compaction.ts";
 import { createHarness, type Harness } from "../harness.ts";

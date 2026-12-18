@@ -2,7 +2,7 @@
  * Simple text input component for extensions.
  */
 
-import { DynamicBorder, keyHint, theme } from "@step-harness/coding-agent";
+import { DynamicBorder, keyHint, theme } from "@abyss/coding-agent";
 import {
 	Container,
 	type Focusable,
@@ -12,11 +12,14 @@ import {
 	Text,
 	type TUI,
 	truncateToWidth,
-} from "@step-harness/pi-tui";
+} from "@abyss/pi-tui";
 import { CountdownTimer } from "./countdown-timer.ts";
+import { LoginInput } from "./login-dialog.ts";
 import { renderStepDialogFrame, splitStepDialogTitle } from "./step-dialog.ts";
 
 export interface ExtensionInputOptions {
+	secret?: boolean;
+	korean?: boolean;
 	tui?: TUI;
 	timeout?: number;
 	presentation?: "native" | "step";
@@ -34,6 +37,7 @@ export class ExtensionInputComponent extends Container implements Focusable {
 	private countdown: CountdownTimer | undefined;
 	private readonly placeholder: string | undefined;
 	private readonly examples: readonly string[];
+	private readonly korean: boolean;
 	private readonly presentation: "native" | "step";
 
 	// Focusable implementation - propagate to input for IME cursor positioning
@@ -61,6 +65,7 @@ export class ExtensionInputComponent extends Container implements Focusable {
 		this.currentTitle = title;
 		this.placeholder = placeholder;
 		this.examples = opts?.examples ?? [];
+		this.korean = !!opts?.korean;
 		this.presentation = opts?.presentation ?? "native";
 
 		this.addChild(new DynamicBorder());
@@ -82,11 +87,19 @@ export class ExtensionInputComponent extends Container implements Focusable {
 			);
 		}
 
-		this.input = new Input();
+		if (opts?.secret) {
+			const input = new LoginInput();
+			input.setMasked(true);
+			this.input = input;
+		} else this.input = new Input();
 		this.addChild(this.input);
 		this.addChild(new Spacer(1));
 		this.addChild(
-			new Text(`${keyHint("tui.select.confirm", "submit")}  ${keyHint("tui.select.cancel", "cancel")}`, 1, 0),
+			new Text(
+				`${keyHint("tui.select.confirm", this.korean ? "입력" : "submit")}  ${keyHint("tui.select.cancel", this.korean ? "취소" : "cancel")}`,
+				1,
+				0,
+			),
 		);
 		this.addChild(new Spacer(1));
 		this.addChild(new DynamicBorder());
@@ -141,7 +154,10 @@ export class ExtensionInputComponent extends Container implements Focusable {
 		rows.push(inputLine);
 		rows.push("");
 		rows.push(
-			theme.fg("muted", `${keyHint("tui.select.confirm", "submit")}  ${keyHint("tui.select.cancel", "cancel")}`),
+			theme.fg(
+				"muted",
+				`${keyHint("tui.select.confirm", this.korean ? "입력" : "submit")}  ${keyHint("tui.select.cancel", this.korean ? "취소" : "cancel")}`,
+			),
 		);
 		return renderStepDialogFrame(rows, safeWidth);
 	}

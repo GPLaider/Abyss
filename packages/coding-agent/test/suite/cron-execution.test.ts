@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { fauxAssistantMessage, fauxToolCall } from "@step-harness/providers";
+import { fauxAssistantMessage, fauxToolCall } from "@abyss/providers";
 import { describe, expect, it, vi } from "vitest";
 import { collectSkillInstructions, readSavedSkillInstructions } from "../../src/core/compaction/skill-instructions.ts";
 import { createSyntheticSourceInfo } from "../../src/core/source-info.ts";

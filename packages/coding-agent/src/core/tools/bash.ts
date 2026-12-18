@@ -1,7 +1,7 @@
 import { constants } from "node:fs";
 import { access as fsAccess } from "node:fs/promises";
-import { type AgentTool, ToolExecutionError } from "@step-harness/agent-core";
-import { Container, Text, truncateToWidth } from "@step-harness/pi-tui";
+import { type AgentTool, ToolExecutionError } from "@abyss/agent-core";
+import { Container, Text, truncateToWidth } from "@abyss/pi-tui";
 import { type Static, Type } from "typebox";
 import { keyHint } from "../../render/keybinding-hints.ts";
 import { truncateToVisualLines } from "../../render/visual-truncate.ts";

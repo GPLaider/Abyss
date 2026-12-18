@@ -7,7 +7,7 @@ const packageManagerMocks = vi.hoisted(() => {
 });
 
 // Capture the cwd the startup theme discovery builds its package manager with.
-vi.mock("@step-harness/coding-agent", async (importOriginal) => {
+vi.mock("@abyss/coding-agent", async (importOriginal) => {
 	const actual = (await importOriginal()) as Record<string, unknown>;
 	return {
 		...actual,

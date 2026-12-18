@@ -14,7 +14,7 @@ import { rmSync } from "node:fs";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { childEnvironment, isElectronNodeHost, nodeModeEnvironment } from "@step-harness/agent-core";
+import { childEnvironment, isElectronNodeHost, nodeModeEnvironment } from "@abyss/agent-core";
 import { forgetProcess, HOST_OWNER, registerProcess } from "../../core/process-registry.ts";
 import { waitForChildProcess } from "../../utils/child-process.ts";
 import {

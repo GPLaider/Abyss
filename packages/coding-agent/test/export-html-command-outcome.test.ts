@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import type { CommandExecutionOutcome } from "@step-harness/agent-core";
+import type { CommandExecutionOutcome } from "@abyss/agent-core";
 import { describe, expect, it } from "vitest";
 
 /**

@@ -13,8 +13,8 @@ import { closeSync, createWriteStream, openSync } from "node:fs";
 import { mkdir as fsMkdir, readdir as fsReaddir, stat as fsStat, readFile, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { type AgentToolResult, ToolExecutionError } from "@step-harness/agent-core";
-import { type Component, Text } from "@step-harness/pi-tui";
+import { type AgentToolResult, ToolExecutionError } from "@abyss/agent-core";
+import { type Component, Text } from "@abyss/pi-tui";
 import { type Static, Type } from "typebox";
 import type {
 	AgentToolUpdateCallback,

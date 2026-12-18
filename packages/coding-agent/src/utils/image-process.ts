@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import type { ImageContent } from "@step-harness/providers";
+import type { ImageContent } from "@abyss/providers";
 import { convertImageBytesToPng } from "./image-convert.ts";
 import { formatDimensionNote, type ImageResizeOptions, resizeImage } from "./image-resize.ts";
 import { detectSupportedImageMimeTypeFromFile } from "./mime.ts";

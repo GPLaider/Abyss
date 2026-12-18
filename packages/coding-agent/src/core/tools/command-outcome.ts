@@ -4,7 +4,7 @@ import {
 	commandExecutionNotice,
 	normalizeCommandExecution,
 	readCommandExecutionOutcome,
-} from "@step-harness/agent-core";
+} from "@abyss/agent-core";
 
 export type BashExecutionResult = CommandExecutionResult;
 export type BashExecutionOutcome = CommandExecutionOutcome;
@@ -15,7 +15,7 @@ export {
 	type CommandExecutionResult,
 	commandExecutionNotice as commandOutcomeNotice,
 	readCommandExecutionOutcome,
-} from "@step-harness/agent-core";
+} from "@abyss/agent-core";
 
 export interface CommandOutputFooter {
 	/** Producer framing such as a truncation notice; empty when the body has no frame. */

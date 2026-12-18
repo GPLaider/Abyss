@@ -12,8 +12,8 @@ import type {
 	BeforeToolCallContext,
 	BeforeToolCallResult,
 	ThinkingLevel,
-} from "@step-harness/agent-core";
-import type { ImageContent, Model, TextContent } from "@step-harness/providers";
+} from "@abyss/agent-core";
+import type { ImageContent, Model, TextContent } from "@abyss/providers";
 import { Type } from "typebox";
 import type { AgentSession, AgentSessionEvent } from "../core/agent-session.ts";
 import type { AgentSessionRuntimeHost } from "../core/agent-session-runtime.ts";

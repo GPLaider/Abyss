@@ -1,5 +1,5 @@
-import type { AgentToolResult } from "@step-harness/agent-core";
-import { visibleWidth } from "@step-harness/pi-tui";
+import type { AgentToolResult } from "@abyss/agent-core";
+import { visibleWidth } from "@abyss/pi-tui";
 import { expect, test, vi } from "vitest";
 import type {
 	ExtensionAPI,

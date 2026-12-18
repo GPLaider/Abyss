@@ -1,4 +1,4 @@
-import { DynamicBorder, keyHint, openBrowser, theme } from "@step-harness/coding-agent";
+import { DynamicBorder, keyHint, openBrowser, theme } from "@abyss/coding-agent";
 import {
 	Container,
 	CURSOR_MARKER,
@@ -11,14 +11,14 @@ import {
 	type TUI,
 	truncateToWidth,
 	visibleWidth,
-} from "@step-harness/pi-tui";
-import type { AuthInfoLink, OAuthDeviceCodeInfo } from "@step-harness/providers";
+} from "@abyss/pi-tui";
+import type { AuthInfoLink, OAuthDeviceCodeInfo } from "@abyss/providers";
 import { renderStepDialogFrame } from "./step-dialog.ts";
 
 const FIXED_SECRET_MASK = "••••••••";
 
 /** Native Pi input behavior with a presentation-only, length-hiding mask. */
-class LoginInput extends Input {
+export class LoginInput extends Input {
 	private masked = false;
 
 	setMasked(masked: boolean): void {

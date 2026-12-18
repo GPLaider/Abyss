@@ -14,7 +14,7 @@ import {
 	writeFileSync,
 } from "node:fs";
 import path from "node:path";
-import type { AgentMessage, AgentToolResult } from "@step-harness/agent-core";
+import type { AgentMessage, AgentToolResult } from "@abyss/agent-core";
 import { type Static, Type } from "typebox";
 import type {
 	ExtensionAPI,

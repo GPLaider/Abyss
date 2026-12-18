@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Model } from "@step-harness/providers";
+import type { Model } from "@abyss/providers";
 import { afterEach, describe, expect, it } from "vitest";
 import { resolveCompactionThinkingLevel, resolveSummaryLengthBudget } from "../src/core/compaction/index.ts";
 import { SettingsManager } from "../src/core/settings-manager.ts";

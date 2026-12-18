@@ -1,5 +1,5 @@
-import type { AgentMessage, AgentTool } from "@step-harness/agent-core";
-import { fauxAssistantMessage, fauxToolCall } from "@step-harness/providers";
+import type { AgentMessage, AgentTool } from "@abyss/agent-core";
+import { fauxAssistantMessage, fauxToolCall } from "@abyss/providers";
 import { Type } from "typebox";
 import { afterEach, describe, expect, it } from "vitest";
 import type { ExtensionAPI } from "../../../src/core/extensions/types.ts";

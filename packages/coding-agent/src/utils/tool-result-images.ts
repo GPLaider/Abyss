@@ -1,4 +1,4 @@
-import type { ImageContent, TextContent } from "@step-harness/providers";
+import type { ImageContent, TextContent } from "@abyss/providers";
 import { processImage } from "./image-process.ts";
 
 export type ToolResultContent = TextContent | ImageContent;

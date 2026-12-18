@@ -58,7 +58,7 @@ See [examples/extensions/](../examples/extensions/) for working implementations.
 Create `~/.stepcode/agent/extensions/my-extension.ts`:
 
 ```typescript
-import type { ExtensionAPI } from "@step-harness/coding-agent";
+import type { ExtensionAPI } from "@abyss/coding-agent";
 import { Type } from "typebox";
 
 export default function (pi: ExtensionAPI) {
@@ -140,10 +140,10 @@ To share extensions via npm or git as step packages, see [packages.md](packages.
 
 | Package | Purpose |
 |---------|---------|
-| `@step-harness/coding-agent` | Extension types (`ExtensionAPI`, `ExtensionContext`, events) |
+| `@abyss/coding-agent` | Extension types (`ExtensionAPI`, `ExtensionContext`, events) |
 | `typebox` | Schema definitions for tool parameters |
-| `@step-harness/providers` | AI utilities (`StringEnum` for Google-compatible enums) |
-| `@step-harness/pi-tui` | TUI components for custom rendering |
+| `@abyss/providers` | AI utilities (`StringEnum` for Google-compatible enums) |
+| `@abyss/pi-tui` | TUI components for custom rendering |
 
 npm dependencies work too. Add a `package.json` next to your extension (or in a parent directory), run `npm install`, and imports from `node_modules/` are resolved automatically.
 
@@ -156,7 +156,7 @@ Node.js built-ins (`node:fs`, `node:path`, etc.) are also available.
 An extension exports a default factory function that receives `ExtensionAPI`. The factory can be synchronous or asynchronous:
 
 ```typescript
-import type { ExtensionAPI } from "@step-harness/coding-agent";
+import type { ExtensionAPI } from "@abyss/coding-agent";
 
 export default function (pi: ExtensionAPI) {
   // Subscribe to events
@@ -185,7 +185,7 @@ If the factory returns a `Promise`, step awaits it before continuing startup. Th
 Use an async factory for one-time startup work such as fetching remote configuration or dynamically discovering available models.
 
 ```typescript
-import type { ExtensionAPI } from "@step-harness/coding-agent";
+import type { ExtensionAPI } from "@abyss/coding-agent";
 
 export default async function (pi: ExtensionAPI) {
   const response = await fetch("http://localhost:1234/v1/models");
@@ -797,7 +797,7 @@ Behavior guarantees:
 - `terminate` only applies to a blocked call; the agent stops early only when every finalized result in the batch is terminating. Neither `tool_call` nor `tool_result` handlers can request the `stopTurn` barrier; only a tool's own `execute()` can start it
 
 ```typescript
-import { isToolCallEventType } from "@step-harness/coding-agent";
+import { isToolCallEventType } from "@abyss/coding-agent";
 
 pi.on("tool_call", async (event, ctx) => {
   // event.toolName - "bash", "read", "write", "edit", etc.
@@ -833,7 +833,7 @@ export type MyToolInput = Static<typeof myToolSchema>;
 Use `isToolCallEventType` with explicit type parameters:
 
 ```typescript
-import { isToolCallEventType } from "@step-harness/coding-agent";
+import { isToolCallEventType } from "@abyss/coding-agent";
 import type { MyToolInput } from "my-extension";
 
 pi.on("tool_call", (event) => {
@@ -857,7 +857,7 @@ In parallel tool mode, `tool_result` and `tool_execution_end` may interleave in 
 Use `ctx.signal` for nested async work inside the handler. This lets Esc cancel model calls, `fetch()`, and other abort-aware operations started by the extension.
 
 ```typescript
-import { isBashToolResult } from "@step-harness/coding-agent";
+import { isBashToolResult } from "@abyss/coding-agent";
 
 pi.on("tool_result", async (event, ctx) => {
   // event.toolName, event.toolCallId, event.input
@@ -885,7 +885,7 @@ pi.on("tool_result", async (event, ctx) => {
 Fired when user executes `!` or `!!` commands. **Can intercept.**
 
 ```typescript
-import { createLocalBashOperations } from "@step-harness/coding-agent";
+import { createLocalBashOperations } from "@abyss/coding-agent";
 
 pi.on("user_bash", (event, ctx) => {
   // event.command - the bash command
@@ -991,7 +991,7 @@ Current working directory.
 Use `CONFIG_DIR_NAME` instead of hardcoding `.stepcode` when constructing project-local config paths. Rebranded distributions can use a different config directory name.
 
 ```typescript
-import { CONFIG_DIR_NAME, type ExtensionAPI } from "@step-harness/coding-agent";
+import { CONFIG_DIR_NAME, type ExtensionAPI } from "@abyss/coding-agent";
 import { join } from "node:path";
 
 export default function (pi: ExtensionAPI) {
@@ -1270,7 +1270,7 @@ Options:
 To discover available sessions, use the static `SessionManager.list()` or `SessionManager.listAll()` methods:
 
 ```typescript
-import { SessionManager } from "@step-harness/coding-agent";
+import { SessionManager } from "@abyss/coding-agent";
 
 pi.registerCommand("switch", {
   description: "Switch to another session",
@@ -1364,7 +1364,7 @@ Tools run with `ExtensionContext`, so they cannot call `ctx.reload()` directly. 
 Example tool the LLM can call to trigger reload:
 
 ```typescript
-import type { ExtensionAPI } from "@step-harness/coding-agent";
+import type { ExtensionAPI } from "@abyss/coding-agent";
 import { Type } from "typebox";
 
 export default function (pi: ExtensionAPI) {
@@ -1413,7 +1413,7 @@ See [dynamic-tools.ts](../examples/extensions/dynamic-tools.ts) for a full examp
 
 ```typescript
 import { Type } from "typebox";
-import { StringEnum } from "@step-harness/providers";
+import { StringEnum } from "@abyss/providers";
 
 pi.registerTool({
   name: "my_tool",
@@ -1586,7 +1586,7 @@ pi.registerCommand("stats", {
 Optional: add argument auto-completion for `/command ...`:
 
 ```typescript
-import type { AutocompleteItem } from "@step-harness/pi-tui";
+import type { AutocompleteItem } from "@abyss/pi-tui";
 
 pi.registerCommand("deploy", {
   description: "Deploy to an environment",
@@ -1688,7 +1688,7 @@ If a transformer throws, Step keeps the Markdown produced so far and continues w
 Register a custom TUI renderer for custom entries with your `customType`. Custom entries are created with `pi.appendEntry()` and do not participate in LLM context.
 
 ```typescript
-import { Box, Text } from "@step-harness/pi-tui";
+import { Box, Text } from "@abyss/pi-tui";
 
 pi.registerEntryRenderer("status-card", (entry, { expanded }, theme) => {
   const data = entry.data as { title: string; count: number };
@@ -1802,7 +1802,7 @@ pi.events.emit("my:event", { ... });
 ```
 
 When the built-in subagent extension is mounted, `SUBAGENT_LANE_CHANNEL`
-(`step:subagent-lane`, exported from `@step-harness/coding-agent`) carries
+(`step:subagent-lane`, exported from `@abyss/coding-agent`) carries
 `SubagentLaneSnapshot` values on this session-local bus. A host can subscribe
 without rendering TUI widgets or requesting model progress notifications.
 Snapshots contain bounded current output and child ids, never child transcripts
@@ -1821,10 +1821,10 @@ Dynamic providers can implement `refreshModels`. Step calls it during model refr
 
 `context.signal` is always a concrete signal and provider callbacks must pass it to blocking I/O. Public `ModelRuntime.refresh()` and `ModelRegistry.refresh()` calls accept an optional signal and are unbounded when it is omitted; extensions and applications choose their own deadlines. Cancellation stops the caller waiting even if a provider ignores the signal, but cooperation is still required to stop the underlying work.
 
-Extensions that need native provider auth, filtering, refresh, or stream behavior can register a complete `Provider` from `@step-harness/providers`. The provider becomes the composition base and `models.json` overrides still apply above it.
+Extensions that need native provider auth, filtering, refresh, or stream behavior can register a complete `Provider` from `@abyss/providers`. The provider becomes the composition base and `models.json` overrides still apply above it.
 
 ```typescript
-import { createProvider, openAICompletionsApi } from "@step-harness/providers";
+import { createProvider, openAICompletionsApi } from "@abyss/providers";
 
 const provider = createProvider({
   id: "local-server",
@@ -2007,7 +2007,7 @@ Pass the real target file path to `withFileMutationQueue()`, not the raw user ar
 Queue the entire mutation window on that target path. That includes read-modify-write logic, not just the final write.
 
 ```typescript
-import { withFileMutationQueue } from "@step-harness/coding-agent";
+import { withFileMutationQueue } from "@abyss/coding-agent";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 
@@ -2032,8 +2032,8 @@ async execute(_toolCallId, params, _signal, _onUpdate, ctx) {
 
 ```typescript
 import { Type } from "typebox";
-import { StringEnum } from "@step-harness/providers";
-import { Text } from "@step-harness/pi-tui";
+import { StringEnum } from "@abyss/providers";
+import { Text } from "@abyss/pi-tui";
 
 pi.registerTool({
   name: "my_tool",
@@ -2092,7 +2092,7 @@ pi.registerTool({
 
 **Signaling errors:** To mark a tool execution as failed (sets `isError: true` on the result and reports it to the LLM), throw an error from `execute`. Returning a value never sets the error flag regardless of what properties you include in the return object.
 
-`isError` means the invocation failed. A command that ran and reported a nonzero exit, a deadline, or a signal is a *result*: read `details.execution` (or `details.thenRun.execution`) to decide how to present it. Throw `ToolExecutionError` from `@step-harness/agent-core` to fail the invocation while keeping the observed content and details.
+`isError` means the invocation failed. A command that ran and reported a nonzero exit, a deadline, or a signal is a *result*: read `details.execution` (or `details.thenRun.execution`) to decide how to present it. Throw `ToolExecutionError` from `@abyss/agent-core` to fail the invocation while keeping the observed content and details.
 
 **Early termination:** Return `terminate: true` from `execute()` to hint that the automatic follow-up LLM call should be skipped after the current tool batch. This only takes effect when every finalized tool result in that batch is terminating. See [examples/extensions/structured-output.ts](../examples/extensions/structured-output.ts) for a minimal example where the agent ends on a final structured-output tool call.
 
@@ -2108,7 +2108,7 @@ async execute(toolCallId, params) {
 }
 ```
 
-**Important:** Use `StringEnum` from `@step-harness/providers` for string enums. `Type.Union`/`Type.Literal` doesn't work with Google's API.
+**Important:** Use `StringEnum` from `@abyss/providers` for string enums. `Type.Union`/`Type.Literal` doesn't work with Google's API.
 
 **Argument preparation:** `prepareArguments(args)` is optional. If defined, it runs before schema validation and before `execute()`. Use it to mimic an older accepted input shape when step resumes an older session whose stored tool call arguments no longer match the current schema. Return the object you want validated against `parameters`. Keep the public schema strict. Do not add deprecated compatibility fields to `parameters` just to keep old resumed sessions working.
 
@@ -2195,7 +2195,7 @@ Built-in tool implementations:
 Built-in tools support pluggable operations for delegating to remote systems (SSH, containers, etc.):
 
 ```typescript
-import { createReadTool, createBashTool, type ReadOperations } from "@step-harness/coding-agent";
+import { createReadTool, createBashTool, type ReadOperations } from "@abyss/coding-agent";
 
 // Create tool with custom operations
 const remoteRead = createReadTool(cwd, {
@@ -2238,7 +2238,7 @@ the adapter through its `signal` argument. The existing
 The `bash` and `powershell` tools also support a spawn hook to adjust the command, cwd, or env before execution:
 
 ```typescript
-import { createBashTool } from "@step-harness/coding-agent";
+import { createBashTool } from "@abyss/coding-agent";
 
 const bashTool = createBashTool(cwd, {
   spawnHook: ({ command, cwd, env }) => ({
@@ -2270,7 +2270,7 @@ import {
   formatSize,        // Human-readable size (e.g., "50KB", "1.5MB")
   DEFAULT_MAX_BYTES, // 50KB
   DEFAULT_MAX_LINES, // 2000
-} from "@step-harness/coding-agent";
+} from "@abyss/coding-agent";
 
 async execute(toolCallId, params, signal, onUpdate, ctx) {
   const output = await runCommand();
@@ -2361,7 +2361,7 @@ Use `context.state` for cross-slot shared state. Keep slot-local caches on the r
 Renders the tool call or header:
 
 ```typescript
-import { Text } from "@step-harness/pi-tui";
+import { Text } from "@abyss/pi-tui";
 
 renderCall(args, theme, context) {
   const text = (context.lastComponent as Text | undefined) ?? new Text("", 0, 0);
@@ -2406,7 +2406,7 @@ If a slot intentionally has no visible content, return an empty `Component` such
 Use `keyHint()` to display keybinding hints that respect the active keybinding configuration:
 
 ```typescript
-import { keyHint } from "@step-harness/coding-agent";
+import { keyHint } from "@abyss/coding-agent";
 
 renderResult(result, { expanded }, theme, context) {
   let text = theme.fg("success", "✓ Done");
@@ -2488,7 +2488,7 @@ For the best cache behavior, keep the loader tool active for the whole session a
 The following extension registers two searchable tools, removes them from the initial active set, and keeps only `search_tools` as their loader. The example uses simple keyword matching, but the search implementation could use BM25, embeddings, a remote catalog, or project-specific routing.
 
 ```typescript
-import type { ExtensionAPI } from "@step-harness/coding-agent";
+import type { ExtensionAPI } from "@abyss/coding-agent";
 import { Type } from "typebox";
 
 const SEARCHABLE_TOOL_NAMES = new Set(["lookup_weather", "search_issues"]);
@@ -2824,7 +2824,7 @@ See [github-issue-autocomplete.ts](../examples/extensions/github-issue-autocompl
 For complex UI, use `ctx.ui.custom()`. This temporarily replaces the editor with your component until `done()` is called:
 
 ```typescript
-import { Text, Component } from "@step-harness/pi-tui";
+import { Text, Component } from "@abyss/pi-tui";
 
 const result = await ctx.ui.custom<boolean>((tui, theme, keybindings, done) => {
   const text = new Text("Press Enter to confirm, Escape to cancel", 1, 1);
@@ -2889,8 +2889,8 @@ See [tui.md](tui.md) for the full `OverlayOptions` and `OverlayHandle` API and [
 Replace the main input editor with a custom implementation (vim mode, emacs mode, etc.):
 
 ```typescript
-import { CustomEditor, type ExtensionAPI } from "@step-harness/coding-agent";
-import { matchesKey } from "@step-harness/pi-tui";
+import { CustomEditor, type ExtensionAPI } from "@abyss/coding-agent";
+import { matchesKey } from "@abyss/pi-tui";
 
 class VimEditor extends CustomEditor {
   private mode: "normal" | "insert" = "insert";
@@ -2940,7 +2940,7 @@ See [tui.md](tui.md) Pattern 7 for a complete example with mode indicator.
 Register a custom renderer for messages with your `customType`. Use message renderers for content that should participate in LLM context:
 
 ```typescript
-import { Text } from "@step-harness/pi-tui";
+import { Text } from "@abyss/pi-tui";
 
 pi.registerMessageRenderer("my-extension", (message, options, theme) => {
   const { expanded, outputPad } = options;
@@ -2999,7 +2999,7 @@ theme.strikethrough(text)
 For syntax highlighting in custom tool renderers:
 
 ```typescript
-import { highlightCode, getLanguageFromPath } from "@step-harness/coding-agent";
+import { highlightCode, getLanguageFromPath } from "@abyss/coding-agent";
 
 // Highlight code with explicit language
 const highlighted = highlightCode("const x = 1;", "typescript", theme);

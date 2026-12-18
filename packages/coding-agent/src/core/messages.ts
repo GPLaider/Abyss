@@ -5,11 +5,11 @@
  * and provides a transformer to convert them to LLM-compatible messages.
  */
 
-import { type AgentMessage, bashExecutionToText } from "@step-harness/agent-core";
-import type { ImageContent, Message, TextContent } from "@step-harness/providers";
+import { type AgentMessage, bashExecutionToText } from "@abyss/agent-core";
+import type { ImageContent, Message, TextContent } from "@abyss/providers";
 import { formatRetainedUserMessages } from "./compaction/retained-evidence.ts";
 
-export { type BashExecutionMessage, bashExecutionToText } from "@step-harness/agent-core";
+export { type BashExecutionMessage, bashExecutionToText } from "@abyss/agent-core";
 
 export const COMPACTION_SUMMARY_PREFIX = `The conversation history before this point was compacted into the following summary:
 Treat the files, line ranges, command outcomes, and verification results recorded below as already observed — build on them and continue directly with the remaining work. Only re-read a file or re-run a command if you edited it afterward, need an unread line range, or are explicitly re-verifying after a change.
@@ -57,7 +57,7 @@ export interface CompactionSummaryMessage {
 }
 
 // Extend CustomAgentMessages via declaration merging
-declare module "@step-harness/agent-core" {
+declare module "@abyss/agent-core" {
 	interface CustomAgentMessages {
 		custom: CustomMessage;
 		branchSummary: BranchSummaryMessage;

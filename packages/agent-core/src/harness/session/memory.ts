@@ -1,4 +1,4 @@
-import { uuidv7 } from "@step-harness/providers";
+import { uuidv7 } from "@abyss/providers";
 import { Session } from "./session.ts";
 import { SessionState } from "./state.ts";
 import {

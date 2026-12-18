@@ -26,7 +26,7 @@ adapters using those markers must migrate too: a thrown status string is treated
 as an executor fault, not parsed as an execution outcome.
 
 For an invocation failure with observations to retain, custom tools may throw
-`ToolExecutionError` from `@step-harness/agent-core` with an `AgentToolResult`.
+`ToolExecutionError` from `@abyss/agent-core` with an `AgentToolResult`.
 The agent loop keeps its content and details while marking the invocation as an
 error. This does not grant permission to retry or bypass cancellation.
 
@@ -45,7 +45,7 @@ exit, deadline, or signal. Consumers of those streams must read
 ## Quick Start
 
 ```typescript
-import { createAgentSession, ModelRuntime, SessionManager } from "@step-harness/coding-agent";
+import { createAgentSession, ModelRuntime, SessionManager } from "@abyss/coding-agent";
 
 const modelRuntime = await ModelRuntime.create();
 const { session } = await createAgentSession({
@@ -65,7 +65,7 @@ await session.prompt("What files are in the current directory?");
 ## Installation
 
 ```bash
-npm install @step-harness/coding-agent
+npm install @abyss/coding-agent
 ```
 
 The SDK is included in the main package. No separate installation needed.
@@ -79,7 +79,7 @@ The main factory function for a single `AgentSession`.
 `createAgentSession()` uses a `ResourceLoader` to supply extensions, skills, prompt templates, themes, and context files. If you do not provide one, it uses `DefaultResourceLoader` with standard discovery.
 
 ```typescript
-import { createAgentSession, SessionManager } from "@step-harness/coding-agent";
+import { createAgentSession, SessionManager } from "@abyss/coding-agent";
 
 // Minimal: defaults with DefaultResourceLoader
 const { session } = await createAgentSession();
@@ -160,7 +160,7 @@ session.subscribe((event) => {
 });
 ```
 
-Provider errors and cancellations are still visible on the assistant message's `stopReason`. For an incomplete turn the stop reason stays the provider's own value, so a host must not infer success from it: read `event.failure`, or `assistantTerminalFailure(message)` from `@step-harness/providers` for a message that has not settled yet.
+Provider errors and cancellations are still visible on the assistant message's `stopReason`. For an incomplete turn the stop reason stays the provider's own value, so a host must not infer success from it: read `event.failure`, or `assistantTerminalFailure(message)` from `@abyss/providers` for a message that has not settled yet.
 
 Session replacement APIs such as new-session, resume, fork, and import live on `AgentSessionRuntime`, not on `AgentSession`.
 
@@ -179,7 +179,7 @@ import {
   createAgentSessionServices,
   getAgentDir,
   SessionManager,
-} from "@step-harness/coding-agent";
+} from "@abyss/coding-agent";
 
 const createRuntime: CreateAgentSessionRuntimeFactory = async ({ cwd, sessionManager, sessionStartEvent }) => {
   const services = await createAgentSessionServices({ cwd });
@@ -305,7 +305,7 @@ Both `steer()` and `followUp()` expand file-based prompt templates but refuse co
 
 ### Agent and AgentState
 
-The `Agent` class (from `@step-harness/agent-core`) handles the core LLM interaction. Access it via `session.agent`.
+The `Agent` class (from `@abyss/agent-core`) handles the core LLM interaction. Access it via `session.agent`.
 
 ```typescript
 // Access current state
@@ -444,8 +444,8 @@ When you pass a custom `ResourceLoader`, `cwd` and `agentDir` no longer control 
 ### Model
 
 ```typescript
-import { getModel } from "@step-harness/providers";
-import { ModelRuntime } from "@step-harness/coding-agent";
+import { getModel } from "@abyss/providers";
+import { ModelRuntime } from "@abyss/coding-agent";
 
 const modelRuntime = await ModelRuntime.create();
 
@@ -494,7 +494,7 @@ To match CLI model parsing, use the exported resolver helpers:
 import {
   resolveCliModel,
   resolveModelScopeWithDiagnostics,
-} from "@step-harness/coding-agent";
+} from "@abyss/coding-agent";
 
 const cliModel = resolveCliModel({
   cliModel: "anthropic/claude-opus-4-5:high",
@@ -525,8 +525,8 @@ Authentication resolution priority (handled by `ModelRuntime`):
 4. Fallback resolver (for custom provider keys from `models.json`)
 
 ```typescript
-import { InMemoryCredentialStore } from "@step-harness/providers";
-import { createAgentSession, ModelRuntime } from "@step-harness/coding-agent";
+import { InMemoryCredentialStore } from "@abyss/providers";
+import { createAgentSession, ModelRuntime } from "@abyss/coding-agent";
 
 // Default: uses ~/.stepcode/auth.json and ~/.stepcode/models.json
 const modelRuntime = await ModelRuntime.create();
@@ -546,7 +546,7 @@ const customRuntime = await ModelRuntime.create({
   modelsPath: "/my/app/models.json",
 });
 
-// Or inject any `@step-harness/providers` CredentialStore
+// Or inject any `@abyss/providers` CredentialStore
 const credentials = new InMemoryCredentialStore();
 const inMemoryRuntime = await ModelRuntime.create({ credentials });
 
@@ -577,12 +577,14 @@ A failed or timed-out network refresh does not undo a successful credential oper
 
 ### Model Request Fetch
 
+`modelRequestObserver.onRequestCompleted` reports request usage. When present, `usage.cacheWrite1h` is the one-hour portion of `usage.cacheWrite`. Count it once. An absent split means the duration is unknown.
+
 `modelFetch` lets a host wrap the HTTP fetch of every model request the session
 sends. Nothing installs one by default. The factory runs once per model request
 and returns the fetch to use, or `undefined` to leave that request unchanged:
 
 ```typescript
-import { createAgentSession, type ModelFetchFactory } from "@step-harness/coding-agent";
+import { createAgentSession, type ModelFetchFactory } from "@abyss/coding-agent";
 
 const modelFetch: ModelFetchFactory = ({ model, signal, fetch, holdIdleWatchdog }) => async (input, init) => {
   // Example: wait until the host lets this request go, without tripping the stream idle bound.
@@ -635,7 +637,7 @@ model request queue this way unless you pass your own `modelFetch`; see
 Use a `ResourceLoader` to override the system prompt:
 
 ```typescript
-import { createAgentSession, DefaultResourceLoader } from "@step-harness/coding-agent";
+import { createAgentSession, DefaultResourceLoader } from "@abyss/coding-agent";
 
 const loader = new DefaultResourceLoader({
   systemPromptOverride: () => "You are a helpful assistant.",
@@ -660,7 +662,7 @@ Specify which built-in tools to enable:
 The `edit` tool returns `details.diff` for Step's TUI display and `details.patch` as a standard unified patch for SDK consumers.
 
 ```typescript
-import { createAgentSession } from "@step-harness/coding-agent";
+import { createAgentSession } from "@abyss/coding-agent";
 
 // Read-only mode
 const { session } = await createAgentSession({
@@ -688,7 +690,7 @@ const { session } = await createAgentSession({
 When you pass a custom `cwd`, `createAgentSession()` builds selected built-in tools for that cwd.
 
 ```typescript
-import { createAgentSession, SessionManager } from "@step-harness/coding-agent";
+import { createAgentSession, SessionManager } from "@abyss/coding-agent";
 
 const cwd = "/path/to/project";
 
@@ -712,7 +714,7 @@ const { session } = await createAgentSession({
 
 ```typescript
 import { Type } from "typebox";
-import { createAgentSession, defineTool } from "@step-harness/coding-agent";
+import { createAgentSession, defineTool } from "@abyss/coding-agent";
 
 // Inline custom tool
 const myTool = defineTool({
@@ -747,7 +749,7 @@ If you pass `tools`, include each custom or extension tool name you want enabled
 Extensions are loaded by the `ResourceLoader`. `DefaultResourceLoader` discovers extensions from `~/.stepcode/agent/extensions/`, `.stepcode/extensions/`, and settings.json extension sources.
 
 ```typescript
-import { createAgentSession, DefaultResourceLoader } from "@step-harness/coding-agent";
+import { createAgentSession, DefaultResourceLoader } from "@abyss/coding-agent";
 
 const loader = new DefaultResourceLoader({
   additionalExtensionPaths: ["/path/to/my-extension.ts"],
@@ -769,7 +771,7 @@ Extensions can register tools, subscribe to events, add commands, and more. See 
 **Named inline extensions:** By default, inline factories display as `<inline:1>`, `<inline:2>`, etc. in the startup Extensions list. To show a descriptive name instead, wrap the factory:
 
 ```typescript
-import type { InlineExtension } from "@step-harness/coding-agent";
+import type { InlineExtension } from "@abyss/coding-agent";
 
 const myProvider: InlineExtension = {
   name: "my-provider",
@@ -790,7 +792,7 @@ This displays as `<inline:my-provider>` instead of `<inline:1>`. Bare factory fu
 **Event Bus:** Extensions can communicate via `pi.events`. Pass a shared `eventBus` to `DefaultResourceLoader` if you need to emit or listen from outside:
 
 ```typescript
-import { createEventBus, DefaultResourceLoader } from "@step-harness/coding-agent";
+import { createEventBus, DefaultResourceLoader } from "@abyss/coding-agent";
 
 const eventBus = createEventBus();
 const loader = new DefaultResourceLoader({
@@ -810,7 +812,7 @@ import {
   createAgentSession,
   DefaultResourceLoader,
   type Skill,
-} from "@step-harness/coding-agent";
+} from "@abyss/coding-agent";
 
 const customSkill: Skill = {
   name: "my-skill",
@@ -836,7 +838,7 @@ const { session } = await createAgentSession({ resourceLoader: loader });
 ### Context Files
 
 ```typescript
-import { createAgentSession, DefaultResourceLoader } from "@step-harness/coding-agent";
+import { createAgentSession, DefaultResourceLoader } from "@abyss/coding-agent";
 
 const loader = new DefaultResourceLoader({
   agentsFilesOverride: (current) => ({
@@ -860,7 +862,7 @@ import {
   createAgentSession,
   DefaultResourceLoader,
   type PromptTemplate,
-} from "@step-harness/coding-agent";
+} from "@abyss/coding-agent";
 
 const customCommand: PromptTemplate = {
   name: "deploy",
@@ -895,7 +897,7 @@ import {
   createAgentSessionServices,
   getAgentDir,
   SessionManager,
-} from "@step-harness/coding-agent";
+} from "@abyss/coding-agent";
 
 // In-memory (no persistence)
 const { session } = await createAgentSession({
@@ -989,7 +991,7 @@ sm.createBranchedSession(leafId);       // Extract path to new file
 ### Settings Management
 
 ```typescript
-import { createAgentSession, SettingsManager, SessionManager } from "@step-harness/coding-agent";
+import { createAgentSession, SettingsManager, SessionManager } from "@abyss/coding-agent";
 
 // Default: loads from files (global + project merged)
 const { session } = await createAgentSession({
@@ -1045,7 +1047,7 @@ Use `DefaultResourceLoader` to discover extensions, skills, prompts, themes, and
 import {
   DefaultResourceLoader,
   getAgentDir,
-} from "@step-harness/coding-agent";
+} from "@abyss/coding-agent";
 
 const loader = new DefaultResourceLoader({
   cwd,
@@ -1086,7 +1088,7 @@ interface LoadExtensionsResult {
 ## Complete Example
 
 ```typescript
-import { getModel } from "@step-harness/providers";
+import { getModel } from "@abyss/providers";
 import { Type } from "typebox";
 import {
   createAgentSession,
@@ -1095,7 +1097,7 @@ import {
   ModelRuntime,
   SessionManager,
   SettingsManager,
-} from "@step-harness/coding-agent";
+} from "@abyss/coding-agent";
 
 const modelRuntime = await ModelRuntime.create({
   authPath: "/custom/agent/auth.json",
@@ -1176,7 +1178,7 @@ import {
   getAgentDir,
   InteractiveMode,
   SessionManager,
-} from "@step-harness/coding-agent";
+} from "@abyss/coding-agent";
 
 const createRuntime: CreateAgentSessionRuntimeFactory = async ({ cwd, sessionManager, sessionStartEvent }) => {
   const services = await createAgentSessionServices({ cwd });
@@ -1216,7 +1218,7 @@ import {
   getAgentDir,
   runPrintMode,
   SessionManager,
-} from "@step-harness/coding-agent";
+} from "@abyss/coding-agent";
 
 const createRuntime: CreateAgentSessionRuntimeFactory = async ({ cwd, sessionManager, sessionStartEvent }) => {
   const services = await createAgentSessionServices({ cwd });
@@ -1253,7 +1255,7 @@ import {
   getAgentDir,
   runRpcMode,
   SessionManager,
-} from "@step-harness/coding-agent";
+} from "@abyss/coding-agent";
 
 const createRuntime: CreateAgentSessionRuntimeFactory = async ({ cwd, sessionManager, sessionStartEvent }) => {
   const services = await createAgentSessionServices({ cwd });

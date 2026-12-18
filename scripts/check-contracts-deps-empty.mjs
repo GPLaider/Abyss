@@ -50,7 +50,7 @@ function runSelfTest() {
 	};
 	expect("empty manifest passes", checkManifest({ devDependencies: { vitest: "4.1.9" } }).length === 0);
 	expect("runtime dependency flagged", checkManifest({ dependencies: { chalk: "5.6.2" } }).some((v) => v.includes("chalk")));
-	expect("peer dependency flagged", checkManifest({ peerDependencies: { "@step-harness/ai": "workspace:*" } }).length === 1);
+	expect("peer dependency flagged", checkManifest({ peerDependencies: { "@abyss/ai": "workspace:*" } }).length === 1);
 	expect("optional dependency flagged", checkManifest({ optionalDependencies: { foo: "1.0.0" } }).length === 1);
 	if (failures.length > 0) {
 		console.error("contracts dependency-free self-test FAILED:");

@@ -1,4 +1,4 @@
-import { getSelectListTheme, theme } from "@step-harness/coding-agent";
+import { getSelectListTheme, theme } from "@abyss/coding-agent";
 import {
 	type Component,
 	Container,
@@ -10,7 +10,7 @@ import {
 	type SelectListLayoutOptions,
 	Spacer,
 	Text,
-} from "@step-harness/pi-tui";
+} from "@abyss/pi-tui";
 
 const SUBMENU_SELECT_LIST_LAYOUT: SelectListLayoutOptions = {
 	minPrimaryColumnWidth: 12,

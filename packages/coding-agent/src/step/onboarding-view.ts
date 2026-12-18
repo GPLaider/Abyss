@@ -11,7 +11,7 @@ import {
 	Text,
 	truncateToWidth,
 	wrapTextWithAnsi,
-} from "@step-harness/pi-tui";
+} from "@abyss/pi-tui";
 import { DynamicBorder } from "../render/dynamic-border.ts";
 import { initTheme, theme } from "../theme/theme.ts";
 import type { StepLoginProfile, StepLoginStep } from "./onboarding.ts";

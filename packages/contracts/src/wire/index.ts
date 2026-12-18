@@ -1,5 +1,5 @@
 // Barrel for the wire (transport) contract surface.
-// Exported as the "./wire" subpath ("@step-harness/contracts/wire").
+// Exported as the "./wire" subpath ("@abyss/contracts/wire").
 
 export type { WireEvent, WireEventChannel, WireEventEnvelope } from "./events.ts";
 export type { LengthPrefixedDecodeResult, LineDecodeResult } from "./frame.ts";

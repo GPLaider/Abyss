@@ -1,4 +1,4 @@
-import type { LarkApi } from "@step-harness/lark-adapter";
+import type { LarkApi } from "@abyss/lark-adapter";
 
 /** Ephemeral rendering projection; never reads history or owns session messages. */
 export class LarkProjection {

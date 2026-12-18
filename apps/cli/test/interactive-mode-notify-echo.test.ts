@@ -1,4 +1,4 @@
-import { Box, Container, Spacer, Text, visibleWidth } from "@step-harness/pi-tui";
+import { Box, Container, Spacer, Text, visibleWidth } from "@abyss/pi-tui";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import type { ExtensionNotifyOptions } from "../../../packages/coding-agent/src/core/extensions/index.ts";
 import { InteractiveMode } from "../src/ui/interactive-mode.ts";

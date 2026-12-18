@@ -1,4 +1,4 @@
-import { type Component, isIncrementalRenderDisabled } from "@step-harness/pi-tui";
+import { type Component, isIncrementalRenderDisabled } from "@abyss/pi-tui";
 import { theme } from "../theme/theme.ts";
 
 /**

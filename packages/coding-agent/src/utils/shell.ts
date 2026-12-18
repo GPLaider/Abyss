@@ -1,6 +1,6 @@
 import { existsSync, realpathSync, statSync } from "node:fs";
 import { delimiter, join, win32 } from "node:path";
-import { childEnvironment } from "@step-harness/agent-core";
+import { childEnvironment } from "@abyss/agent-core";
 import { type ChildProcess, spawn, spawnSync } from "child_process";
 import { getBinDir } from "../config.ts";
 import { forgetProcess, HOST_OWNER, registerProcess, releaseAllProcessesSync } from "../core/process-registry.ts";

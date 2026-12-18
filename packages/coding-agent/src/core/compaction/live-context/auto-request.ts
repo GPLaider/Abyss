@@ -1,4 +1,4 @@
-import type { Tool, UserMessage } from "@step-harness/providers";
+import type { Tool, UserMessage } from "@abyss/providers";
 import { Type } from "typebox";
 import { estimateTokens } from "../compaction.ts";
 import { isEditableLiveContextBlock, type LiveContextDocument, type LiveContextReplacement } from "./document.ts";

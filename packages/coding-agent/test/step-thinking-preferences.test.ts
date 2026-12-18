@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { ThinkingLevel } from "@step-harness/agent-core";
+import type { ThinkingLevel } from "@abyss/agent-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseArgs } from "../src/cli/args.ts";
 import type { AgentSession } from "../src/core/agent-session.ts";

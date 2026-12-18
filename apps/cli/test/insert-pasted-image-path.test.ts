@@ -11,7 +11,7 @@ const mocks = vi.hoisted(() => ({
 	existsSync: vi.fn<(p: string) => boolean>(),
 }));
 
-vi.mock("@step-harness/coding-agent", async (importOriginal) => {
+vi.mock("@abyss/coding-agent", async (importOriginal) => {
 	const actual = await importOriginal();
 	return Object.assign({}, actual as object, { wslPathToPosix: mocks.wslPathToPosix });
 });

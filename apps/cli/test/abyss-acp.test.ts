@@ -1,0 +1,379 @@
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { createInterface } from "node:readline";
+import { fileURLToPath } from "node:url";
+import { expect, it } from "vitest";
+
+function mockClient(home: string, source = false) {
+	const adapter = JSON.stringify(new URL("../src/abyss-acp.ts", import.meta.url).href);
+	const profiles = JSON.stringify(new URL("../src/abyss-catalog.ts", import.meta.url).href);
+	const args = source
+		? [
+				"--experimental-strip-types",
+				"--input-type=module",
+				"-e",
+				`import {runAcp} from ${adapter}; import {catalog} from ${profiles}; await runAcp(catalog());`,
+			]
+		: [fileURLToPath(new URL("../dist/abyss.js", import.meta.url)), "acp"];
+	const child = spawn(process.execPath, args, {
+		cwd: home,
+		env: { HOME: home, USERPROFILE: home, PATH: process.env.PATH, ABYSS_HOME: home },
+	});
+	const exited = once(child, "exit");
+	const lines = createInterface({ input: child.stdout })[Symbol.asyncIterator]();
+	let errors = "";
+	child.stderr.on("data", (data) => {
+		errors += data;
+	});
+	const send = (frame: object) => child.stdin.write(JSON.stringify({ jsonrpc: "2.0", ...frame }) + "\n");
+	const request = (id: number, method: string, params: object) => send({ id, method, params });
+	const next = async () => {
+		const line = await lines.next();
+		if (line.done) throw new Error("Unexpected ACP EOF " + errors);
+		const frame = JSON.parse(line.value);
+		expect(frame.jsonrpc).toBe("2.0");
+		return frame;
+	};
+	const start = async () => {
+		request(1, "initialize", { protocolVersion: 1, clientCapabilities: {} });
+		expect(await next()).toMatchObject({
+			id: 1,
+			result: { protocolVersion: 1, agentCapabilities: { loadSession: true } },
+		});
+	};
+	const prompt = (id: number, sessionId: string, text = "hello") =>
+		request(id, "session/prompt", { sessionId, prompt: [{ type: "text", text }] });
+	const permission = async (sessionId: string) => {
+		const tool = await next();
+		expect(tool).toMatchObject({
+			method: "session/update",
+			params: { sessionId, update: { sessionUpdate: "tool_call", status: "pending" } },
+		});
+		const ask = await next();
+		expect(ask).toMatchObject({
+			method: "session/request_permission",
+			params: { sessionId, toolCall: { toolCallId: tool.params.update.toolCallId } },
+		});
+		return ask.id;
+	};
+	const answer = (id: string, optionId: string) =>
+		send({ id, result: { outcome: { outcome: "selected", optionId } } });
+	const cancel = (sessionId: string) => send({ method: "session/cancel", params: { sessionId } });
+	async function until(id: number) {
+		const updates = [];
+		for (;;) {
+			const frame = await next();
+			if (frame.id === id) return { frame, updates };
+			expect(frame.method).toBe("session/update");
+			updates.push(frame.params.update);
+		}
+	}
+	async function close() {
+		child.stdin.end();
+		expect(await exited, errors).toEqual([0, null]);
+	}
+	return { send, request, next, start, prompt, permission, answer, cancel, until, close, child };
+}
+
+it("negotiates ACP, gates tools, streams, cancels and reloads the saved branch after restart", async () => {
+	const home = realpathSync(mkdtempSync(join(tmpdir(), "abyss-acp-")));
+	const open = { cwd: home, mcpServers: [] };
+	let client = mockClient(home);
+	try {
+		client.child.stdin.write("{\n");
+		expect(await client.next()).toMatchObject({ id: null, error: { code: -32700 } });
+		await client.start();
+		client.request(2, "session/new", open);
+		const { sessionId, configOptions } = (await client.next()).result;
+		expect(sessionId).toBeTruthy();
+		client.request(3, "session/set_config_option", {
+			sessionId,
+			configId: "model",
+			value: configOptions[0].currentValue,
+		});
+		expect(await client.next()).toMatchObject({ id: 3, result: { configOptions } });
+		client.request(30, "session/set_config_option", { sessionId, configId: "model", value: "unknown" });
+		expect(await client.next()).toMatchObject({ id: 30, error: { code: -32602 } });
+		client.prompt(4, sessionId);
+		const ask = await client.permission(sessionId);
+		client.prompt(5, sessionId);
+		expect(await client.next()).toMatchObject({ id: 5, error: { code: -32603, message: "session_busy" } });
+		client.answer(ask, "allow");
+		const first = await client.until(4);
+		expect(first.frame.result.stopReason).toBe("end_turn");
+		const usage = first.frame.result._meta["abyss/usage"];
+		expect(usage.attempts).toHaveLength(2);
+		expect(usage.attempts[0]).toMatchObject({
+			tokenSource: "estimated",
+			tokens: { input: 0 },
+			costSource: "unknown",
+		});
+		expect(usage.estimatedUsd).toBeNull();
+		expect(first.updates.slice(0, 2).map((u) => u.status)).toEqual(["in_progress", "completed"]);
+		const chunks = first.updates.slice(2);
+		expect(chunks.length).toBeGreaterThan(1);
+		expect(chunks.map((u) => u.content.text).join("")).toBe("Fake turn 1: hello");
+		await client.close();
+		client = mockClient(home);
+		await client.start();
+		client.request(6, "session/load", { ...open, sessionId: "bogus" });
+		expect((await client.next()).error).toBeDefined();
+		client.request(7, "session/load", { ...open, sessionId });
+		const replay = await client.until(7);
+		expect(replay.frame.result.configOptions).toEqual(configOptions);
+		expect(replay.updates.map((u) => u.sessionUpdate)).toEqual([
+			"user_message_chunk",
+			"tool_call",
+			"tool_call_update",
+			"agent_message_chunk",
+		]);
+		client.prompt(8, sessionId, "again");
+		client.answer(await client.permission(sessionId), "allow");
+		const second = await client.until(8);
+		expect(
+			second.updates
+				.slice(2)
+				.map((u) => u.content.text)
+				.join(""),
+		).toBe("Fake turn 2: again");
+		client.prompt(9, sessionId);
+		client.answer(await client.permission(sessionId), "deny");
+		const denied = await client.until(9);
+		expect(denied.frame.result.stopReason).toBe("refusal");
+		expect(denied.updates.map((u) => u.status)).toEqual(["failed"]);
+		client.prompt(10, sessionId);
+		const stale = await client.permission(sessionId);
+		client.cancel(sessionId);
+		client.cancel(sessionId);
+		expect(await client.next()).toMatchObject({ method: "$/cancel_request", params: { requestId: stale } });
+		expect((await client.until(10)).frame.result.stopReason).toBe("cancelled");
+		client.answer(stale, "allow");
+		client.prompt(11, sessionId, "long ".repeat(100));
+		client.answer(await client.permission(sessionId), "allow");
+		expect((await client.next()).params.update.status).toBe("in_progress");
+		expect((await client.next()).params.update.status).toBe("completed");
+		expect((await client.next()).params.update.sessionUpdate).toBe("agent_message_chunk");
+		client.cancel(sessionId);
+		const cancelled = (await client.until(11)).frame.result;
+		expect(cancelled.stopReason).toBe("cancelled");
+		expect(cancelled._meta["abyss/usage"].totalTokens).toBeNull();
+		client.prompt(12, sessionId);
+		const closing = await client.permission(sessionId);
+		client.request(13, "session/close", { sessionId });
+		expect(await client.next()).toMatchObject({ method: "$/cancel_request", params: { requestId: closing } });
+		expect((await client.until(12)).frame.result.stopReason).toBe("cancelled");
+		expect(await client.next()).toMatchObject({ id: 13, result: {} });
+		client.prompt(14, sessionId);
+		expect(await client.next()).toMatchObject({ id: 14, error: { code: -32602 } });
+		client.request(15, "session/load", { ...open, sessionId });
+		expect((await client.until(15)).frame.result.configOptions).toEqual(configOptions);
+		client.prompt(16, sessionId);
+		client.cancel(sessionId);
+		expect((await client.until(16)).frame.result.stopReason).toBe("cancelled");
+		client.prompt(17, sessionId);
+		await client.permission(sessionId);
+		await client.close();
+	} finally {
+		if (client.child.exitCode === null) client.child.kill();
+		rmSync(home, { recursive: true, force: true });
+	}
+}, 30000);
+
+it("preserves response order while a slow client stops reading stdout", async () => {
+	const home = realpathSync(mkdtempSync(join(tmpdir(), "abyss-acp-slow-")));
+	const client = mockClient(home);
+	try {
+		await client.start();
+		client.request(2, "session/new", { cwd: home, mcpServers: [] });
+		const { sessionId, configOptions } = (await client.next()).result;
+		client.child.stdout.pause();
+		for (let id = 3; id < 2003; id++) {
+			client.request(id, "session/set_config_option", {
+				sessionId,
+				configId: "model",
+				value: configOptions[0].currentValue,
+			});
+		}
+		await new Promise((resolve) => setTimeout(resolve, 100));
+		client.child.stdout.resume();
+		for (let id = 3; id < 2003; id++) {
+			const frame = await client.next();
+			expect(frame.id).toBe(id);
+			expect(frame.result.configOptions[0].currentValue).toBe(configOptions[0].currentValue);
+		}
+		await client.close();
+	} finally {
+		if (client.child.exitCode === null) client.child.kill();
+		rmSync(home, { recursive: true, force: true });
+	}
+}, 30000);
+
+it("persists the tool-free chat choice across ACP restarts and rejects unknown modes", async () => {
+	const home = realpathSync(mkdtempSync(join(tmpdir(), "abyss-mode-")));
+	const open = { cwd: home, mcpServers: [] };
+	let client = mockClient(home);
+	try {
+		await client.start();
+		client.request(2, "session/new", open);
+		const { sessionId } = (await client.next()).result;
+		client.request(3, "session/set_config_option", { sessionId, configId: "mode", value: "unknown" });
+		expect(await client.next()).toMatchObject({ id: 3, error: { code: -32602 } });
+		client.request(4, "session/set_config_option", { sessionId, configId: "mode", value: "chat" });
+		const modes = (await client.next()).result.configOptions;
+		expect(modes).toContainEqual(expect.objectContaining({ id: "mode", currentValue: "chat" }));
+		await client.close();
+		client = mockClient(home);
+		await client.start();
+		client.request(5, "session/load", { ...open, sessionId });
+		expect((await client.until(5)).frame.result.configOptions).toEqual(modes);
+		client.prompt(6, sessionId, "hi");
+		const { frame, updates } = await client.until(6);
+		expect(frame.result.stopReason).toBe("end_turn");
+		expect(updates.every((u) => u.sessionUpdate === "agent_message_chunk")).toBe(true);
+		expect(updates.map((u) => u.content.text).join("")).toBe("Fake chat: hi");
+		await client.close();
+	} finally {
+		if (client.child.exitCode === null) client.child.kill();
+		rmSync(home, { recursive: true, force: true });
+	}
+}, 30000);
+
+it("rejects config changes and competing session locks during approval, then releases on EOF", async () => {
+	const home = realpathSync(mkdtempSync(join(tmpdir(), "abyss-race-")));
+	const a = mockClient(home, true);
+	const b = mockClient(home, true);
+	try {
+		await Promise.all([a.start(), b.start()]);
+		const open = { cwd: home, mcpServers: [] };
+		a.request(2, "session/new", open);
+		const { sessionId } = (await a.next()).result;
+		a.prompt(3, sessionId);
+		await a.permission(sessionId);
+		a.request(4, "session/set_config_option", { sessionId, configId: "mode", value: "chat" });
+		expect(await a.next()).toMatchObject({ id: 4, error: { code: -32603, message: "session_busy" } });
+		b.request(5, "session/load", { ...open, sessionId });
+		expect(await b.next()).toMatchObject({ id: 5, error: { code: -32603, message: "session_busy" } });
+		await a.close();
+		b.request(6, "session/load", { ...open, sessionId });
+		const { frame } = await b.until(6);
+		expect(frame.result.configOptions).toContainEqual(expect.objectContaining({ id: "mode", currentValue: "agent" }));
+		await b.close();
+	} finally {
+		a.child.kill();
+		b.child.kill();
+		rmSync(home, { recursive: true, force: true });
+	}
+});
+
+it("rejects invalid protocol versions and negotiates v1 with newer clients",async()=>{
+ const home = realpathSync(mkdtempSync(join(tmpdir(),"abyss-version-")));
+ const client=mockClient(home,true);
+ try{
+ for(const version of [0,1.5,"1"]){
+ client.request(1,"initialize",{protocolVersion:version,clientCapabilities:{}});
+ expect(await client.next()).toMatchObject({id:1,error:{code:-32602}});
+ }
+ client.request(2,"initialize",{protocolVersion:2,clientCapabilities:{}});
+ expect(await client.next()).toMatchObject({id:2,result:{protocolVersion:1}});
+ await client.close();
+ }finally{
+ if(client.child.exitCode===null)client.child.kill();
+ rmSync(home,{recursive:true,force:true});
+ }
+});
+
+it("offers one suggestion per successful online chat turn and cancels obsolete work", async () => {
+	const home = realpathSync(mkdtempSync(join(tmpdir(), "abyss-suggestion-")));
+	let calls = 0;
+	let notify!: () => void;
+	const waiting = new Promise<void>((resolve) => {
+		notify = resolve;
+	});
+	const server = createServer((req, res) => {
+		req.resume();
+		calls++;
+		if (calls === 4) {
+			notify();
+			return;
+		}
+		res.writeHead(200, { "Content-Type": "text/event-stream" });
+		const content = calls === 2 ? "테스트도 실행해줘" : "ok";
+		res.end(
+			"data: " +
+				JSON.stringify({
+					id: "r",
+					choices: [{ index: 0, delta: { role: "assistant", content }, finish_reason: "stop" }],
+					usage: { prompt_tokens: 20, completion_tokens: 3 },
+				}) +
+				"\n\ndata: [DONE]\n\n",
+		);
+	});
+	server.listen(0, "127.0.0.1");
+	await once(server, "listening");
+	const address = server.address();
+	if (!address || typeof address === "string") throw new Error();
+	writeFileSync(
+		join(home, "providers.json"),
+		JSON.stringify({
+			defaultModel: "local/demo",
+			predictionModel: "local/demo",
+			profiles: [
+				{
+					enabled: true,
+					id: "local",
+					api: "openai-completions",
+					baseUrl: "http://127.0.0.1:" + address.port,
+					models: [{ id: "demo", contextWindow: 32000, maxTokens: 1024 }],
+				},
+			],
+		}),
+	);
+	const c = mockClient(home, true);
+	try {
+		await c.start();
+		c.request(2, "session/new", { cwd: home, mcpServers: [] });
+		const { sessionId, configOptions } = (await c.next()).result;
+		expect(configOptions).toContainEqual(expect.objectContaining({ id: "model", currentValue: "faux/faux-1" }));
+		const predict = (id: number) => c.request(id, "_abyss/predict", { sessionId });
+		c.prompt(3, sessionId);
+		c.answer(await c.permission(sessionId), "allow");
+		await c.until(3);
+		predict(4);
+		expect((await c.next()).result).toBeNull();
+		expect(calls).toBe(0);
+		for (const [configId, value] of [
+			["mode", "chat"],
+			["model", "local/demo"],
+		]) {
+			c.request(5, "session/set_config_option", { sessionId, configId, value });
+			expect((await c.next()).result).toBeDefined();
+		}
+		predict(6);
+		expect((await c.next()).result).toBeNull();
+		c.prompt(7, sessionId);
+		expect((await c.until(7)).frame.result).toMatchObject({ stopReason: "end_turn" });
+		predict(8);
+		expect((await c.next()).result).toEqual({ id: expect.any(String), text: "테스트도 실행해줘" });
+		predict(9);
+		expect((await c.next()).result).toBeNull();
+		expect(calls).toBe(2);
+		c.prompt(10, sessionId);
+		await c.until(10);
+		predict(11);
+		await waiting;
+		c.prompt(12, sessionId);
+		expect(await c.next()).toMatchObject({ id: 11, result: null });
+		expect((await c.until(12)).frame.result).toMatchObject({ stopReason: "end_turn" });
+		expect(calls).toBe(5);
+		await c.close();
+	} finally {
+		c.child.kill();
+		server.closeAllConnections();
+		server.close();
+		rmSync(home, { recursive: true, force: true });
+	}
+}, 15000);

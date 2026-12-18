@@ -67,7 +67,7 @@ import {
   createStepSessionManagerFactory,
   openSessionIndex,
   withSessionIndex,
-} from "@step-harness/coding-agent";
+} from "@abyss/coding-agent";
 
 const index = await openSessionIndex({ agentDir });
 attachSessionIndex(sessionManager, index); // one manager

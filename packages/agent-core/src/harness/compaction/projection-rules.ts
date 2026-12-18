@@ -5,7 +5,7 @@
  * `computeProtection`.
  */
 
-import type { AssistantMessage, Message, TextContent, ThinkingContent, ToolCall } from "@step-harness/providers";
+import type { AssistantMessage, Message, TextContent, ThinkingContent, ToolCall } from "@abyss/providers";
 import {
 	containsProjectionMarker,
 	contentHasImage,

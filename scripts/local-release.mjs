@@ -6,13 +6,13 @@ import { isAbsolute, join, relative, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 
 const packages = [
-	{ directory: "packages/telemetry", name: "@step-harness/telemetry" },
-	{ directory: "packages/providers", name: "@step-harness/providers" },
-	{ directory: "packages/tui", name: "@step-harness/pi-tui" },
-	{ directory: "packages/agent-core", name: "@step-harness/agent-core" },
-	{ directory: "packages/config", name: "@step-harness/config" },
-	{ directory: "packages/contracts", name: "@step-harness/contracts" },
-	{ directory: "packages/coding-agent", name: "@step-harness/coding-agent" },
+	{ directory: "packages/telemetry", name: "@abyss/telemetry" },
+	{ directory: "packages/providers", name: "@abyss/providers" },
+	{ directory: "packages/tui", name: "@abyss/pi-tui" },
+	{ directory: "packages/agent-core", name: "@abyss/agent-core" },
+	{ directory: "packages/config", name: "@abyss/config" },
+	{ directory: "packages/contracts", name: "@abyss/contracts" },
+	{ directory: "packages/coding-agent", name: "@abyss/coding-agent" },
 ];
 
 function printUsage() {

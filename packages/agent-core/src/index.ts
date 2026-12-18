@@ -1,6 +1,6 @@
 // Core Agent
 
-export { uuidv7 } from "@step-harness/providers";
+export { uuidv7 } from "@abyss/providers";
 export type {
 	AttributeValue,
 	ExactTelemetryAttributes,
@@ -33,13 +33,13 @@ export type {
 	TelemetrySpanDefinition,
 	TelemetryStartAttributeDefinition,
 	TypedSpanStarter,
-} from "@step-harness/telemetry";
+} from "@abyss/telemetry";
 export {
 	createTypedSpanStarter,
 	defineTelemetrySchema,
 	InMemoryTelemetryContext,
 	NOOP_TELEMETRY_CONTEXT,
-} from "@step-harness/telemetry";
+} from "@abyss/telemetry";
 export * from "./agent.ts";
 // Loop functions
 export * from "./agent-loop.ts";

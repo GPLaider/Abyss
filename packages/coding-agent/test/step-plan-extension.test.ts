@@ -3,7 +3,7 @@ import * as fs from "node:fs";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import path from "node:path";
-import { type Component, setKeybindings } from "@step-harness/pi-tui";
+import { type Component, setKeybindings } from "@abyss/pi-tui";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { createEventBus } from "../src/core/event-bus.ts";
 import type { ExtensionAPI, ExtensionContext, ToolDefinition } from "../src/core/extensions/types.ts";

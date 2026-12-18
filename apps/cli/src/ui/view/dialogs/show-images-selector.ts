@@ -1,5 +1,5 @@
-import { DynamicBorder, getSelectListTheme } from "@step-harness/coding-agent";
-import { Container, type SelectItem, SelectList, type SelectListLayoutOptions } from "@step-harness/pi-tui";
+import { DynamicBorder, getSelectListTheme } from "@abyss/coding-agent";
+import { Container, type SelectItem, SelectList, type SelectListLayoutOptions } from "@abyss/pi-tui";
 
 const SHOW_IMAGES_SELECT_LIST_LAYOUT: SelectListLayoutOptions = {
 	minPrimaryColumnWidth: 12,

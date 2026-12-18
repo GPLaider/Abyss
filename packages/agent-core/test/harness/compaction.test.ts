@@ -9,7 +9,7 @@ import {
 	type Model,
 	type Models,
 	type Usage,
-} from "@step-harness/providers";
+} from "@abyss/providers";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
 	type CompactionPreparation,

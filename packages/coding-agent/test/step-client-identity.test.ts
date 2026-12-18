@@ -1,4 +1,4 @@
-import { getPiUserAgent } from "@step-harness/providers";
+import { getPiUserAgent } from "@abyss/providers";
 import { describe, expect, it } from "vitest";
 import { resolveStepClientIdentity, resolveStepClientName } from "../src/step/client-identity.ts";
 import { STEPCODE_VERSION } from "../src/step/version.ts";

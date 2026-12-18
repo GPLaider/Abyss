@@ -1,5 +1,5 @@
 import { Server } from "node:net";
-import type { OAuthLoginCallbacks } from "@step-harness/providers";
+import type { OAuthLoginCallbacks } from "@abyss/providers";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	initStepCliLogin,

@@ -2,7 +2,7 @@
  * Type-only contract for the interactive terminal UI.
  *
  * The interactive UI (InteractiveMode, the startup selectors and the config
- * selector) lives in the product shell (`@step-harness/cli`), but this product
+ * selector) lives in the product shell (`@abyss/cli`), but this product
  * package still needs to *describe* it: `MainOptions.interactiveModeOptions`
  * carries a `Pick<InteractiveModeOptions, …>`, and `prepareMain` receives the
  * startup selectors as an injected {@link StartupUiHooks} bag so the coding
@@ -13,7 +13,7 @@
  * moved UI re-imports these types from the `.` barrel.
  */
 
-import type { ImageContent } from "@step-harness/providers/compat";
+import type { ImageContent } from "@abyss/providers/compat";
 import type { AgentSessionRuntimeDiagnostic } from "./../core/agent-session-services.ts";
 import type { ExtensionUIContext } from "./../core/extensions/index.ts";
 import type { ResolvedPaths } from "./../core/package-manager.ts";

@@ -134,7 +134,7 @@ cp permission-gate.ts ~/.stepcode/agent/extensions/
 See [docs/extensions.md](../../docs/extensions.md) for full documentation.
 
 ```typescript
-import type { ExtensionAPI } from "@step-harness/coding-agent";
+import type { ExtensionAPI } from "@abyss/coding-agent";
 import { Type } from "typebox";
 
 export default function (pi: ExtensionAPI) {
@@ -176,7 +176,7 @@ export default function (pi: ExtensionAPI) {
 
 **Use StringEnum for string parameters** (required for Google API compatibility):
 ```typescript
-import { StringEnum } from "@step-harness/providers";
+import { StringEnum } from "@abyss/providers";
 
 // Good
 action: StringEnum(["list", "add"] as const)

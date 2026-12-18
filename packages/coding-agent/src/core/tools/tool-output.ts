@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { lstat, mkdir, open, opendir, unlink } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import type { ImageContent, TextContent } from "@step-harness/providers";
+import type { ImageContent, TextContent } from "@abyss/providers";
 import { DEFAULT_MAX_BYTES, DEFAULT_MAX_LINES, truncateHead } from "./truncate.ts";
 
 type Content = (TextContent | ImageContent)[];

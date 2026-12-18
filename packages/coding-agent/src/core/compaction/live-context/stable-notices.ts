@@ -1,4 +1,4 @@
-import type { AgentMessage } from "@step-harness/agent-core";
+import type { AgentMessage } from "@abyss/agent-core";
 
 /** Keeps request-only notices at their original boundary during append-only turns. */
 export class StableContextNotices {

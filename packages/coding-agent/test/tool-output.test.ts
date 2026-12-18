@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, readdir, readFile, rm, stat, symlink, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { isAbsolute, join, relative } from "node:path";
-import type { ImageContent, TextContent } from "@step-harness/providers";
+import type { ImageContent, TextContent } from "@abyss/providers";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { boundToolResultContent } from "../src/core/tools/tool-output.ts";
 import { DEFAULT_MAX_BYTES, DEFAULT_MAX_LINES } from "../src/core/tools/truncate.ts";

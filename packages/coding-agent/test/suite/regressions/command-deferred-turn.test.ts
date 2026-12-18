@@ -1,4 +1,4 @@
-import { fauxAssistantMessage } from "@step-harness/providers";
+import { fauxAssistantMessage } from "@abyss/providers";
 import { expect, it, vi } from "vitest";
 import { createHarness } from "../harness.ts";
 

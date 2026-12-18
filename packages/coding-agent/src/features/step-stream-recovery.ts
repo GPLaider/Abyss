@@ -1,4 +1,4 @@
-import { isRetryableAssistantError } from "@step-harness/providers";
+import { isRetryableAssistantError } from "@abyss/providers";
 import type { ExtensionAPI } from "../core/extensions/types.ts";
 import type { CustomMessage } from "../core/messages.ts";
 

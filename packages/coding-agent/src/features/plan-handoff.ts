@@ -11,7 +11,7 @@
  * question and cannot see a decision that wrote no user message.
  */
 
-import type { AgentMessage } from "@step-harness/agent-core";
+import type { AgentMessage } from "@abyss/agent-core";
 
 /** The reviewed proposal a run handed to its caller for approval. */
 export interface ExternalPlanHandoff {

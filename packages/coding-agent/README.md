@@ -1,10 +1,10 @@
 <p align="center">
-  <a href="https://www.npmjs.com/package/@step-harness/coding-agent"><img alt="npm" src="https://img.shields.io/npm/v/@step-harness/coding-agent?style=flat-square" /></a>
+  <a href="https://www.npmjs.com/package/@abyss/coding-agent"><img alt="npm" src="https://img.shields.io/npm/v/@abyss/coding-agent?style=flat-square" /></a>
 </p>
 
 ---
 
-`@step-harness/coding-agent` is the StepCode runtime: a minimal terminal coding harness. Adapt it to your workflows, not the other way around, without forking and modifying the internals. Extend it with TypeScript [Extensions](#extensions), [Skills](#skills), [Prompt Templates](#prompt-templates), and [Themes](#themes). Put your extensions, skills, prompt templates, and themes in a [StepCode package](#packages) and share it with others via npm or git.
+`@abyss/coding-agent` is the StepCode runtime: a minimal terminal coding harness. Adapt it to your workflows, not the other way around, without forking and modifying the internals. Extend it with TypeScript [Extensions](#extensions), [Skills](#skills), [Prompt Templates](#prompt-templates), and [Themes](#themes). Put your extensions, skills, prompt templates, and themes in a [StepCode package](#packages) and share it with others via npm or git.
 
 StepCode ships with powerful defaults but skips opinionated features like sub agents and plan mode. Instead, ask it to build what you want, or install a third-party package that matches your workflow.
 
@@ -16,7 +16,7 @@ The shipped entrypoint is `step`, and its config and package root is `~/.stepcod
 
 - the `pi` manifest key the package loader reads from `package.json`
 - the `pi-package` npm keyword used for package discovery
-- the published `@step-harness/pi-tui` component package
+- the published `@abyss/pi-tui` component package
 
 Telemetry span and attribute names keep the same legacy prefix; see [telemetry-schema.md](../agent-core/docs/telemetry-schema.md).
 
@@ -49,7 +49,7 @@ Telemetry span and attribute names keep the same legacy prefix; see [telemetry-s
 ## Quick Start
 
 ```bash
-npm install -g --ignore-scripts @step-harness/coding-agent
+npm install -g --ignore-scripts @abyss/coding-agent
 ```
 
 `--ignore-scripts` disables dependency lifecycle scripts during install. StepCode does not require install scripts for normal npm installs.
@@ -82,7 +82,7 @@ No other provider catalog is bundled. Add OpenAI- or Anthropic-compatible provid
 
 StepCode also supports the llama.cpp router server. Configure it with `/login llama.cpp`, manage downloads and loaded models with `/llama`, then select a loaded model with `/model`. See [docs/llama-cpp.md](docs/llama-cpp.md) for setup and usage.
 
-**Custom providers & models:** Add providers via `~/.stepcode/agent/models.json` if they speak a supported API (OpenAI or Anthropic). See [docs/models.md](docs/models.md) and [docs/custom-provider.md](docs/custom-provider.md), or [@step-harness/providers](../providers/README.md) for the underlying protocols.
+**Custom providers & models:** Add providers via `~/.stepcode/agent/models.json` if they speak a supported API (OpenAI or Anthropic). See [docs/models.md](docs/models.md) and [docs/custom-provider.md](docs/custom-provider.md), or [@abyss/providers](../providers/README.md) for the underlying protocols.
 
 ---
 
@@ -410,7 +410,7 @@ See [docs/packages.md](docs/packages.md).
 ### SDK
 
 ```typescript
-import { createAgentSession, ModelRuntime, SessionManager } from "@step-harness/coding-agent";
+import { createAgentSession, ModelRuntime, SessionManager } from "@abyss/coding-agent";
 
 const modelRuntime = await ModelRuntime.create();
 const { session } = await createAgentSession({
@@ -639,6 +639,6 @@ MIT
 
 ## See Also
 
-- [@step-harness/providers](https://www.npmjs.com/package/@step-harness/providers): Core LLM toolkit
-- [@step-harness/agent-core](https://www.npmjs.com/package/@step-harness/agent-core): Agent framework
-- [@step-harness/pi-tui](https://www.npmjs.com/package/@step-harness/pi-tui): Terminal UI components
+- [@abyss/providers](https://www.npmjs.com/package/@abyss/providers): Core LLM toolkit
+- [@abyss/agent-core](https://www.npmjs.com/package/@abyss/agent-core): Agent framework
+- [@abyss/pi-tui](https://www.npmjs.com/package/@abyss/pi-tui): Terminal UI components

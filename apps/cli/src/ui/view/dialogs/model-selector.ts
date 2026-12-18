@@ -1,16 +1,7 @@
-import type { ModelRuntime } from "@step-harness/coding-agent";
-import { DynamicBorder, keyHint, theme } from "@step-harness/coding-agent";
-import {
-	Container,
-	type Focusable,
-	fuzzyFilter,
-	getKeybindings,
-	Input,
-	Spacer,
-	Text,
-	type TUI,
-} from "@step-harness/pi-tui";
-import { type Model, modelsAreEqual } from "@step-harness/providers";
+import type { ModelRuntime } from "@abyss/coding-agent";
+import { DynamicBorder, keyHint, theme } from "@abyss/coding-agent";
+import { Container, type Focusable, fuzzyFilter, getKeybindings, Input, Spacer, Text, type TUI } from "@abyss/pi-tui";
+import { type Model, modelsAreEqual } from "@abyss/providers";
 import { refreshModelCatalogs } from "../../model-catalog-refresh.ts";
 import { getModelSelectorSearchText } from "../../model-search.ts";
 

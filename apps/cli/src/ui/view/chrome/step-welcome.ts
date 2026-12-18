@@ -1,6 +1,5 @@
-import { theme } from "@step-harness/coding-agent";
-import { type Component, truncateToWidth, visibleWidth } from "@step-harness/pi-tui";
-import { formatCwdForFooter } from "./footer.ts";
+import { theme } from "@abyss/coding-agent";
+import { type Component, truncateToWidth, visibleWidth } from "@abyss/pi-tui";
 import {
 	alignMarkWithBody,
 	BIRD_ANIMATION_DURATION_MS,
@@ -17,6 +16,7 @@ import {
 	STEP_MARK_COLUMNS,
 } from "./step-logo.ts";
 import { paintStepWordmarkBorder, renderStepWordmarkCells, STEP_WORDMARK_COLUMNS } from "./step-wordmark.ts";
+import { welcomeFrame } from "./welcome-frame.ts";
 
 /** Live facts shown in the Step session welcome block. */
 export interface StepWelcomeInfo {
@@ -66,46 +66,6 @@ const ULTRACODE_TIP = {
 	command: "/ultracode on",
 	description: "Use parallel agents for this session. One turn: ultracode: task.",
 } as const;
-
-const graphemeSegmenter = new Intl.Segmenter(undefined, {
-	granularity: "grapheme",
-});
-
-/**
- * The former Step renderer hard-wrapped facts by display columns (rather than
- * word-wrapping). Keep that behavior so long CJK paths and model ids land on
- * the same rows as the old TUI.
- */
-function wrapMultiline(text: string, width: number): string[] {
-	const budget = Math.max(1, Math.floor(width));
-	const output: string[] = [];
-	for (const rawLine of text.split(/\r\n|\r|\n/)) {
-		if (rawLine.length === 0) {
-			output.push("");
-			continue;
-		}
-		let line = "";
-		let lineWidth = 0;
-		for (const { segment } of graphemeSegmenter.segment(rawLine)) {
-			const segmentWidth = visibleWidth(segment);
-			if (line.length > 0 && lineWidth + segmentWidth > budget) {
-				output.push(line);
-				line = "";
-				lineWidth = 0;
-			}
-			// A single wide grapheme cannot fit in the budget. Keep it as a
-			// truncated cell rather than looping forever or dropping the value.
-			if (segmentWidth > budget) {
-				output.push(truncateToWidth(segment, budget, ""));
-				continue;
-			}
-			line += segment;
-			lineWidth += segmentWidth;
-		}
-		output.push(line);
-	}
-	return output.length > 0 ? output : [""];
-}
 
 function canRenderBird(): boolean {
 	// The legacy renderer used the bird on both truecolor and 256-color
@@ -294,78 +254,21 @@ export class StepWelcomeComponent implements Component {
 		const stripFits = markTier === "bird" && innerWidth >= STRIP_MIN_INNER;
 		const headerWidth = markTier === "badge" || stripFits ? innerWidth : innerWidth - markColumns - WELCOME_MARK_GAP;
 
-		const version = info.version?.trim() ?? "";
 		const badge = brand(paintStepBadge(" STEP "));
 		const header: string[] = markTier === "badge" ? [badge, ""] : [];
 
-		if (info !== undefined) {
-			const sessionId = info.sessionId?.trim();
-			const model = info.model?.trim() || "unknown model";
-			const thinkingLevel = info.thinkingLevel?.trim();
-			const modelValue =
-				thinkingLevel === "off"
-					? `${model} · reasoning: off`
-					: thinkingLevel
-						? `${model} · ${thinkingLevel}`
-						: model;
-			const facts: Array<{ label: string; value: string; highlight: boolean }> = [
-				...(sessionId && !this.showFirstMessageHint
-					? [{ label: "session", value: sessionId, highlight: true }]
-					: []),
-				{ label: "model", value: modelValue, highlight: true },
-				{
-					label: "cwd",
-					value: formatCwdForFooter(info.workspaceRoot, process.env.HOME || process.env.USERPROFILE),
-					highlight: false,
-				},
-			];
-			const labelWidth = Math.max(...facts.map((fact) => fact.label.length));
-			for (const fact of facts) {
-				const valueLines = wrapMultiline(fact.value, headerWidth - labelWidth - 2);
-				for (const line of valueLines) {
-					const paintedValue = fact.highlight ? brand(line) : line;
-					header.push(`${muted(fact.label.padEnd(labelWidth))}  ${paintedValue}`);
-				}
-			}
-		}
-
-		const borderInnerWidth = Math.max(1, safeWidth - 2);
-		const versionLabel =
-			version === "" || borderInnerWidth < 4
-				? ""
-				: truncateToWidth(` ${version.startsWith("v") ? version : `v${version}`} `, borderInnerWidth - 2);
-		const top = versionLabel
-			? [
-					paintStepWordmarkBorder("╭─"),
-					muted(versionLabel),
-					paintStepWordmarkBorder(`${"─".repeat(borderInnerWidth - visibleWidth(versionLabel) - 1)}╮`),
-				].join("")
-			: paintStepWordmarkBorder(`╭${"─".repeat(borderInnerWidth)}╮`);
-		const bottom = paintStepWordmarkBorder(`╰${"─".repeat(borderInnerWidth)}╯`);
-		const frameRow = (row: string): string => {
-			// Match the former TranscriptView: frame first, then clamp the complete
-			// styled row to the terminal width. Clipping the body before adding the
-			// rails changes where the ellipsis appears on narrow terminals.
-			const padding = Math.max(0, innerWidth - visibleWidth(row));
-			return `${paintStepWordmarkBorder("│ ")}${row}${" ".repeat(padding)}${paintStepWordmarkBorder(" │")}`;
-		};
-		const tips = ["", muted("Tips")];
 		const welcomeTips = info.ultracodeAvailable ? [...WELCOME_TIPS, ULTRACODE_TIP] : WELCOME_TIPS;
-		const prefixWidth = Math.max(...welcomeTips.map((tip) => visibleWidth(tip.command))) + 2;
-		for (const tip of welcomeTips) {
-			const prefix = tip.command + " ".repeat(prefixWidth - visibleWidth(tip.command));
-			if (innerWidth - prefixWidth < 24) {
-				tips.push(...wrapMultiline(tip.command, innerWidth).map(brand));
-				tips.push(...wrapMultiline(tip.description, innerWidth - 2).map((line) => `  ${muted(line)}`));
-				continue;
-			}
-			const descriptionLines = wrapMultiline(tip.description, innerWidth - prefixWidth);
-			for (const [index, line] of descriptionLines.entries()) {
-				tips.push(`${index === 0 ? brand(prefix) : " ".repeat(prefixWidth)}${muted(line)}`);
-			}
-		}
-		const framedTips = tips.map(frameRow);
-
+		const { frameRow, top, bottom, framedTips } = welcomeFrame(
+			info,
+			safeWidth,
+			innerWidth,
+			headerWidth,
+			header,
+			this.showFirstMessageHint,
+			paintStepWordmarkBorder,
+			welcomeTips,
+			false,
+		);
 		let lines: string[];
 		if (stripFits) {
 			// Wide terminals: the ride-in strip sits above the framed info box.

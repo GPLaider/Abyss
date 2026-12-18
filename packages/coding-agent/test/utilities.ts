@@ -6,10 +6,10 @@ import { createModelRegistry, getModelRuntime } from "./model-runtime-test-utils
 import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { Agent } from "@step-harness/agent-core";
-import type { Model, OAuthCredentials } from "@step-harness/providers";
-import { streamSimple } from "@step-harness/providers/compat";
-import { builtinProviders } from "@step-harness/providers/providers/all";
+import { Agent } from "@abyss/agent-core";
+import type { Model, OAuthCredentials } from "@abyss/providers";
+import { streamSimple } from "@abyss/providers/compat";
+import { builtinProviders } from "@abyss/providers/providers/all";
 import { AgentSession } from "../src/core/agent-session.ts";
 import { AuthStorage } from "../src/core/auth-storage.ts";
 import { createEventBus } from "../src/core/event-bus.ts";

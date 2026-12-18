@@ -5,8 +5,8 @@ import {
 	stripAnsi,
 	theme,
 	type UsagePresentation,
-} from "@step-harness/coding-agent";
-import { type Component, Key, matchesKey, truncateToWidth, wrapTextWithAnsi } from "@step-harness/pi-tui";
+} from "@abyss/coding-agent";
+import { type Component, Key, matchesKey, truncateToWidth, wrapTextWithAnsi } from "@abyss/pi-tui";
 import { renderStepDialogFrame } from "./step-dialog.ts";
 
 const count = (n: number | bigint): string => new Intl.NumberFormat("en-US").format(n);

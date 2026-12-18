@@ -1,4 +1,4 @@
-import { fauxAssistantMessage, fauxToolCall } from "@step-harness/providers";
+import { fauxAssistantMessage, fauxToolCall } from "@abyss/providers";
 import { Type } from "typebox";
 import { expect, test } from "vitest";
 import type { AgentSessionEvent } from "../src/core/agent-session.ts";

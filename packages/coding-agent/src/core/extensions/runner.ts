@@ -2,9 +2,9 @@
  * Extension runner - executes extensions and manages their lifecycle.
  */
 
-import type { AgentMessage } from "@step-harness/agent-core";
-import type { KeyId } from "@step-harness/pi-tui";
-import type { ImageContent, Model, Provider, ProviderHeaders } from "@step-harness/providers";
+import type { AgentMessage } from "@abyss/agent-core";
+import type { KeyId } from "@abyss/pi-tui";
+import type { ImageContent, Model, Provider, ProviderHeaders } from "@abyss/providers";
 import { type Theme, theme } from "../../theme/theme.ts";
 import type { ResourceDiagnostic } from "../diagnostics.ts";
 import type { KeybindingsConfig } from "../keybindings.ts";

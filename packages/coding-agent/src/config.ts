@@ -11,7 +11,7 @@ import { stripBom } from "./utils/text.ts";
 // APP_NAME and CONFIG_DIR_NAME are derived below. It keeps the Step launcher
 // compatible with ordinary static imports and bundled entrypoints alike.
 //
-// The @step-harness/cli entry file is named main.ts, so it is not detected by
+// The @abyss/cli entry file is named main.ts, so it is not detected by
 // isStepEntrypoint()'s filename heuristic. That app sets STEPCODE_ENTRYPOINT=1
 // as its very first side effect (before this module is evaluated), which is an
 // explicit, additive opt-in signal. Ordinary `pi` launches never set it.
@@ -178,7 +178,7 @@ try {
 // and STEP_CODING_AGENT_SESSION_DIR remain shared with ordinary `pi` invocations.
 const configuredProductName = STEP_ENTRYPOINT ? process.env.STEPCODE_APP_NAME?.trim() : undefined;
 const configuredAppName: string | undefined = configuredProductName || pkg.piConfig?.name;
-export const PACKAGE_NAME: string = pkg.name || "@step-harness/coding-agent";
+export const PACKAGE_NAME: string = pkg.name || "@abyss/coding-agent";
 export const APP_NAME: string = configuredAppName || "step";
 export const APP_TITLE: string = APP_NAME;
 // Rebranded distributions can select their project resource directory without

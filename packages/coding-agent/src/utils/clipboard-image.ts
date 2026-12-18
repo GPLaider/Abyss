@@ -1,4 +1,4 @@
-import { childEnvironment } from "@step-harness/agent-core";
+import { childEnvironment } from "@abyss/agent-core";
 import { execFile, spawnSync } from "child_process";
 import { randomUUID } from "crypto";
 import { readFileSync, unlinkSync } from "fs";

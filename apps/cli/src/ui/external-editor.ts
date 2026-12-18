@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { APP_NAME, childEnvironment, stripBom } from "@step-harness/coding-agent";
+import { APP_NAME, childEnvironment, stripBom } from "@abyss/coding-agent";
 
 export interface ExternalEditorOptions {
 	command: string;

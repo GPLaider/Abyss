@@ -1,7 +1,7 @@
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fauxAssistantMessage, fauxToolCall } from "@step-harness/providers";
+import { fauxAssistantMessage, fauxToolCall } from "@abyss/providers";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { AgentSessionRuntimeHost } from "../../src/core/agent-session-runtime.ts";
 import * as output from "../../src/core/output-guard.ts";

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { ExtensionAPI, ExtensionCommandContext, UIDecisionRequest } from "@step-harness/coding-agent";
-import type * as LarkAdapter from "@step-harness/lark-adapter";
+import type { ExtensionAPI, ExtensionCommandContext, UIDecisionRequest } from "@abyss/coding-agent";
+import type * as LarkAdapter from "@abyss/lark-adapter";
 import { createLarkConnectionExtension } from "../src/ui/runtime/lark-connection.ts";
 
 const fixture = vi.hoisted(() => ({
@@ -8,8 +8,8 @@ const fixture = vi.hoisted(() => ({
 	start: vi.fn(async () => {}), stop: vi.fn(), send: vi.fn(async (_chat: string, _card: unknown) => "card"), update: vi.fn(async () => {}),
 	options: {} as Record<string, unknown>,
 }));
-vi.mock("@step-harness/lark-adapter", async () => ({
-	...await vi.importActual<typeof LarkAdapter>("@step-harness/lark-adapter"),
+vi.mock("@abyss/lark-adapter", async () => ({
+	...await vi.importActual<typeof LarkAdapter>("@abyss/lark-adapter"),
 	LarkRegistration: class { begin = fixture.begin; waitForAuthorization = fixture.wait; },
 	LarkApi: class { getBotIdentity = fixture.identity; close = fixture.close; sendCard = fixture.send; updateCard = fixture.update; },
 	LarkTransport: class {

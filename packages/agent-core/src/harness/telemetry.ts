@@ -10,7 +10,7 @@ import type {
 	TelemetrySchemaSpanStartAttributes,
 	TelemetrySchemaSpanUnion,
 	TelemetrySpan,
-} from "@step-harness/telemetry";
+} from "@abyss/telemetry";
 
 export type {
 	AttributeValue,
@@ -37,7 +37,7 @@ export type {
 	TelemetrySpanDefinition,
 	TelemetryStartAttributeDefinition,
 	TypedSpanStarter,
-} from "@step-harness/telemetry";
+} from "@abyss/telemetry";
 
 export const AI_TELEMETRY_SCHEMA = {
 	version: 1,

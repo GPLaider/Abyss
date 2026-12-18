@@ -1,4 +1,4 @@
-import { uuidv7 } from "@step-harness/providers";
+import { uuidv7 } from "@abyss/providers";
 import type { AgentMessage } from "../../types.ts";
 import type {
 	BranchBounds,

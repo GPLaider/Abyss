@@ -31,8 +31,8 @@ import {
 	INCOMPLETE_TURN_RECOVERY_ATTEMPTS,
 	INCOMPLETE_TURN_RECOVERY_CUSTOM_TYPE,
 	theme,
-} from "@step-harness/coding-agent";
-import { Spacer, Text } from "@step-harness/pi-tui";
+} from "@abyss/coding-agent";
+import { Spacer, Text } from "@abyss/pi-tui";
 import {
 	BranchSummaryStatusIndicator,
 	buildStatusTips,
@@ -385,7 +385,7 @@ export async function handleSessionEvent(ctx: RuntimeContext, event: AgentSessio
 			ctx.defaultEditor.onEscape = () => {
 				ctx.session.abortCompaction();
 			};
-			ctx.showStatusIndicator(new CompactionStatusIndicator(ctx.ui, event.reason, ctx.presentation));
+			ctx.showStatusIndicator(new CompactionStatusIndicator(ctx.ui, event.reason, ctx.presentation, ctx.koreanUI));
 			ctx.redraw.requestRender();
 			break;
 		}
@@ -394,7 +394,7 @@ export async function handleSessionEvent(ctx: RuntimeContext, event: AgentSessio
 			if (ctx.settingsManager.getShowTerminalProgress()) ctx.ui.terminal.setProgress(true);
 			ctx.autoCompactionEscapeHandler = ctx.defaultEditor.onEscape;
 			ctx.defaultEditor.onEscape = () => ctx.session.abortCompaction();
-			ctx.showStatusIndicator(new CompactionStatusIndicator(ctx.ui, "threshold", ctx.presentation));
+			ctx.showStatusIndicator(new CompactionStatusIndicator(ctx.ui, "threshold", ctx.presentation, ctx.koreanUI));
 			ctx.redraw.requestRender();
 			break;
 		}
@@ -422,9 +422,9 @@ export async function handleSessionEvent(ctx: RuntimeContext, event: AgentSessio
 			restoreWorkingIndicatorAfterCompaction(ctx);
 			if (event.aborted) {
 				if (event.reason === "manual") {
-					ctx.showError("Compaction cancelled");
+					ctx.showError(ctx.koreanUI ? "압축을 취소했습니다." : "Compaction cancelled");
 				} else {
-					ctx.showStatus("Auto-compaction cancelled");
+					ctx.showStatus(ctx.koreanUI ? "자동 압축을 취소했습니다." : "Auto-compaction cancelled");
 				}
 			} else if (event.result) {
 				const entries = ctx.sessionManager.buildContextEntries();
@@ -475,7 +475,14 @@ export async function handleSessionEvent(ctx: RuntimeContext, event: AgentSessio
 				ctx.session.abortRetry();
 			};
 			ctx.showStatusIndicator(
-				new RetryStatusIndicator(ctx.ui, event.attempt, event.maxAttempts, event.delayMs, ctx.presentation),
+				new RetryStatusIndicator(
+					ctx.ui,
+					event.attempt,
+					event.maxAttempts,
+					event.delayMs,
+					ctx.presentation,
+					ctx.koreanUI,
+				),
 			);
 			ctx.redraw.requestRender();
 			break;
@@ -490,7 +497,11 @@ export async function handleSessionEvent(ctx: RuntimeContext, event: AgentSessio
 			ctx.clearStatusIndicator("retry");
 			// Show error only on final failure (success shows normal response)
 			if (!event.success) {
-				ctx.showError(`Retry failed after ${event.attempt} attempts: ${event.finalError || "Unknown error"}`);
+				ctx.showError(
+					ctx.koreanUI
+						? `재시도 ${event.attempt}회 후 실패했습니다.`
+						: `Retry failed after ${event.attempt} attempts: ${event.finalError || "Unknown error"}`,
+				);
 			}
 			ctx.redraw.requestRender();
 			break;
@@ -499,7 +510,14 @@ export async function handleSessionEvent(ctx: RuntimeContext, event: AgentSessio
 		case "summarization_retry_scheduled": {
 			ctx.showError(event.errorMessage);
 			ctx.showStatusIndicator(
-				new RetryStatusIndicator(ctx.ui, event.attempt, event.maxAttempts, event.delayMs, ctx.presentation),
+				new RetryStatusIndicator(
+					ctx.ui,
+					event.attempt,
+					event.maxAttempts,
+					event.delayMs,
+					ctx.presentation,
+					ctx.koreanUI,
+				),
 			);
 			ctx.redraw.requestRender();
 			break;
@@ -510,7 +528,9 @@ export async function handleSessionEvent(ctx: RuntimeContext, event: AgentSessio
 			if (event.source === "branchSummary") {
 				ctx.showStatusIndicator(new BranchSummaryStatusIndicator(ctx.ui, ctx.presentation));
 			} else {
-				ctx.showStatusIndicator(new CompactionStatusIndicator(ctx.ui, event.reason, ctx.presentation));
+				ctx.showStatusIndicator(
+					new CompactionStatusIndicator(ctx.ui, event.reason, ctx.presentation, ctx.koreanUI),
+				);
 			}
 			ctx.redraw.requestRender();
 			break;

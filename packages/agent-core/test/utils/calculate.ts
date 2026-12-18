@@ -1,4 +1,4 @@
-import type { Usage } from "@step-harness/providers";
+import type { Usage } from "@abyss/providers";
 import { type Static, Type } from "typebox";
 import type { AgentTool, AgentToolResult } from "../../src/types.ts";
 

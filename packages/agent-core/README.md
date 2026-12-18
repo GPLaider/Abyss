@@ -1,19 +1,19 @@
-# @step-harness/agent-core
+# @abyss/agent-core
 
-Stateful agent with tool execution and event streaming. Built on `@step-harness/providers`.
+Stateful agent with tool execution and event streaming. Built on `@abyss/providers`.
 
 ## Installation
 
 ```bash
-npm install @step-harness/agent-core
+npm install @abyss/agent-core
 ```
 
 ## Quick Start
 
 ```typescript
-import { Agent } from "@step-harness/agent-core";
-import { streamSimple } from "@step-harness/providers/compat";
-import type { Model } from "@step-harness/providers";
+import { Agent } from "@abyss/agent-core";
+import { streamSimple } from "@abyss/providers/compat";
+import type { Model } from "@abyss/providers";
 
 // No built-in catalog ships. Construct a Model pointing at any
 // OpenAI-compatible endpoint (Step shown here); the API key is supplied
@@ -166,7 +166,7 @@ const stream = agentLoop(
 
 To change the context right before a provider request instead of stopping, set `beforeModelRequest` (on `AgentLoopConfig`, `AgentOptions`, or the `Agent` instance). It runs before every provider request: `phase: "initial"` for the first request of a prompt or `continue()`, and `phase: "follow-up"` for each later request. The context it receives already contains the prompts, completed tool results, and steering injected for that request. Return `{ context, model, thinkingLevel }` replacements, or `undefined` to send the context unchanged. On follow-up requests that have not received steering yet, the loop polls steering once more after the hook, so input queued during a long hook such as compaction reaches the same request. `prepareNextTurn` keeps its existing timing: after `turn_end`, before steering is polled.
 
-An assistant turn is incomplete when it ends normally without visible text or an executable tool call, or when it reports `toolUse` without a tool call. The loop records that on the finished message as `AssistantMessage.incomplete`, using `classifyIncompleteAssistantTurn()` from `@step-harness/providers`; it reads text only to decide whether any is visible, never to interpret it, and it does not retry the turn or change the stop reason. Product sessions decide whether to recover them, and report a terminal one as their own run outcome. The former `toolCallLeakRetries` loop option was removed because text matching cannot prove that a turn meant to call a tool.
+An assistant turn is incomplete when it ends normally without visible text or an executable tool call, or when it reports `toolUse` without a tool call. The loop records that on the finished message as `AssistantMessage.incomplete`, using `classifyIncompleteAssistantTurn()` from `@abyss/providers`; it reads text only to decide whether any is visible, never to interpret it, and it does not retry the turn or change the stop reason. Product sessions decide whether to recover them, and report a terminal one as their own run outcome. The former `toolCallLeakRetries` loop option was removed because text matching cannot prove that a turn meant to call a tool.
 
 When you use the `Agent` class, assistant `message_end` processing is treated as a barrier before tool preflight begins. That means `beforeToolCall` sees agent state that already includes the assistant message that requested the tool call.
 
@@ -430,7 +430,7 @@ Follow-up messages are checked only when there are no more tool calls and no ste
 Extend `AgentMessage` via declaration merging:
 
 ```typescript
-declare module "@step-harness/agent-core" {
+declare module "@abyss/agent-core" {
   interface CustomAgentMessages {
     notification: { role: "notification"; text: string; timestamp: number };
   }
@@ -512,7 +512,7 @@ Return `terminate: true` from `execute()`, a blocked `beforeToolCall`, or `after
 For browser apps that proxy through a backend:
 
 ```typescript
-import { Agent, streamProxy } from "@step-harness/agent-core";
+import { Agent, streamProxy } from "@abyss/agent-core";
 
 const agent = new Agent({
   streamFn: (model, context, options) =>
@@ -529,7 +529,7 @@ const agent = new Agent({
 For direct control without the Agent class:
 
 ```typescript
-import { agentLoop, agentLoopContinue } from "@step-harness/agent-core";
+import { agentLoop, agentLoopContinue } from "@abyss/agent-core";
 
 const context: AgentContext = {
   systemPrompt: "You are helpful.",

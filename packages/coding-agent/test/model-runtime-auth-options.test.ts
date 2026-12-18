@@ -1,4 +1,4 @@
-import { type AuthType, type CredentialStore, InMemoryCredentialStore } from "@step-harness/providers";
+import { type AuthType, type CredentialStore, InMemoryCredentialStore } from "@abyss/providers";
 import { describe, expect, it } from "vitest";
 import { AuthStorage } from "../src/core/auth-storage.ts";
 import { ModelRuntime } from "../src/core/model-runtime.ts";

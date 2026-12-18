@@ -5,7 +5,7 @@ import {
 	fauxAssistantMessage,
 	fauxProvider,
 	fauxToolCall,
-} from "@step-harness/providers";
+} from "@abyss/providers";
 import { describe, expect, it } from "vitest";
 import { compact, generateSummary, prepareCompaction } from "../../src/harness/compaction/compaction.ts";
 import { buildSessionContext } from "../../src/harness/session/context.ts";

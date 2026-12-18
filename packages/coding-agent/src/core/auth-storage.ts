@@ -4,7 +4,7 @@
  */
 
 import { createHash } from "node:crypto";
-import type { AuthOperationOptions, Credential, CredentialInfo, CredentialStore } from "@step-harness/providers";
+import type { AuthOperationOptions, Credential, CredentialInfo, CredentialStore } from "@abyss/providers";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
 import { dirname, join } from "path";
 import lockfile from "proper-lockfile";

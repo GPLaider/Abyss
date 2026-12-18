@@ -3,7 +3,7 @@
  * Used by auth-storage.ts and model-registry.ts.
  */
 
-import { childEnvironment } from "@step-harness/agent-core";
+import { childEnvironment } from "@abyss/agent-core";
 import { execSync, spawnSync } from "child_process";
 import { getShellConfig, withGitBashPath } from "../utils/shell.ts";
 

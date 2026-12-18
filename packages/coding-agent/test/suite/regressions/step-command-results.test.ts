@@ -1,7 +1,7 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fauxAssistantMessage, fauxToolCall } from "@step-harness/providers";
+import { fauxAssistantMessage, fauxToolCall } from "@abyss/providers";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BashExecutionResult, BashOperations } from "../../../src/core/tools/bash.ts";
 import { createStepToolProfile } from "../../../src/step/tool-profile.ts";

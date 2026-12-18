@@ -1,4 +1,4 @@
-import type { UserAgentClient } from "@step-harness/providers";
+import type { UserAgentClient } from "@abyss/providers";
 import { STEP_CLIENT_DEFAULT } from "./environment.ts";
 import { STEPCODE_VERSION } from "./version.ts";
 

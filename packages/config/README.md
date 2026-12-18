@@ -1,4 +1,4 @@
-# @step-harness/config
+# @abyss/config
 
 Product-neutral configuration format, loading, and one-time startup migrations
 for the Step harness.

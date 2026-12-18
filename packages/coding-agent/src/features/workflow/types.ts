@@ -77,7 +77,7 @@ export interface WorkflowAgentRunResult {
 	status?: "completed" | "failed" | "aborted";
 	errorMessage?: string;
 	/** Structured provider failure class for a failed run; never inferred from text. */
-	errorKind?: import("@step-harness/providers").ProviderErrorKind;
+	errorKind?: import("@abyss/providers").ProviderErrorKind;
 	model?: string;
 	/** True when every tool start was reported through onToolExecutionStart. */
 	toolActivityObserved?: boolean;

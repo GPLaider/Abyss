@@ -1,4 +1,4 @@
-import type { Usage } from "@step-harness/providers/compat";
+import type { Usage } from "@abyss/providers/compat";
 import type { SessionEntry } from "./session-manager.ts";
 
 export interface SessionUsage extends NormalizedUsage {

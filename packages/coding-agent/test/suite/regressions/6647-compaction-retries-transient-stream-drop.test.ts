@@ -1,9 +1,5 @@
-import type { StreamFn } from "@step-harness/agent-core";
-import {
-	type AssistantMessage,
-	createAssistantMessageEventStream,
-	fauxAssistantMessage,
-} from "@step-harness/providers";
+import type { StreamFn } from "@abyss/agent-core";
+import { type AssistantMessage, createAssistantMessageEventStream, fauxAssistantMessage } from "@abyss/providers";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SessionManager } from "../../../src/core/session-manager.ts";
 import { createHarness, type Harness } from "../harness.ts";

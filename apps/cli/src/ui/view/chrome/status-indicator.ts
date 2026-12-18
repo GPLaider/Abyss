@@ -1,7 +1,7 @@
-import type { WorkingIndicatorOptions } from "@step-harness/coding-agent";
-import { keyText, type ModelQueueState, stepModelQueueStatusText, theme } from "@step-harness/coding-agent";
-import { type Component, Loader, type TUI, truncateToWidth, visibleWidth } from "@step-harness/pi-tui";
-import type { AssistantMessage, AssistantMessageEvent } from "@step-harness/providers";
+import type { WorkingIndicatorOptions } from "@abyss/coding-agent";
+import { keyText, type ModelQueueState, stepModelQueueStatusText, theme } from "@abyss/coding-agent";
+import { type Component, Loader, type TUI, truncateToWidth, visibleWidth } from "@abyss/pi-tui";
+import type { AssistantMessage, AssistantMessageEvent } from "@abyss/providers";
 import { CountdownTimer } from "../dialogs/countdown-timer.ts";
 import { estimateTokens, formatElapsedTime, formatTokens } from "./footer.ts";
 
@@ -180,6 +180,7 @@ export class WorkingStatusIndicator extends StatusIndicator {
 	private verbIndex = 0;
 	private statusTip: string | undefined;
 	private waitingForApproval = false;
+	private readonly korean: boolean;
 	private disposed = false;
 	private readonly requestRender: () => void;
 
@@ -190,6 +191,7 @@ export class WorkingStatusIndicator extends StatusIndicator {
 		presentation: "native" | "step" = "native",
 		outputTracker?: WorkingOutputTracker,
 		toolNamer?: () => string | undefined,
+		korean = false,
 	) {
 		super(
 			"working",
@@ -203,6 +205,7 @@ export class WorkingStatusIndicator extends StatusIndicator {
 		);
 		this.outputTracker = outputTracker;
 		this.toolNamer = toolNamer;
+		this.korean = korean;
 		this.requestRender = () => ui.requestRender();
 		this.startVerbTimer();
 	}
@@ -287,7 +290,12 @@ export class WorkingStatusIndicator extends StatusIndicator {
 
 	override render(width: number): string[] {
 		if (this.waitingForApproval) {
-			const line = truncateToWidth(` ${theme.fg("muted", "Waiting for approval…")}`, width, "", false);
+			const line = truncateToWidth(
+				` ${theme.fg("muted", this.korean ? "승인 대기 중…" : "Waiting for approval…")}`,
+				width,
+				"",
+				false,
+			);
 			return this.presentation === "step" ? [line] : ["", line];
 		}
 		const lines = super.render(width);
@@ -324,9 +332,12 @@ export class RetryStatusIndicator extends StatusIndicator {
 		maxAttempts: number,
 		delayMs: number,
 		presentation: "native" | "step" = "native",
+		korean = false,
 	) {
 		const retryMessage = (seconds: number) =>
-			`Retrying (${attempt}/${maxAttempts}) in ${seconds}s... (${keyText("app.interrupt")} to cancel)`;
+			korean
+				? `${seconds}초 후 재시도 (${attempt}/${maxAttempts}) · ${keyText("app.interrupt")} 취소`
+				: `Retrying (${attempt}/${maxAttempts}) in ${seconds}s... (${keyText("app.interrupt")} to cancel)`;
 		super(
 			"retry",
 			ui,
@@ -454,10 +465,11 @@ export class ModelQueueStatusSlot {
 export type CompactionStatusReason = "manual" | "threshold" | "overflow";
 
 export class CompactionStatusIndicator extends StatusIndicator {
-	constructor(ui: TUI, reason: CompactionStatusReason, presentation: "native" | "step" = "native") {
+	constructor(ui: TUI, reason: CompactionStatusReason, presentation: "native" | "step" = "native", korean = false) {
 		const cancelHint = `(${keyText("app.interrupt")} to cancel)`;
-		const label =
-			reason === "manual"
+		const label = korean
+			? `${reason === "manual" ? "대화 압축" : reason === "overflow" ? "맥락 한도 초과 · 자동 압축" : "자동 압축"} 중… · ${keyText("app.interrupt")} 취소`
+			: reason === "manual"
 				? `Compacting context... ${cancelHint}`
 				: `${reason === "overflow" ? "Context overflow detected, " : ""}Auto-compacting... ${cancelHint}`;
 		super(
@@ -505,11 +517,11 @@ export class IdleStatus implements Component {
 export class TurnDoneIndicator implements Component {
 	private readonly line: string;
 
-	constructor(durationSeconds: number, completedAt: Date = new Date()) {
+	constructor(durationSeconds: number, completedAt: Date = new Date(), korean = false) {
 		const clock = `${String(completedAt.getHours()).padStart(2, "0")}:${String(completedAt.getMinutes()).padStart(2, "0")}`;
 		// 亚秒轮次如实写 <1s，不写 0s（那是"没花时间"的谎报）
 		const duration = durationSeconds < 1 ? "<1s" : formatElapsedTime(durationSeconds);
-		this.line = `${theme.fg("accent", "✻")} ${theme.fg("muted", `Done in ${duration} · ${clock}`)}`;
+		this.line = `${theme.fg("accent", "✻")} ${theme.fg("muted", korean ? `완료 · ${duration} · ${clock}` : `Done in ${duration} · ${clock}`)}`;
 	}
 
 	invalidate(): void {

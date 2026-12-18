@@ -8,7 +8,7 @@
  *   - it clips the body to STEP_COLLAPSED_LINES behind ctrl+o, hiding the plan
  * `renderShell: "self"` is what opts out of both.
  */
-import { stripTerminalSequences, visibleWidth } from "@step-harness/pi-tui";
+import { stripTerminalSequences, visibleWidth } from "@abyss/pi-tui";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { TuiMainScreen } from "../../../packages/tui/src/tui-main-screen.ts";
 import { VirtualTerminal } from "../../../packages/tui/test/virtual-terminal.ts";

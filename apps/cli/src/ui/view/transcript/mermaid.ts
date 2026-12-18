@@ -1,5 +1,5 @@
-import type { MarkdownTransformer, MermaidRenderingMode, Theme } from "@step-harness/coding-agent";
-import { Marked, type Token } from "@step-harness/pi-tui";
+import type { MarkdownTransformer, MermaidRenderingMode, Theme } from "@abyss/coding-agent";
+import { Marked, type Token } from "@abyss/pi-tui";
 import { type MermaidArt, render, type Span } from "grok-mermaid";
 
 const markdownParser = new Marked();

@@ -1,5 +1,5 @@
-import type { AgentTool } from "@step-harness/agent-core";
-import { Container, Text } from "@step-harness/pi-tui";
+import type { AgentTool } from "@abyss/agent-core";
+import { Container, Text } from "@abyss/pi-tui";
 import { mkdir as fsMkdir, readFile as fsReadFile, writeFile as fsWriteFile } from "fs/promises";
 import { dirname } from "path";
 import { type Static, Type } from "typebox";

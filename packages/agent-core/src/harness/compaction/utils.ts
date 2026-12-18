@@ -2,7 +2,7 @@
  * Shared utilities for compaction and branch summarization.
  */
 
-import { contentText, type Message } from "@step-harness/providers";
+import { contentText, type Message } from "@abyss/providers";
 import type { AgentMessage } from "../../types.ts";
 
 /** File paths touched by a session branch or compaction range. */

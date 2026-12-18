@@ -1,13 +1,8 @@
 import { existsSync, mkdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { Agent, type StreamFn } from "@step-harness/agent-core";
-import {
-	type AssistantMessage,
-	type AssistantMessageEvent,
-	EventStream,
-	type Model,
-} from "@step-harness/providers/compat";
+import { Agent, type StreamFn } from "@abyss/agent-core";
+import { type AssistantMessage, type AssistantMessageEvent, EventStream, type Model } from "@abyss/providers/compat";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AgentSession } from "../src/core/agent-session.ts";
 import type { AgentSessionRuntime } from "../src/core/agent-session-runtime.ts";

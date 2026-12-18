@@ -11,7 +11,7 @@
  * 工具行不传共享时钟（spinner 帧恒为 ⠋）。
  */
 
-import type { AssistantMessage } from "@step-harness/providers";
+import type { AssistantMessage } from "@abyss/providers";
 import {
 	Markdown,
 	resetCapabilitiesCache,
@@ -21,7 +21,7 @@ import {
 	Text,
 	type TUI,
 	visibleWidth,
-} from "@step-harness/pi-tui";
+} from "@abyss/pi-tui";
 import { Type } from "typebox";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { AgentSession } from "../../../packages/coding-agent/src/core/agent-session.ts";
@@ -40,6 +40,7 @@ import {
 	StepUserMessageComponent,
 } from "../src/ui/view/transcript/step-message.ts";
 import { StepWelcomeComponent } from "../src/ui/view/chrome/step-welcome.ts";
+import { AbyssWelcomeComponent } from "../src/ui/view/chrome/abyss-welcome.ts";
 import { ToolExecutionComponent } from "../src/ui/view/transcript/tool-execution.ts";
 import { getMarkdownTheme, getSelectListTheme, initTheme, theme } from "../../../packages/coding-agent/src/theme/theme.ts";
 
@@ -152,6 +153,37 @@ describe("A. 欢迎屏快照", () => {
 
 	test("窄终端走徽章档且不越界（A1/A4）", () => {
 		const component = new StepWelcomeComponent(() => ({ workspaceRoot: "/tmp/project", model: "step-3.8" }));
+		const lines = component.render(30);
+		for (const line of lines) expect(visibleWidth(line)).toBeLessThanOrEqual(30);
+		expect(plain(lines)).toMatchSnapshot("welcome-badge-30");
+	});
+});
+
+describe("Abyss welcome", () => {
+	test("宽终端显示鲸鱼与字标（A1/A2/A4）", () => {
+		const component = new AbyssWelcomeComponent(() => ({
+			version: "0.3.2",
+			model: "step-3.8",
+			thinkingLevel: "high",
+			workspaceRoot: "/Users/demo/work/project",
+			sessionId: "sess-1234",
+		}));
+		const lines = component.render(100);
+		// The wordmark art replaces the literal title at this width; the
+		// version rides in the info-box border title instead.
+		expect(lines.join("\n")).toContain("v0.3.2");
+		expect(lines.join("\n")).toContain("step-3.8");
+		for (const line of lines) expect(visibleWidth(line)).toBeLessThanOrEqual(100);
+		expect(plain(lines)).toMatchSnapshot("welcome-whale-100");
+	});
+
+	test("中终端走方块 mark 档（A1）", () => {
+		const component = new AbyssWelcomeComponent(() => ({ workspaceRoot: "/tmp/project", model: "step-3.8" }));
+		expect(plain(component.render(50))).toMatchSnapshot("welcome-mark-50");
+	});
+
+	test("窄终端走徽章档且不越界（A1/A4）", () => {
+		const component = new AbyssWelcomeComponent(() => ({ workspaceRoot: "/tmp/project", model: "step-3.8" }));
 		const lines = component.render(30);
 		for (const line of lines) expect(visibleWidth(line)).toBeLessThanOrEqual(30);
 		expect(plain(lines)).toMatchSnapshot("welcome-badge-30");

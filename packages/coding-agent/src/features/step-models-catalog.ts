@@ -13,7 +13,7 @@
  * call time (a tool result) rather than baked into a cached tool definition.
  */
 
-import type { Model } from "@step-harness/providers";
+import type { Model } from "@abyss/providers";
 
 /**
  * The catalog a context can offer, or an empty list when it cannot answer.

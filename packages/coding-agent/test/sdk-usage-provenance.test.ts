@@ -7,7 +7,7 @@ import {
 	createAssistantMessageEventStream,
 	type Model,
 	type SimpleStreamOptions,
-} from "@step-harness/providers";
+} from "@abyss/providers";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { AuthStorage } from "../src/core/auth-storage.ts";
 import { USAGE_PROVENANCE_ENTRY_TYPE } from "../src/core/request-provenance.ts";

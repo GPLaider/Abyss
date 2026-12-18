@@ -1,6 +1,6 @@
-import type { SkillInstructionView } from "@step-harness/coding-agent";
-import { getMarkdownTheme, keyText, theme } from "@step-harness/coding-agent";
-import { Box, Markdown, type MarkdownTheme, Text } from "@step-harness/pi-tui";
+import type { SkillInstructionView } from "@abyss/coding-agent";
+import { getMarkdownTheme, keyText, theme } from "@abyss/coding-agent";
+import { Box, Markdown, type MarkdownTheme, Text } from "@abyss/pi-tui";
 
 /**
  * Component that renders one skill's instructions with collapsed/expanded state.

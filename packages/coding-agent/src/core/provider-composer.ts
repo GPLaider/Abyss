@@ -18,8 +18,8 @@ import {
 	type RefreshModelsContext,
 	type SimpleStreamOptions,
 	type StreamOptions,
-} from "@step-harness/providers";
-import { getApiProvider } from "@step-harness/providers/compat";
+} from "@abyss/providers";
+import { getApiProvider } from "@abyss/providers/compat";
 import type { ModelConfig, ModelsJsonModel, ModelsJsonModelOverride, ModelsJsonProvider } from "./model-config.ts";
 import { normalizeProviderBaseUrl } from "./provider-base-url.ts";
 import {

@@ -1,5 +1,5 @@
-import type { AgentMessage } from "@step-harness/agent-core";
-import { type AssistantMessage, fauxAssistantMessage, textUtf8ByteLength } from "@step-harness/providers";
+import type { AgentMessage } from "@abyss/agent-core";
+import { type AssistantMessage, fauxAssistantMessage, textUtf8ByteLength } from "@abyss/providers";
 import { describe, expect, it } from "vitest";
 import { LiveContextManager } from "../src/core/compaction/live-context/manager.ts";
 import { createSummarySourceReducer } from "../src/core/compaction/summary-overflow.ts";

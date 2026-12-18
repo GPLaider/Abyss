@@ -1,7 +1,7 @@
 /**
  * Run modes for the coding agent.
  *
- * The interactive mode UI has moved to the product shell (@step-harness/cli);
+ * The interactive mode UI has moved to the product shell (@abyss/cli);
  * this barrel no longer re-exports InteractiveMode. The remaining modes
  * (print/rpc/json) stay in this package.
  */

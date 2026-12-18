@@ -1,15 +1,8 @@
-import type { MarkdownTransformer } from "@step-harness/coding-agent";
-import { getMarkdownTheme, theme } from "@step-harness/coding-agent";
-import {
-	Container,
-	isIncrementalRenderDisabled,
-	Markdown,
-	type MarkdownTheme,
-	Spacer,
-	Text,
-} from "@step-harness/pi-tui";
-import type { AssistantMessage } from "@step-harness/providers";
-import { INCOMPLETE_TURN_MESSAGES } from "@step-harness/providers";
+import type { MarkdownTransformer } from "@abyss/coding-agent";
+import { getMarkdownTheme, theme } from "@abyss/coding-agent";
+import { Container, isIncrementalRenderDisabled, Markdown, type MarkdownTheme, Spacer, Text } from "@abyss/pi-tui";
+import type { AssistantMessage } from "@abyss/providers";
+import { INCOMPLETE_TURN_MESSAGES } from "@abyss/providers";
 import { createLiveMarkdownTransform } from "./markdown-transform.ts";
 
 const OSC133_ZONE_START = "\x1b]133;A\x07";
@@ -27,6 +20,7 @@ type MarkdownSlot = { kind: "text" | "thinking"; markdown: Markdown };
  */
 export class AssistantMessageComponent extends Container {
 	private contentContainer: Container;
+	private readonly korean: boolean;
 	private hideThinkingBlock: boolean;
 	private markdownTheme: MarkdownTheme;
 	private hiddenThinkingLabel: string;
@@ -53,9 +47,11 @@ export class AssistantMessageComponent extends Container {
 		hiddenThinkingLabel = "Thinking...",
 		outputPad = 1,
 		markdownTransformers: readonly MarkdownTransformer[] = [],
+		korean = false,
 	) {
 		super();
 
+		this.korean = korean;
 		this.hideThinkingBlock = hideThinkingBlock;
 		this.markdownTheme = markdownTheme;
 		this.hiddenThinkingLabel = hiddenThinkingLabel;
@@ -206,26 +202,49 @@ export class AssistantMessageComponent extends Container {
 		if (message.stopReason === "length") {
 			this.contentContainer.addChild(new Spacer(1));
 			this.contentContainer.addChild(
-				new Text(theme.fg("error", "Response was truncated before completion."), this.outputPad, 0),
+				new Text(
+					theme.fg(
+						"error",
+						this.korean
+							? "출력 한도에 도달해 응답이 중단되었습니다."
+							: "Response was truncated before completion.",
+					),
+					this.outputPad,
+					0,
+				),
 			);
 		} else if (!hasToolCalls) {
 			if (message.stopReason === "aborted") {
-				const abortMessage =
-					message.errorMessage && message.errorMessage !== "Request was aborted"
+				const abortMessage = this.korean
+					? "작업을 취소했습니다."
+					: message.errorMessage && message.errorMessage !== "Request was aborted"
 						? message.errorMessage
 						: "Operation aborted";
 				this.contentContainer.addChild(new Spacer(1));
 				this.contentContainer.addChild(new Text(theme.fg("error", abortMessage), this.outputPad, 0));
 			} else if (message.stopReason === "error") {
-				const errorMsg = message.errorMessage || "Unknown error";
+				const errorMsg = message.errorMessage || (this.korean ? "원인 미상" : "Unknown error");
 				this.contentContainer.addChild(new Spacer(1));
-				this.contentContainer.addChild(new Text(theme.fg("error", `Error: ${errorMsg}`), this.outputPad, 0));
+				this.contentContainer.addChild(
+					new Text(
+						theme.fg("error", this.korean ? `오류 · ${errorMsg}` : `Error: ${errorMsg}`),
+						this.outputPad,
+						0,
+					),
+				);
 			} else if (message.incomplete && INCOMPLETE_TURN_MESSAGES[message.incomplete]) {
 				// A turn's classification cannot prove that recovery started or the run
 				// ended. The live host presents those actions from their own events.
 				this.contentContainer.addChild(new Spacer(1));
 				this.contentContainer.addChild(
-					new Text(theme.fg("dim", INCOMPLETE_TURN_MESSAGES[message.incomplete]), this.outputPad, 0),
+					new Text(
+						theme.fg(
+							"dim",
+							this.korean ? "응답이 완료되지 않았습니다." : INCOMPLETE_TURN_MESSAGES[message.incomplete],
+						),
+						this.outputPad,
+						0,
+					),
 				);
 			}
 		}

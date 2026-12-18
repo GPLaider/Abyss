@@ -1,5 +1,5 @@
-import type { AssistantMessage, AssistantMessageEvent } from "@step-harness/providers";
-import { stripTerminalSequences, type TUI, visibleWidth } from "@step-harness/pi-tui";
+import type { AssistantMessage, AssistantMessageEvent } from "@abyss/providers";
+import { stripTerminalSequences, type TUI, visibleWidth } from "@abyss/pi-tui";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
 	IdleStatus,

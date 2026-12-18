@@ -1,211 +1,161 @@
-# Step Code
+# Abyss
 
-<p align="center">
-  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
-</p>
+![Abyss terminal preview](apps/cli/assets/abyss/terminal-preview.png)
 
-![test.jpg](https://static-openapi.stepfun.com/resource/test.jpg)
+**A transparent, BYO-model, BYO-system-prompt terminal coding harness with `/sudoprompt`, OpenCode-style provider management, and ACP v1 support.**
 
-<h3><strong>Swift execution, long-horizon reliability, and high token efficiency.</strong></h3>
+> **Security & Intended Use / 보안 및 사용 주의사항**
+>
+> Abyss is an open agent harness built for software engineering, authorized security research, and prompt-engineering experimentation. You have full control over both the model endpoint and the active system prompt via `/sudoprompt`.
+>
+> **Use responsibly and in accordance with your own conscience, applicable laws, and your model provider's Terms of Service.** Only run offensive or intrusive security testing against systems you own or have explicit written authorization to test. The authors and contributors assume no liability for misuse.
+>
+> 본 하네스는 소프트웨어 엔지니어링, 인가된 보안 연구 및 프롬프트 실험을 위해 만들어졌습니다. `/sudoprompt`를 통해 모델 엔드포인트와 시스템 프롬프트를 사용자가 직접 제어할 수 있습니다. **관련 법령, API 공급자 약관, 그리고 본인의 양심과 책임 하에 사용해 주세요.** 인가받지 않은 대상에 대한 공격·침투 테스트에 사용하지 마세요.
 
 ---
 
-Step Code runs in your terminal and handles the full task loop—reading code, making changes, and running tests\. It works with the Step provider and discovers the available Step models after sign\-in\. MCP servers, Agent Skills, plugins, and multi\-agent orchestration work out of the box; you can delegate long\-running tasks to `/goal` and let Step Code drive them forward autonomously\.
+## Key Features
 
-Step Code comes with built-in [StepPage](https://platform.stepfun.ai/docs/en/step-code/reference/steppage) publishing. Once your local page is ready, you can publish it as an accessible static website with a single command—bringing development, debugging, and delivery all within the same terminal\.
+- **`/sudoprompt` — Live, Pluggable System Prompt Control**
+  - Inspect, edit, replace, append, or reset the agent's system prompt at any time without restarting your session.
+  - Opens an inline multi-line editor pre-filled with the default template (`Ctrl+G` launches `$VISUAL`/`$EDITOR`), or jump straight to your external editor via `/sudoprompt external`.
+  - Supports both **`append`** (add instructions on top of Abyss's coding harness prompt) and **`replace`** (override the base system prompt directly).
+  - Persists privately in `$ABYSS_HOME/sudoprompt.md` (`0600`) and works identically across interactive TUI, one-shot CLI (`--sudoprompt <file>`), and ACP (`abyss acp`).
+- **OpenCode-Style Provider & Model Picker (`/model`, `/connect`)**
+  - Connect **DeepSeek**, **OpenAI**, **Anthropic**, **OpenRouter**, **xAI**, **OpenGateway**, or any **Local (Ollama / vLLM / LM Studio)** / **Custom HTTPS endpoint** right from the TUI—no hand-editing JSON required.
+  - Type arbitrary model IDs directly on any connected provider (`✎ 모델 ID 직접 입력…`).
+  - Supports `openai-completions`, `openai-responses`, and `anthropic-messages` API dialects.
+- **Zero-Telemetry, Offline-by-Default Execution**
+  - Starts cleanly on the offline faux provider (`faux/faux-1`) until you explicitly choose a model.
+  - Enforces HTTPS outside loopback, blocks HTTP redirects (`redirect: "error"`), protects key files with `0700`/`0600` + `O_NOFOLLOW`, and excludes raw prompts/headers from usage ledgers.
+- **Fail-Closed Tool Permissions & Usage Ledger**
+  - Read-only workspace tools (`read`, `ls`, `find`, `grep`) run without friction; `write`, `edit`, `bash`, and `spawn_subagent` require explicit approval in `Ask` mode (with optional 10-minute scoped file-grant repeats) or `Shift+Tab` / `/yolo` after explicit risk acknowledgment.
+  - Tracks per-attempt token usage and estimated USD cost (`--usage`, `--usage --resume <session-id>`).
+- **ACP v1 Stdio Host (`abyss acp`)**
+  - Exposes the same session runtime, tool gate, and `/sudoprompt` configuration over JSON-RPC 2.0 NDJSON for ACP-compatible hosts.
 
-![StepPage publishing demo](https://github.com/user-attachments/assets/66843695-3c77-4b26-bd2c-4cd2397a98bf)
+---
 
-## Why Step Code
+## Requirements & Platform Support
 
-- **Token efficiency** — tuned alongside Step models to consume fewer tokens for the same task; Long\-horizon tasks are split across parallel subagents, each with its own isolated context, so redundant content never enters the main conversation\.
+- **OS**: macOS / Linux (POSIX). API key storage (`~/.abyss/keys/*.key`) enforces POSIX `0700`/`0600` permissions and `O_NOFOLLOW` symlink checks, and stores keys **unencrypted on disk** under `$ABYSS_HOME` (default: `~/.abyss`).
+- **Runtime**: Node.js `>= 22.19.0` and `pnpm@9.15.9`.
 
-- **Static site publishing** — the built\-in steppage plugin publishes a local directory to a shareable static URL in one command, with version management and rollback\.
-
-- **Long\-running task delegation** — `/goal` hands an objective to Step Code, which works toward it autonomously, and `/cron` runs on a schedule; the status line shows a live timer for the active task\.
-
-- **Step provider access** — sign in with a Step Plan account or use a Step Platform API key; switch among the models returned by Step in `/model`\.
-
-- **Ecosystem compatibility** — MCP servers and Agent Skills work out of the box, and most Claude Code plugins are directly compatible\.
-
-## Installation
-
-Pick the official installer for your platform\. It downloads the latest release, verifies the checksum, installs step to `~/.stepcode/bin`, and updates your PATH; reopen your terminal and you are done\.
-
-**macOS / Linux / WSL**
-
-```bash
-curl -fsSL https://static-openapi.stepfun.com/stepcode/install.sh | bash
-```
-
-**Windows \(PowerShell\)**
-
-```powershell
-irm https://static-openapi.stepfun.com/stepcode/install.ps1 | iex
-```
-
-- Windows PowerShell support is currently in beta; on Windows, we recommend installing in WSL
-
-- Installer flags: `--version <vX.Y.Z|latest>` installs a specific version; `--install-dir <path>` overrides the install directory
-
-- Verify the installation in a fresh terminal:
+## Build & Run from Source
 
 ```bash
-step --version
-step --help
-```
-
-Upgrade later with `step update`\.
-
-On macOS/Linux/WSL, installation and upgrades also prepare StepPage, which requires
-Node.js 20 or newer on PATH. If StepPage setup fails, Step remains usable and retries
-on the next session. Run `step mcp prepare` to retry setup manually.
-
-## Sign in to the Step provider
-
-The default Step Code entrypoint exposes one built-in model provider: **Step (StepFun)**. The profiles below select the Step service region and billing method; they are not separate providers.
-
-| Profile                                                                          | Credential                                                                                    | Billing                                           |
-| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| Step Plan (CN, [platform.stepfun.com](https://platform.stepfun.com/step-plan))   | Browser OAuth; credentials refresh automatically                                              | Usage included with Mini / Plus / Pro / Max plans |
-| Step Plan Oversea ([platform.stepfun.ai](https://platform.stepfun.ai/step-plan)) | Browser OAuth; credentials refresh automatically                                              | Usage included with Mini / Plus / Pro / Max plans |
-| Step Platform (CN)                                                               | API key from [platform.stepfun.com/interface-key](https://platform.stepfun.com/interface-key) | Pay per request                                   |
-| Step Platform Oversea                                                            | API key from [platform.stepfun.ai/interface-key](https://platform.stepfun.ai/interface-key)   | Pay per request                                   |
-
-Inside the TUI, `/login` opens the Step sign-in flow; from a shell, run `step login`. For API-key access, set `STEP_API_KEY=<your_step_api_key>` or enter the key in `/login`; headless runs can also pass `--api-key <your_step_api_key>`.
-
-`/status` shows the current session and model status. Use `step login status` (or `step login status --json`) to check the Step credential and its validity. Stored credentials live in `~/.stepcode/auth.json` with mode `0600`; `/logout` clears the Step credential. After sign-in, `/model` lists the models discovered from the active Step endpoint.
-
-## Getting started
-
-Change into your project directory:
-
-```bash
-cd /path/to/your/project
-step
-```
-
-Describe the task in the TUI, or submit one at launch:
-
-```bash
-step -p "What is the tech stack of this project? What is each directory responsible for? How do I run it locally?"
-```
-
-Run `/init` to generate an `AGENTS.md` project guide; an existing `CLAUDE.md` is used as\-is\.
-
-| Entry           | Command         | Use case                                                 |
-| --------------- | --------------- | -------------------------------------------------------- |
-| Interactive TUI | `step`          | Exploring code, ongoing conversations, reviewing changes |
-| Headless        | `step -p "..."` | Scripts, CI, batch jobs                                  |
-
-### Examples
-
-Start the TUI in any project and enter:
-
-```text
-What is the tech stack of this project? What is each directory responsible for? How do I run it locally? Don't modify any files yet.
-```
-
-Then one that makes changes:
-
-```text
-Create a reference table for the error codes in src/api/errors.ts (code, meaning, trigger scenario) and save it to docs/errors.md
-```
-
-### Ultracode: multi-agent workflows
-
-Use Ultracode to opt into multi-agent workflow orchestration for one task or for the current session. When workflows are available, enter these commands in the interactive TUI:
-
-| Command | Effect |
-| --- | --- |
-| `/ultracode on` | Enable workflow orchestration for the session |
-| `/ultracode off` | Turn off session mode |
-| `/ultracode status` | Show the current session mode |
-| `/ultracode help` | Show usage and the current session mode |
-| `/ultracode` | Same as `help`; leaves the mode unchanged |
-
-`/ultraloop` is an exact alias with the same `on`, `off`, `status`, and `help` subcommands; both names control the same mode. The editor completes these subcommands. Bare commands, `help`, and `status` leave the mode unchanged.
-
-While enabled, the status line shows `Ultracode on`. Session mode stays on across turns until `/ultracode off` or a session boundary, when it resets to off.
-
-For one turn, send `ultracode: <task>` (or `ultraloop: <task>`) in the TUI or as a launch prompt:
-
-```bash
-step -p "ultracode: Review the API changes and verify the tests"
-```
-
-If the commands are missing, check `STEP_DISABLE_WORKFLOW` and whether the host enables workflow support. A restricted tool profile must also expose `workflow`; the session switch does not expand tool access.
-
-The prompt prefix opts in only that turn and leaves session mode unchanged. Workflow availability and tool discovery alone do not grant consent to run workflows. Ultracode leaves tool permissions and model thinking settings unchanged. See the [workflow lifecycle](docs/orchestration-lifecycle.md) for opt-in and budget scope.
-
-### Resume a session
-
-```bash
-step -c   # Continue the most recent session
-step -r   # Browse session history and pick one to resume
-```
-
-Inside the TUI, `/resume` finds past sessions and `/hotkeys` lists all shortcuts\.
-
-### Common shortcuts
-
-| Key                                    | Action                                                                             |
-| -------------------------------------- | ---------------------------------------------------------------------------------- |
-| `Enter`                                | Send message                                                                       |
-| `Shift+Enter` / `Ctrl+J` / `Alt+Enter` | Newline                                                                            |
-| `Enter`                                | Queue a message while streaming \(delivered after the current tool call finishes\) |
-| `@`                                    | Reference a project file                                                           |
-| `!command`                             | Run a shell command and hand the output to the model                               |
-| `Shift+Tab`                            | Cycle permission mode                                                              |
-| `Ctrl+O`                               | Toggle tool output                                                                 |
-| `Esc`                                  | Interrupt the running task                                                         |
-
-## Migrate from other agents
-
-- **MCP config**: Claude Code / Codex MCP configuration is imported automatically on first launch; source files are never modified, the import is idempotent, and secrets are never inlined\.
-
-- **Plugins**: most Claude Code plugins work as\-is, managed via `/plugin`\.
-
-- **Project guides**: an existing `CLAUDE.md` is used as\-is; `/init` generates the equivalent `AGENTS.md`\.
-
-## Build from source
-
-Developing Step Code or running from this repository requires Git, Node\.js, and pnpm:
-
-```bash
-git clone https://github.com/stepfun-ai/Step-Code.git
-cd Step-Code
+git clone https://github.com/GPLaider/Abyss.git
+cd Abyss
 pnpm install --ignore-scripts
-pnpm run build
-pnpm step
+pnpm run build:offline
+pnpm abyss -i
 ```
 
-When running from the source tree, replace `step` with `pnpm step`\.
-
-## Security
-
-- Three permission tiers \(Ask / Approve for Me / Full Access\), cycled with `Shift+Tab`; dangerous commands require a separate confirmation dialog in Ask and Approve for Me, and run without one only in Full Access after its risk acknowledgment\.
-
-## Uninstall
-
-Make sure no step sessions are running before you uninstall\.
-
-**Remove the binary**: delete the step executable from the install directory \(default `~/.stepcode/bin`\)\. The installer appends a PATH block marked `# stepcode` to your shell config; removing that block completes the uninstall \(zsh: `~/.zshrc`, bash: `~/.bashrc`, fish: the `fish_add_path` config\)\.
-
-**Remove user data \(optional\)**: everything lives under `~/.stepcode` \(config, credentials, sessions, logs\); delete the directory to remove all Step Code data:
+Or run the built CLI directly:
 
 ```bash
-rm -rf ~/.stepcode
+node apps/cli/dist/abyss.js -i
+node apps/cli/dist/abyss.js --help
 ```
 
-## Docs \& community
+---
 
-- Quick start · Interaction \& input · Platforms \& models · All docs \(links finalized at release\)
+## Quick Usage
 
-- Contributing · \[Report a bug / request a feature\]\(issues link added at release\) · Report a security issue
+### Interactive TUI
 
-- When filing an issue, include `step --version`, reproduction steps, and how you run Step Code; strip credentials and private project content first\.
+```bash
+pnpm abyss -i
+```
 
-## License
+| Command / Shortcut | Action |
+| --- | --- |
+| `/sudoprompt` | Open the SudoPrompt menu (edit inline / `$EDITOR`, switch `append` ↔ `replace`, preview, reset) |
+| `/sudoprompt edit` / `external` / `replace` / `append` / `show` / `reset` | Run SudoPrompt actions directly |
+| `/model` | Switch between any connected provider/model or offline `faux/faux-1` |
+| `/connect` (or `/model add`) | Connect a preset provider (API key masked, saved `0600`) or add a local/custom endpoint |
+| `/ask` / `/yolo` / `Shift+Tab` | Toggle between explicit approval (`Ask`) and auto-approve (`YOLO`) |
+| `Tab` | Accept next-turn prompt suggestion (disable with `--no-predict`) |
+| `Enter` | Send message (or steer the active run) |
+| `Esc` | Interrupt the active turn |
+| `/session` / `/hotkeys` / `/help` / `/exit` | Session info, keybindings, help, exit |
 
-Released under the MIT license; see LICENSE\.
+### One-Shot & Headless CLI
+
+```bash
+# Offline smoke test
+pnpm --silent abyss --model faux/faux-1 "hello"
+
+# Run with a custom system prompt file (replace or append)
+pnpm --silent abyss --model deepseek/deepseek-chat --sudoprompt ./my-prompt.md --sudoprompt-mode replace "Audit src/auth.ts"
+
+# Print per-turn usage JSON to stderr, or inspect saved session usage
+pnpm --silent abyss --model faux/faux-1 --usage "hello"
+pnpm --silent abyss --usage --resume <session-id>
+
+# Inspect configured models / refresh remote discovery
+pnpm --silent abyss --models
+pnpm --silent abyss --models --refresh deepseek
+
+# Reset saved SudoPrompt back to default
+pnpm --silent abyss --sudoprompt-reset
+```
+
+### ACP Stdio Server
+
+```bash
+node apps/cli/dist/abyss.js acp
+```
+
+---
+
+## Custom Provider Configuration (`~/.abyss/providers.json`)
+
+You can configure providers interactively via `/connect` or manage `$ABYSS_HOME/providers.json` directly:
+
+```json
+{
+  "profiles": [
+    {
+      "id": "ollama",
+      "enabled": true,
+      "api": "openai-completions",
+      "baseUrl": "http://127.0.0.1:11434/v1",
+      "models": [
+        {
+          "id": "qwen2.5-coder:32b",
+          "contextWindow": 131072,
+          "maxTokens": 8192
+        }
+      ]
+    }
+  ]
+}
+```
+
+- Remote endpoints must use `https://` and reference an environment variable ending in `_API_KEY` (inline secrets in `providers.json` are rejected).
+- Loopback endpoints (`localhost`, `127.0.0.1`, `[::1]`) may use keyless `http://`.
+
+---
+
+## Experimental: Unofficial macOS Orca Integration (`integrations/orca/`)
+
+> [!WARNING]
+> **Unofficial & Experimental (macOS Apple Silicon only).**
+>
+> Files under [`integrations/orca/`](integrations/orca/) contain an unofficial local patch (`abyss.patch`), ad-hoc re-signing repackager (`repackage.cjs`), and Homebrew Python (`/opt/homebrew/bin/python3`) LaunchAgent (`install-reapply.py` / `reapply.py`) targeting a specific Orca macOS build (`v1.4.313`). They modify `/Applications/Orca.app` locally and are **not** endorsed by or affiliated with Orca. Use at your own risk; see [`docs/ORCA_INTEGRATION.md`](docs/ORCA_INTEGRATION.md) for details.
+
+---
+
+## Documentation
+
+- [Architecture & Runtime Contracts](docs/ARCHITECTURE.md)
+- [ACP & Unofficial Orca Integration Notes](docs/ORCA_INTEGRATION.md)
+- [Development Guide](docs/development.md)
+- [Testing Policy](docs/testing.md)
+
+## License & Attribution
+
+Released under the **MIT License**; see [LICENSE](LICENSE).
+
+Abyss is a fork derived from [Step Code](https://github.com/stepfun-ai/Step-Code) (MIT, Copyright (c) 2025 Mario Zechner / Copyright (c) 2026 Step Code). All upstream copyright and permission notices are preserved in [LICENSE](LICENSE).

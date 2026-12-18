@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fauxAssistantMessage, fauxToolCall } from "@step-harness/providers";
+import { fauxAssistantMessage, fauxToolCall } from "@abyss/providers";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createStepExtension } from "../../src/features/step.ts";
 import type { StepPermissionControllerOptions } from "../../src/step/permissions.ts";

@@ -1,5 +1,5 @@
-import type { AgentMessage } from "@step-harness/agent-core";
-import type { Message, TextContent } from "@step-harness/providers";
+import type { AgentMessage } from "@abyss/agent-core";
+import type { Message, TextContent } from "@abyss/providers";
 import type { SessionEntry, SessionHeader, SessionMessageEntry } from "./session-manager.ts";
 
 /**

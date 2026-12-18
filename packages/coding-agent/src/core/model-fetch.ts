@@ -1,4 +1,4 @@
-import type { Api, Model } from "@step-harness/providers/compat";
+import type { Api, Model } from "@abyss/providers/compat";
 
 /** The HTTP fetch a provider adapter uses for one model request. */
 export type ModelFetch = typeof globalThis.fetch;

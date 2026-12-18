@@ -17,7 +17,7 @@ pkg update && pkg upgrade
 pkg install nodejs termux-api git
 
 # Install step
-npm install -g --ignore-scripts @step-harness/coding-agent
+npm install -g --ignore-scripts @abyss/coding-agent
 
 # Create config directory
 mkdir -p ~/.stepcode/agent

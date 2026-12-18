@@ -1,6 +1,6 @@
-import type { BranchSummaryMessage } from "@step-harness/coding-agent";
-import { getMarkdownTheme, keyText, theme } from "@step-harness/coding-agent";
-import { Box, isIncrementalRenderDisabled, Markdown, type MarkdownTheme, Spacer, Text } from "@step-harness/pi-tui";
+import type { BranchSummaryMessage } from "@abyss/coding-agent";
+import { getMarkdownTheme, keyText, theme } from "@abyss/coding-agent";
+import { Box, isIncrementalRenderDisabled, Markdown, type MarkdownTheme, Spacer, Text } from "@abyss/pi-tui";
 import { renderStepDialogFrame } from "../dialogs/step-dialog.ts";
 import { RenderLineCache } from "./render-line-cache.ts";
 

@@ -6,7 +6,7 @@
  * status without inferring user intent.
  */
 
-import { keyText, type StepGoalStatus } from "@step-harness/coding-agent";
+import { keyText, type StepGoalStatus } from "@abyss/coding-agent";
 
 export function buildStatusTips(goalStatus?: StepGoalStatus): string[] {
 	const general = [

@@ -1,6 +1,6 @@
 /** Step's single clarification tool, rendered with Pi's native TUI primitives. */
 
-import type { AgentToolResult } from "@step-harness/agent-core";
+import type { AgentToolResult } from "@abyss/agent-core";
 import {
 	CURSOR_MARKER,
 	Editor,
@@ -10,7 +10,7 @@ import {
 	Text,
 	visibleWidth,
 	wrapTextWithAnsi,
-} from "@step-harness/pi-tui";
+} from "@abyss/pi-tui";
 import { type Static, Type } from "typebox";
 import type { ExtensionAPI, ExtensionContext, ExtensionFactory } from "../core/extensions/types.ts";
 import { type StepTelemetryReporter, trackStepTelemetry } from "../step/telemetry.ts";

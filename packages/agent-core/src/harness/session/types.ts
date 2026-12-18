@@ -1,4 +1,4 @@
-import type { StopReason, Usage } from "@step-harness/providers";
+import type { StopReason, Usage } from "@abyss/providers";
 import "../messages.ts";
 import type { AgentMessage } from "../../types.ts";
 import type { Session } from "./session.ts";

@@ -256,7 +256,7 @@ async function runBuild(bundle) {
 		},
 		{
 			label: "App entry build",
-			args: ["run", "build:unbundled", "--workspace", "@step-harness/cli"],
+			args: ["run", "build:unbundled", "--workspace", "@abyss/cli"],
 		},
 	];
 

@@ -1,5 +1,5 @@
-import type { ThinkingLevel } from "@step-harness/agent-core";
-import type { Model } from "@step-harness/providers";
+import type { ThinkingLevel } from "@abyss/agent-core";
+import type { Model } from "@abyss/providers";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { SettingsManager } from "../../../packages/coding-agent/src/core/settings-manager.ts";
 import { stepThinkingLevelMap } from "../../../packages/coding-agent/src/features/step-provider/index.ts";

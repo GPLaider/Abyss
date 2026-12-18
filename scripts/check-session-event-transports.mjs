@@ -24,7 +24,7 @@
 //            rule 1 exists to prevent.
 //
 // Rule 2 keeps the classification available to non-transport callers by
-// allowing the barrel: importing it from `@step-harness/coding-agent` in a new
+// allowing the barrel: importing it from `@abyss/coding-agent` in a new
 // host is a deliberate act with a written reason, not a copy-paste in a
 // transport's subscribe callback.
 //

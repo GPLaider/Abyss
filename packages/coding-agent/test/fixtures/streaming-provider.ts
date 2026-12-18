@@ -1,4 +1,4 @@
-import { fauxAssistantMessage, fauxProvider, fauxToolCall } from "@step-harness/providers";
+import { fauxAssistantMessage, fauxProvider, fauxToolCall } from "@abyss/providers";
 import type { ExtensionAPI } from "../../src/core/extensions/types.ts";
 
 /**

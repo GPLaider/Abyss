@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fauxAssistantMessage, fauxToolCall } from "@step-harness/providers";
+import { fauxAssistantMessage, fauxToolCall } from "@abyss/providers";
 import { afterEach, describe, expect, it } from "vitest";
 import { NodeExecutionEnv } from "../../agent-core/src/harness/env/nodejs.ts";
 import { loadSkills as loadCoreSkills } from "../../agent-core/src/harness/skills.ts";

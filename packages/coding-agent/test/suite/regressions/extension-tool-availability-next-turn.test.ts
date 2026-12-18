@@ -1,4 +1,4 @@
-import { fauxAssistantMessage, fauxToolCall } from "@step-harness/providers";
+import { fauxAssistantMessage, fauxToolCall } from "@abyss/providers";
 import { Type } from "typebox";
 import { expect, it } from "vitest";
 import { createHarness } from "../harness.ts";

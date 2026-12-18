@@ -32,14 +32,14 @@ npx tsx examples/sdk/01-minimal.ts
 ## Quick Reference
 
 ```typescript
-import { getModel } from "@step-harness/providers";
+import { getModel } from "@abyss/providers";
 import {
   createAgentSession,
   DefaultResourceLoader,
   ModelRuntime,
   SessionManager,
   SettingsManager,
-} from "@step-harness/coding-agent";
+} from "@abyss/coding-agent";
 
 const modelRuntime = await ModelRuntime.create();
 

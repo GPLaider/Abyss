@@ -1,4 +1,4 @@
-import { fauxAssistantMessage, type Message } from "@step-harness/providers";
+import { fauxAssistantMessage, type Message } from "@abyss/providers";
 import { describe, expect, it } from "vitest";
 import { serializeConversation } from "../src/core/compaction/utils.ts";
 

@@ -9,9 +9,9 @@
 
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import type { AgentToolResult, AgentToolUpdateCallback, ThinkingLevel } from "@step-harness/agent-core";
-import { Text } from "@step-harness/pi-tui";
-import { contentBlocks, type Message, type ProviderErrorKind, StringEnum, type Usage } from "@step-harness/providers";
+import type { AgentToolResult, AgentToolUpdateCallback, ThinkingLevel } from "@abyss/agent-core";
+import { Text } from "@abyss/pi-tui";
+import { contentBlocks, type Message, type ProviderErrorKind, StringEnum, type Usage } from "@abyss/providers";
 import { type Static, Type } from "typebox";
 import { CONFIG_DIR_NAME } from "../config.ts";
 import { CHILD_SESSION_ORIGIN } from "../core/child-session.ts";

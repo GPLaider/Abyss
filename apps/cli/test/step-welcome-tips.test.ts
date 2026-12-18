@@ -1,4 +1,4 @@
-import { stripTerminalSequences, visibleWidth } from "@step-harness/pi-tui";
+import { stripTerminalSequences, visibleWidth } from "@abyss/pi-tui";
 import { afterEach, describe, expect, it } from "vitest";
 import { initTheme } from "../../../packages/coding-agent/src/theme/theme.ts";
 import { StepWelcomeComponent } from "../src/ui/view/chrome/step-welcome.ts";

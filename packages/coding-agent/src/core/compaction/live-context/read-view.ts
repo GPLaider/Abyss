@@ -1,4 +1,4 @@
-import type { ToolResultMessage } from "@step-harness/providers";
+import type { ToolResultMessage } from "@abyss/providers";
 import { truncateHead } from "../../tools/truncate.ts";
 import { type LiveContextDocument, renderLiveContextIndex } from "./document.ts";
 

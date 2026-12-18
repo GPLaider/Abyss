@@ -12,9 +12,9 @@
  * fallback behavior (report a bad value once, then use the default).
  */
 
-import type { ThinkingLevel } from "@step-harness/agent-core";
-import type { ScrollViewScrollbar } from "@step-harness/pi-tui";
-import type { Transport } from "@step-harness/providers";
+import type { ThinkingLevel } from "@abyss/agent-core";
+import type { ScrollViewScrollbar } from "@abyss/pi-tui";
+import type { Transport } from "@abyss/providers";
 import { type Static, Type } from "typebox";
 import { type AutoClmSettings, DEFAULT_AUTO_CLM_SETTINGS } from "./compaction/live-context/auto-options.ts";
 import type { ContextProjectionMode } from "./compaction/projection.ts";

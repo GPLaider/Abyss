@@ -3,7 +3,7 @@ import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { fauxAssistantMessage, fauxToolCall } from "@step-harness/providers";
+import { fauxAssistantMessage, fauxToolCall } from "@abyss/providers";
 import { afterAll, afterEach, expect, test } from "vitest";
 import { createStepSubagentExtension } from "../src/features/step-subagent.ts";
 import { toJsonEvent } from "../src/modes/json-event.ts";

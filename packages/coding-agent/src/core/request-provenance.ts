@@ -1,4 +1,4 @@
-import type { AssistantMessage } from "@step-harness/providers/compat";
+import type { AssistantMessage } from "@abyss/providers/compat";
 
 /** Session custom entry type for one model request's provenance. */
 export const USAGE_PROVENANCE_ENTRY_TYPE = "step.usage_provenance";

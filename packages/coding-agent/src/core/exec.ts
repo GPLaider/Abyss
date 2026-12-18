@@ -3,7 +3,7 @@
  */
 
 import { spawn } from "node:child_process";
-import { childEnvironment } from "@step-harness/agent-core";
+import { childEnvironment } from "@abyss/agent-core";
 import { waitForChildProcess } from "../utils/child-process.ts";
 
 /**

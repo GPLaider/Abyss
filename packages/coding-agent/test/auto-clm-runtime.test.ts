@@ -1,15 +1,15 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { AgentMessage, StreamFn, ThinkingLevel } from "@step-harness/agent-core";
+import type { AgentMessage, StreamFn, ThinkingLevel } from "@abyss/agent-core";
 import {
 	createAssistantMessageEventStream,
 	fauxAssistantMessage,
 	fauxThinking,
 	fauxToolCall,
 	type Model,
-} from "@step-harness/providers";
-import { streamSimple } from "@step-harness/providers/compat";
+} from "@abyss/providers";
+import { streamSimple } from "@abyss/providers/compat";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AutoClmController } from "../src/core/compaction/live-context/auto-compaction.ts";
 import { resolveAutoClmSettings } from "../src/core/compaction/live-context/auto-options.ts";

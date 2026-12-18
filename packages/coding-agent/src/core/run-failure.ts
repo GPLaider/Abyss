@@ -1,4 +1,4 @@
-import type { IncompleteTurnReason } from "@step-harness/providers";
+import type { IncompleteTurnReason } from "@abyss/providers";
 
 /**
  * Why a run ended without a usable answer, when the transcript cannot say it.

@@ -8,7 +8,7 @@
 //   1  app shell/shared may reach the UI only through the single door "#ui/index" (or "#ui");
 //      importing any deeper "#ui/..." internal is forbidden.
 //   2  the UI (apps/<app>/src/ui/**) must not reverse-import the shell (main/args/bootstrap/modes/bun).
-//   3  capability packages (packages/**) must not import an app package (@step-harness/<app>).
+//   3  capability packages (packages/**) must not import an app package (@abyss/<app>).
 //   4  extensions (packages/extensions/*/src/**) must not import an app package.
 //
 // apps/cli currently has no ui/ or shell subdirs, so the real scan finds nothing to flag yet —
@@ -171,7 +171,7 @@ function runReal() {
 // --- self-test -----------------------------------------------------------------------
 
 function runSelfTest() {
-	const ctx = { appPackageNames: ["@step-harness/cli"] };
+	const ctx = { appPackageNames: ["@abyss/cli"] };
 	const failures = [];
 	const expectClean = (importer, specifier) => {
 		if (analyzeImport(importer, specifier, ctx)) failures.push(`expected clean: ${importer} -> ${specifier}`);
@@ -186,8 +186,8 @@ function runSelfTest() {
 	expectClean("apps/cli/src/bootstrap/boot.ts", "#ui/index");
 	expectClean("apps/cli/src/ui/view/transcript.ts", "#ui/state");
 	expectClean("apps/cli/src/ui/runtime/loop.ts", "./redraw.ts");
-	expectClean("apps/cli/src/bootstrap/boot.ts", "@step-harness/coding-agent");
-	expectClean("packages/coding-agent/src/x.ts", "@step-harness/providers");
+	expectClean("apps/cli/src/bootstrap/boot.ts", "@abyss/coding-agent");
+	expectClean("packages/coding-agent/src/x.ts", "@abyss/providers");
 
 	// rule 1 — shell/shared reaching into UI internals
 	expectViolation("apps/cli/src/bootstrap/boot.ts", "#ui/runtime/loop");
@@ -196,10 +196,10 @@ function runSelfTest() {
 	expectViolation("apps/cli/src/ui/view/x.ts", "#bootstrap/boot");
 	expectViolation("apps/cli/src/ui/runtime/loop.ts", "#modes/print");
 	// rule 3 — capability package importing an app
-	expectViolation("packages/coding-agent/src/x.ts", "@step-harness/cli");
-	expectViolation("packages/tui/src/x.ts", "@step-harness/cli/runtime");
+	expectViolation("packages/coding-agent/src/x.ts", "@abyss/cli");
+	expectViolation("packages/tui/src/x.ts", "@abyss/cli/runtime");
 	// rule 4 — extension importing an app
-	expectViolation("packages/extensions/example/src/x.ts", "@step-harness/cli");
+	expectViolation("packages/extensions/example/src/x.ts", "@abyss/cli");
 
 	if (failures.length > 0) {
 		console.error("layer-direction self-test FAILED:");

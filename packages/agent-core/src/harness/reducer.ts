@@ -1,4 +1,4 @@
-import type { AssistantMessage, DeferredHandle, StopReason } from "@step-harness/providers";
+import type { AssistantMessage, DeferredHandle, StopReason } from "@abyss/providers";
 import { Guard } from "typebox/guard";
 import type { AgentMessage, AgentToolCall, ThinkingLevel } from "../types.ts";
 import type {

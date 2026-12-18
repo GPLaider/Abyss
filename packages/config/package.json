@@ -1,5 +1,5 @@
 {
-	"name": "@step-harness/config",
+	"name": "@abyss/config",
 	"version": "0.84.4",
 	"private": true,
 	"description": "Product-neutral configuration format, loading, and one-time startup migrations",

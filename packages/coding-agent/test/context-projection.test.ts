@@ -6,13 +6,9 @@
  *   emitting telemetry and never mutating the transcript
  */
 
-import {
-	Agent,
-	type AgentMessage,
-	projectContextForRequest as coreProjectContextForRequest,
-} from "@step-harness/agent-core";
-import type { Api, Message, Model, ToolResultMessage, Usage } from "@step-harness/providers/compat";
-import { streamSimple } from "@step-harness/providers/compat";
+import { Agent, type AgentMessage, projectContextForRequest as coreProjectContextForRequest } from "@abyss/agent-core";
+import type { Api, Message, Model, ToolResultMessage, Usage } from "@abyss/providers/compat";
+import { streamSimple } from "@abyss/providers/compat";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseArgs, printHelp } from "../src/cli/args.ts";
 import { AgentSession, type AgentSessionEvent } from "../src/core/agent-session.ts";

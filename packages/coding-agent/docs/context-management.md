@@ -320,7 +320,7 @@ parallel tools, steering, persistence failure, retry/resume, native summary
 integration, default selection, explicit overrides, and bounded fallback. Run:
 
 ```sh
-pnpm --filter @step-harness/coding-agent exec vitest run \
+pnpm --filter @abyss/coding-agent exec vitest run \
   test/live-context-document.test.ts test/live-context-manager.test.ts \
   test/live-context-read-view.test.ts test/suite/agent-session-live-context-read.test.ts \
   test/auto-clm-options.test.ts test/auto-clm-document.test.ts test/auto-clm-request.test.ts \
@@ -329,7 +329,7 @@ pnpm --filter @step-harness/coding-agent exec vitest run \
   test/suite/agent-session-live-context.test.ts test/suite/agent-session-clm-completion.test.ts \
   test/suite/agent-session-auto-clm.test.ts \
   test/context-projection.test.ts test/suite/agent-session-compaction.test.ts
-pnpm --filter @step-harness/providers exec vitest run test/context-estimate.test.ts
+pnpm --filter @abyss/providers exec vitest run test/context-estimate.test.ts
 ```
 
 Task success, wall-clock improvement, and real API cost require paired model

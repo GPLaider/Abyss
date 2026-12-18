@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { unlink } from "node:fs/promises";
 import * as os from "node:os";
-import type { SessionInfo, SessionListProgress } from "@step-harness/coding-agent";
+import type { SessionInfo, SessionListProgress } from "@abyss/coding-agent";
 import {
 	canonicalizePath as _canonicalizePath,
 	DynamicBorder,
@@ -11,7 +11,7 @@ import {
 	keyHint,
 	keyText,
 	theme,
-} from "@step-harness/coding-agent";
+} from "@abyss/coding-agent";
 import {
 	type Component,
 	Container,
@@ -22,7 +22,7 @@ import {
 	Text,
 	truncateToWidth,
 	visibleWidth,
-} from "@step-harness/pi-tui";
+} from "@abyss/pi-tui";
 import { filterAndSortSessions, hasSessionName, type NameFilter, type SortMode } from "./session-selector-search.ts";
 
 type SessionScope = "current" | "all";

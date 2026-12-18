@@ -1,8 +1,8 @@
-import type { CustomMessage, MessageRenderer } from "@step-harness/coding-agent";
-import { getMarkdownTheme, theme } from "@step-harness/coding-agent";
-import type { Component } from "@step-harness/pi-tui";
-import { Box, Container, Markdown, type MarkdownTheme, Spacer, Text } from "@step-harness/pi-tui";
-import type { TextContent } from "@step-harness/providers";
+import type { CustomMessage, MessageRenderer } from "@abyss/coding-agent";
+import { getMarkdownTheme, theme } from "@abyss/coding-agent";
+import type { Component } from "@abyss/pi-tui";
+import { Box, Container, Markdown, type MarkdownTheme, Spacer, Text } from "@abyss/pi-tui";
+import type { TextContent } from "@abyss/providers";
 
 /**
  * Component that renders a custom message entry from extensions.

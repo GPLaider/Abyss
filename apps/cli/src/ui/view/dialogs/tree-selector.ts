@@ -1,5 +1,5 @@
-import type { SessionTreeNode } from "@step-harness/coding-agent";
-import { DynamicBorder, formatKeyText, keyHint, theme } from "@step-harness/coding-agent";
+import type { SessionTreeNode } from "@abyss/coding-agent";
+import { DynamicBorder, formatKeyText, keyHint, theme } from "@abyss/coding-agent";
 import {
 	type Component,
 	Container,
@@ -13,7 +13,7 @@ import {
 	truncateToWidth,
 	visibleWidth,
 	wrapTextWithAnsi,
-} from "@step-harness/pi-tui";
+} from "@abyss/pi-tui";
 
 /** Gutter info: position (displayIndent where connector was) and whether to show │ */
 interface GutterInfo {

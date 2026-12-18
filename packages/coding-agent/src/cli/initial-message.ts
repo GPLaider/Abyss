@@ -1,4 +1,4 @@
-import type { ImageContent } from "@step-harness/providers";
+import type { ImageContent } from "@abyss/providers";
 import type { Args } from "./args.ts";
 
 export interface InitialMessageInput {

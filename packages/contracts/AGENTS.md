@@ -1,12 +1,12 @@
 # packages/contracts
 
-Inherits the [root rules](../../AGENTS.md). This package is `@step-harness/contracts`; it provides independent host contracts and wire framing.
+Inherits the [root rules](../../AGENTS.md). This package is `@abyss/contracts`; it provides independent host contracts and wire framing.
 
 ## Responsibilities and entry points
 
 - `src/in-process/index.ts`: default package entry point. `agent-product.ts` and `session-handle.ts`: product capabilities, session driving, events, and approval types.
 - `src/in-process/session-record.ts` and `host-event.ts`: record visibility and host events, modeled separately from real-time lifecycle events.
-- `src/wire/index.ts`: `@step-harness/contracts/wire` entry point. `events.ts` and `protocol.ts`: wire events, handshake identity, version, and constants.
+- `src/wire/index.ts`: `@abyss/contracts/wire` entry point. `events.ts` and `protocol.ts`: wire events, handshake identity, version, and constants.
 - `src/wire/frame.ts`: encoding and streaming decoding for uint32 big-endian length-prefixed frames and LF line frames.
 
 ## Boundaries and invariants

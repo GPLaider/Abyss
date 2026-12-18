@@ -1,4 +1,4 @@
-import { createModels, fauxAssistantMessage, fauxProvider } from "@step-harness/providers";
+import { createModels, fauxAssistantMessage, fauxProvider } from "@abyss/providers";
 import { describe, expect, it, vi } from "vitest";
 import { generateBranchSummary } from "../../src/harness/compaction/branch-summarization.ts";
 import { compact, generateSummaryWithUsage } from "../../src/harness/compaction/compaction.ts";

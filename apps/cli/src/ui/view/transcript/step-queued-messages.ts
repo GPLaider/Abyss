@@ -1,5 +1,5 @@
-import { formatKeyText, theme } from "@step-harness/coding-agent";
-import { type Component, getKeybindings, truncateToWidth, visibleWidth, wrapTextWithAnsi } from "@step-harness/pi-tui";
+import { formatKeyText, theme } from "@abyss/coding-agent";
+import { type Component, getKeybindings, truncateToWidth, visibleWidth, wrapTextWithAnsi } from "@abyss/pi-tui";
 
 const MAX_PREVIEW_ENTRIES = 3;
 const MAX_PREVIEW_LINES = 2;
@@ -15,6 +15,10 @@ export interface StepQueuedMessages {
  * remain owned by InteractiveMode and the native editor keybindings.
  */
 export class StepQueuedMessagesComponent implements Component {
+	private readonly korean: boolean;
+	constructor(korean = false) {
+		this.korean = korean;
+	}
 	private steering: readonly string[] = [];
 	private followUp: readonly string[] = [];
 
@@ -35,18 +39,23 @@ export class StepQueuedMessagesComponent implements Component {
 		const preview = messages.slice(0, MAX_PREVIEW_ENTRIES);
 		const lines: string[] = [];
 		for (const [index, message] of preview.entries()) {
-			const rows = wrapQueueText(message, Math.max(12, safeWidth - 6));
+			const rows = wrapQueueText(
+				message.trim() || (this.korean ? "(첨부 파일만)" : ""),
+				Math.max(12, safeWidth - 6),
+			);
 			const [first = "(empty prompt)", ...rest] = rows;
 			lines.push(`${theme.fg("muted", `${index + 1}. `)}${first}`);
 			for (const row of rest) lines.push(`${theme.fg("muted", "   ")}${theme.fg("dim", row)}`);
 		}
 
 		const hidden = messages.length - preview.length;
-		if (hidden > 0) lines.push(theme.fg("dim", `+${hidden} more`));
+		if (hidden > 0) lines.push(theme.fg("dim", this.korean ? `외 ${hidden}개` : `+${hidden} more`));
 		const dequeueKey = getKeybindings().getKeys("app.message.dequeue")[0];
 		if (dequeueKey) {
 			const hint = dequeueKey === "up" ? "↑" : formatKeyText(dequeueKey);
-			lines.push(`${theme.fg("accent", hint)}${theme.fg("dim", " edit all queued messages")}`);
+			lines.push(
+				`${theme.fg("accent", hint)}${theme.fg("dim", this.korean ? " 대기 메시지 전체 편집" : " edit all queued messages")}`,
+			);
 		}
 		lines.push(theme.fg("dim", "─".repeat(Math.max(1, safeWidth))));
 

@@ -1,4 +1,4 @@
-import type { AssistantMessage } from "@step-harness/providers";
+import type { AssistantMessage } from "@abyss/providers";
 import { describe, expect, it } from "vitest";
 import { RequestLedger, type RequestUsageProvenance, rememberRequestUsage } from "../src/core/request-provenance.ts";
 

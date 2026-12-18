@@ -1,5 +1,5 @@
-import { fauxAssistantMessage, fauxToolCall } from "@step-harness/providers";
-import { registerFauxProvider, streamSimple } from "@step-harness/providers/compat";
+import { fauxAssistantMessage, fauxToolCall } from "@abyss/providers";
+import { registerFauxProvider, streamSimple } from "@abyss/providers/compat";
 import { Type } from "typebox";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Agent } from "../src/agent.ts";

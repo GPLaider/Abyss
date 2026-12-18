@@ -14,7 +14,7 @@ import type {
 	AgentToolUpdateCallback,
 	ThinkingLevel,
 	ToolExecutionMode,
-} from "@step-harness/agent-core";
+} from "@abyss/agent-core";
 import type {
 	AutocompleteItem,
 	AutocompleteProvider,
@@ -25,7 +25,7 @@ import type {
 	OverlayHandle,
 	OverlayOptions,
 	TUI,
-} from "@step-harness/pi-tui";
+} from "@abyss/pi-tui";
 import type {
 	Api,
 	AssistantMessageEvent,
@@ -43,7 +43,7 @@ import type {
 	TextContent,
 	ToolResultMessage,
 	Usage,
-} from "@step-harness/providers";
+} from "@abyss/providers";
 import type { Static, TSchema } from "typebox";
 import type { Theme } from "../../theme/theme.ts";
 import type { BashResult } from "../bash-executor.ts";
@@ -315,12 +315,12 @@ export interface ExtensionUIContext {
 	 * - `keybindings`: KeybindingsManager for app-level keybindings
 	 *
 	 * For full app keybinding support (escape, ctrl+d, model switching, etc.),
-	 * extend `CustomEditor` from `@step-harness/coding-agent` and call
+	 * extend `CustomEditor` from `@abyss/coding-agent` and call
 	 * `super.handleInput(data)` for keys you don't handle.
 	 *
 	 * @example
 	 * ```ts
-	 * import { CustomEditor } from "@step-harness/coding-agent";
+	 * import { CustomEditor } from "@abyss/coding-agent";
 	 *
 	 * class VimEditor extends CustomEditor {
 	 *   private mode: "normal" | "insert" = "insert";

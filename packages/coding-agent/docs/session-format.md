@@ -42,7 +42,7 @@ Source on GitHub ([step-harness](https://github.com/stepfun-ai/step-harness)):
 
 `BashExecutionMessage` now lives in [`packages/agent-core/src/harness/messages.ts`](https://github.com/stepfun-ai/step-harness/blob/main/packages/agent-core/src/harness/messages.ts); the coding-agent module re-exports it.
 
-For TypeScript definitions in your project, inspect `node_modules/@step-harness/coding-agent/dist/` and `node_modules/@step-harness/providers/dist/`.
+For TypeScript definitions in your project, inspect `node_modules/@abyss/coding-agent/dist/` and `node_modules/@abyss/providers/dist/`.
 
 ## Message Types
 
@@ -77,7 +77,7 @@ interface ToolCall {
 }
 ```
 
-### Base Message Types (from `@step-harness/providers`)
+### Base Message Types (from `@abyss/providers`)
 
 ```typescript
 interface UserMessage {

@@ -6,8 +6,8 @@
  * with a summary, so scenarios do not depend on how many summary calls a compaction needs.
  * No real provider is contacted.
  */
-import type { AgentMessage, AgentTool } from "@step-harness/agent-core";
-import { type Context, fauxAssistantMessage, fauxToolCall, type Model } from "@step-harness/providers";
+import type { AgentMessage, AgentTool } from "@abyss/agent-core";
+import { type Context, fauxAssistantMessage, fauxToolCall, type Model } from "@abyss/providers";
 import { Type } from "typebox";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { estimateTokens } from "../../src/core/compaction/index.ts";

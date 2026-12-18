@@ -7,13 +7,13 @@ import * as fs from "node:fs";
 import { createRequire } from "node:module";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
-import * as _bundledPiAgentCore from "@step-harness/agent-core";
-import type { KeyId } from "@step-harness/pi-tui";
-import * as _bundledPiTui from "@step-harness/pi-tui";
-import type { Provider } from "@step-harness/providers";
-import * as _bundledPiAiCompat from "@step-harness/providers/compat";
-import * as _bundledPiAiOauth from "@step-harness/providers/oauth";
-import * as _bundledPiAiProviders from "@step-harness/providers/providers/all";
+import * as _bundledPiAgentCore from "@abyss/agent-core";
+import type { KeyId } from "@abyss/pi-tui";
+import * as _bundledPiTui from "@abyss/pi-tui";
+import type { Provider } from "@abyss/providers";
+import * as _bundledPiAiCompat from "@abyss/providers/compat";
+import * as _bundledPiAiOauth from "@abyss/providers/oauth";
+import * as _bundledPiAiProviders from "@abyss/providers/providers/all";
 import { createJiti } from "jiti/static";
 // Static imports of packages that extensions may use.
 // These MUST be static so Bun bundles them into the compiled binary.
@@ -56,13 +56,13 @@ const VIRTUAL_MODULES: Record<string, unknown> = {
 	// A1: current internal scope (primary resolution target). The legacy
 	// @earendil-works/* and @mariozechner/* keys below are kept as backward-compat
 	// for existing user extensions (only-add, never remove — see §7.8.5).
-	"@step-harness/agent-core": _bundledPiAgentCore,
-	"@step-harness/pi-tui": _bundledPiTui,
-	"@step-harness/providers": _bundledPiAiCompat,
-	"@step-harness/providers/compat": _bundledPiAiCompat,
-	"@step-harness/providers/oauth": _bundledPiAiOauth,
-	"@step-harness/providers/providers/all": _bundledPiAiProviders,
-	"@step-harness/coding-agent": _bundledPiCodingAgent,
+	"@abyss/agent-core": _bundledPiAgentCore,
+	"@abyss/pi-tui": _bundledPiTui,
+	"@abyss/providers": _bundledPiAiCompat,
+	"@abyss/providers/compat": _bundledPiAiCompat,
+	"@abyss/providers/oauth": _bundledPiAiOauth,
+	"@abyss/providers/providers/all": _bundledPiAiProviders,
+	"@abyss/coding-agent": _bundledPiCodingAgent,
 	"@earendil-works/pi-agent-core": _bundledPiAgentCore,
 	"@earendil-works/pi-tui": _bundledPiTui,
 	// Extensions resolve the pi-ai root to the compat entrypoint (a strict
@@ -117,26 +117,26 @@ function getAliases(): Record<string, string> {
 	};
 
 	const piCodingAgentEntry = packageIndex;
-	const piAgentCoreEntry = resolveWorkspaceOrImport("agent/dist/index.js", "@step-harness/agent-core");
-	const piTuiEntry = resolveWorkspaceOrImport("tui/dist/index.js", "@step-harness/pi-tui");
+	const piAgentCoreEntry = resolveWorkspaceOrImport("agent/dist/index.js", "@abyss/agent-core");
+	const piTuiEntry = resolveWorkspaceOrImport("tui/dist/index.js", "@abyss/pi-tui");
 	// Extensions resolve the pi-ai root to the compat entrypoint (a strict
 	// superset of the core entrypoint): existing extensions using the old
 	// global API keep working at runtime until compat is removed.
-	const piAiCompatEntry = resolveWorkspaceOrImport("providers/dist/compat.js", "@step-harness/providers/compat");
-	const piAiOauthEntry = resolveWorkspaceOrImport("providers/dist/oauth.js", "@step-harness/providers/oauth");
+	const piAiCompatEntry = resolveWorkspaceOrImport("providers/dist/compat.js", "@abyss/providers/compat");
+	const piAiOauthEntry = resolveWorkspaceOrImport("providers/dist/oauth.js", "@abyss/providers/oauth");
 	const piAiProvidersEntry = resolveWorkspaceOrImport(
 		"providers/dist/providers/all.js",
-		"@step-harness/providers/providers/all",
+		"@abyss/providers/providers/all",
 	);
 
 	_aliases = {
-		"@step-harness/coding-agent": piCodingAgentEntry,
-		"@step-harness/agent-core": piAgentCoreEntry,
-		"@step-harness/pi-tui": piTuiEntry,
-		"@step-harness/providers/providers/all": piAiProvidersEntry,
-		"@step-harness/providers/compat": piAiCompatEntry,
-		"@step-harness/providers/oauth": piAiOauthEntry,
-		"@step-harness/providers": piAiCompatEntry,
+		"@abyss/coding-agent": piCodingAgentEntry,
+		"@abyss/agent-core": piAgentCoreEntry,
+		"@abyss/pi-tui": piTuiEntry,
+		"@abyss/providers/providers/all": piAiProvidersEntry,
+		"@abyss/providers/compat": piAiCompatEntry,
+		"@abyss/providers/oauth": piAiOauthEntry,
+		"@abyss/providers": piAiCompatEntry,
 		"@earendil-works/pi-coding-agent": piCodingAgentEntry,
 		"@earendil-works/pi-agent-core": piAgentCoreEntry,
 		"@earendil-works/pi-tui": piTuiEntry,

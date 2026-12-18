@@ -10,8 +10,8 @@
  *   cd packages/coding-agent && pnpm exec vitest --run test/repro/context-pressure-stress.test.ts
  */
 import { writeFileSync } from "node:fs";
-import type { AgentMessage } from "@step-harness/agent-core";
-import { type Context, fauxAssistantMessage, fauxToolCall } from "@step-harness/providers";
+import type { AgentMessage } from "@abyss/agent-core";
+import { type Context, fauxAssistantMessage, fauxToolCall } from "@abyss/providers";
 import { afterAll, describe, expect, it } from "vitest";
 import { createHarness, type Harness } from "../suite/harness.ts";
 

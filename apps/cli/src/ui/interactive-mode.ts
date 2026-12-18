@@ -6,7 +6,7 @@
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
-import type { AgentMessage, ThinkingLevel } from "@step-harness/agent-core";
+import type { AgentMessage, ThinkingLevel } from "@abyss/agent-core";
 import type {
 	AutocompleteProviderFactory,
 	EditorFactory,
@@ -27,7 +27,7 @@ import type {
 	TruncationResult,
 	TuiMode,
 	WorkingIndicatorOptions,
-} from "@step-harness/coding-agent";
+} from "@abyss/coding-agent";
 import {
 	type AgentSession,
 	type AgentSessionEvent,
@@ -108,7 +108,7 @@ import {
 	type ToolStatus,
 	theme,
 	VERSION,
-} from "@step-harness/coding-agent";
+} from "@abyss/coding-agent";
 import type {
 	AutocompleteItem,
 	AutocompleteProvider,
@@ -122,8 +122,8 @@ import type {
 	SlashCommand,
 	Terminal,
 	TuiMainScreenRenderState,
-} from "@step-harness/pi-tui";
-import * as TuiLayouts from "@step-harness/pi-tui";
+} from "@abyss/pi-tui";
+import * as TuiLayouts from "@abyss/pi-tui";
 import {
 	Box,
 	CombinedAutocompleteProvider,
@@ -143,11 +143,13 @@ import {
 	TuiAltScreen,
 	TuiMainScreen,
 	visibleWidth,
-} from "@step-harness/pi-tui";
-import { type AuthEvent, type AuthPrompt, clampThinkingLevel, type ImageContent } from "@step-harness/providers";
-import type { AssistantMessage, Message, Model, Usage } from "@step-harness/providers/compat";
+} from "@abyss/pi-tui";
+import { type AuthEvent, type AuthPrompt, clampThinkingLevel, type ImageContent } from "@abyss/providers";
+import type { AssistantMessage, Message, Model, Usage } from "@abyss/providers/compat";
 import chalk from "chalk";
 import { spawn } from "child_process";
+import { type AbyssControls, AbyssEditor } from "./abyss-chat.ts";
+import { abyssCommands } from "./abyss-commands.ts";
 import { editInExternalEditor } from "./external-editor.ts";
 import { refreshModelCatalogs } from "./model-catalog-refresh.ts";
 import { getModelSearchText } from "./model-search.ts";
@@ -169,6 +171,7 @@ import {
 	registerTaskUpdateCall,
 	resetTaskUpdateTranscript,
 } from "./runtime/task-update-transcript.ts";
+import { AbyssWelcomeComponent, paintAbyssBorder } from "./view/chrome/abyss-welcome.ts";
 import { FooterComponent, formatTokens } from "./view/chrome/footer.ts";
 import {
 	BranchSummaryStatusIndicator,
@@ -418,7 +421,7 @@ function formatLoginProviderCompletionDescription(provider: LoginProviderComplet
 }
 
 // InteractiveModeOptions / InteractiveStartupContext: single source of truth lives in
-// @step-harness/coding-agent (interactive-contract.ts). Imported at top, re-exported
+// @abyss/coding-agent (interactive-contract.ts). Imported at top, re-exported
 // here so the ui barrel and InteractiveMode construction share ONE definition (no drift).
 export type { InteractiveModeOptions, InteractiveStartupContext };
 
@@ -494,7 +497,7 @@ export class InteractiveMode {
 	private loadedResourcesContainer: Container;
 	chatContainer: Container;
 	private documentContainer: Container;
-	stepWelcome: StepWelcomeComponent | undefined;
+	stepWelcome: StepWelcomeComponent | AbyssWelcomeComponent | undefined;
 	stepSpinner: StepToolSpinnerClock | undefined;
 	private _redraw: Redraw | undefined;
 	// `redraw` is the interactive render funnel — a thin facade over `this.ui`
@@ -551,7 +554,7 @@ export class InteractiveMode {
 	// read back here by showWorkingStatusIndicator().
 	statusTipRotator: StatusTipRotator | undefined = undefined;
 	currentStatusTip: string | undefined = undefined;
-	private readonly defaultWorkingMessage = "Working...";
+	private readonly defaultWorkingMessage: string;
 	private readonly defaultHiddenThinkingLabel = "Thinking...";
 	hiddenThinkingLabel = this.defaultHiddenThinkingLabel;
 
@@ -695,7 +698,14 @@ export class InteractiveMode {
 		return this.options.sessionRoot ?? path.join(this.agentDir, "sessions");
 	}
 
-	constructor(runtimeHost: AgentSessionRuntimeHost, options: InteractiveModeOptions = {}) {
+	private readonly abyss?: AbyssControls;
+	get koreanUI() {
+		return !!this.abyss;
+	}
+	constructor(runtimeHost: AgentSessionRuntimeHost, options: InteractiveModeOptions = {}, abyss?: AbyssControls) {
+		this.abyss = abyss;
+		this.defaultWorkingMessage = abyss ? "작업 중…" : "Working...";
+		if (abyss) this.hiddenThinkingLabel = "추론 중…";
 		this.runtimeHost = runtimeHost;
 		setThemeStorageDir(this.runtimeHost.services.agentDir);
 		setCapabilityOverrides(this.settingsManager.getTerminalCapabilityOverrides());
@@ -727,13 +737,15 @@ export class InteractiveMode {
 		this.documentContainer = new Container();
 		this.documentContainer.addChild(this.headerContainer);
 		if (options.tuiStyle === "step") {
-			this.stepWelcome = new StepWelcomeComponent(
+			const Welcome = abyss ? AbyssWelcomeComponent : StepWelcomeComponent;
+			this.stepWelcome = new Welcome(
 				() => ({
 					version: this.version,
 					model: this.session.model?.id,
 					thinkingLevel: this.session.model?.reasoning ? this.session.thinkingLevel : undefined,
 					workspaceRoot: this.sessionManager.getCwd(),
 					sessionId: this.sessionManager.getSessionId(),
+					abyssShortcuts: !!abyss,
 					ultracodeAvailable:
 						this.session.getAllTools().some((tool) => tool.name === "workflow") &&
 						this.session.extensionRunner.getCommand("ultracode") !== undefined,
@@ -750,7 +762,7 @@ export class InteractiveMode {
 		this.documentContainer.addChild(this.chatContainer);
 		this.pendingMessagesContainer = new Container();
 		if (options.tuiStyle === "step") {
-			this.stepQueuedMessages = new StepQueuedMessagesComponent();
+			this.stepQueuedMessages = new StepQueuedMessagesComponent(this.koreanUI);
 			this.pendingMessagesContainer.addChild(this.stepQueuedMessages);
 		}
 		this.statusContainer = new Container();
@@ -758,6 +770,7 @@ export class InteractiveMode {
 		this.widgetContainerBelow = new Container();
 		this.keybindings = KeybindingsManager.create(this.agentDir);
 		if (options.tuiStyle === "step") applyStepKeybindingRemap(this.keybindings);
+		abyss?.configureKeys(this.keybindings);
 		setKeybindings(this.keybindings);
 		const editorPaddingX = this.settingsManager.getEditorPaddingX();
 		const autocompleteMaxVisible = this.settingsManager.getAutocompleteMaxVisible();
@@ -765,8 +778,9 @@ export class InteractiveMode {
 			paddingX: editorPaddingX,
 			autocompleteMaxVisible,
 		};
-		this.defaultEditor =
-			options.tuiStyle === "step"
+		this.defaultEditor = abyss
+			? new AbyssEditor(this.ui, getEditorTheme(), this.keybindings, editorOptions)
+			: options.tuiStyle === "step"
 				? new StepEditor(this.ui, getEditorTheme(), this.keybindings, {
 						...editorOptions,
 						placeholder: STEP_EDITOR_PLACEHOLDER,
@@ -780,8 +794,9 @@ export class InteractiveMode {
 			presentation: options.tuiStyle === "step" ? "step" : "native",
 			// Same condition that redirects the binding in setupKeyHandlers, so the
 			// footer never advertises a cycle this session does not have.
+			permissionLabel: abyss ? () => abyss.permissionLabel() : undefined,
 			permissionCycleKey: () =>
-				options.tuiStyle === "step" && this.session.extensionRunner.getCommand("permissions")
+				options.tuiStyle === "step" && (abyss || this.session.extensionRunner.getCommand("permissions"))
 					? keyText("app.thinking.cycle")
 					: undefined,
 		});
@@ -856,13 +871,45 @@ export class InteractiveMode {
 		// Define commands for autocomplete
 		const slashCommands: SlashCommand[] = BUILTIN_SLASH_COMMANDS.map((command) => ({
 			name: command.name,
-			description: command.description,
-			...(command.argumentHint && { argumentHint: command.argumentHint }),
+			description: this.abyss ? abyssCommands[command.name] : command.description,
+			...(!this.abyss && command.argumentHint && { argumentHint: command.argumentHint }),
 		}));
 
+		if (this.abyss)
+			slashCommands.push(
+				{ name: "sudoprompt", description: "시스템 프롬프트 편집 · 모드 전환 · 초기화" },
+				{ name: "connect", description: "공급자 연결 · API 키 · 커스텀 엔드포인트 추가" },
+				{ name: "ask", description: "파일 변경과 셸 명령 승인 요청" },
+				{ name: "yolo", description: "확인 없이 실행하는 모드로 전환" },
+				{ name: "help", description: "Abyss 사용법 보기" },
+			);
+		const sudoPromptCommand = slashCommands.find((command) => command.name === "sudoprompt");
+		if (sudoPromptCommand) {
+			sudoPromptCommand.getArgumentCompletions = (prefix: string): AutocompleteItem[] | null => {
+				const subs = [
+					{ value: "edit", description: "프롬프트 편집 창 열기 (Ctrl+G 외부 에디터)" },
+					{ value: "external", description: "외부 에디터($EDITOR)로 바로 열기" },
+					{ value: "replace", description: "전체 교체 모드로 전환" },
+					{ value: "append", description: "기본 프롬프트에 추가 모드로 전환" },
+					{ value: "show", description: "현재 활성 시스템 프롬프트 보기" },
+					{ value: "reset", description: "기본 시스템 프롬프트로 초기화" },
+				];
+				return subs
+					.filter((item) => item.value.includes(prefix.toLowerCase()))
+					.map((item) => ({ value: item.value, label: item.value, description: item.description }));
+			};
+		}
 		const modelCommand = slashCommands.find((command) => command.name === "model");
 		if (modelCommand) {
 			modelCommand.getArgumentCompletions = (prefix: string): AutocompleteItem[] | null => {
+				if (this.abyss?.models)
+					return ["add", ...this.abyss.models.refs()]
+						.filter((value) => value.toLowerCase().includes(prefix.toLowerCase()))
+						.map((value) => ({
+							value,
+							label: value,
+							description: value === "add" ? "공급자·API 키 추가" : value.split("/")[0] || "모델",
+						}));
 				const models =
 					this.session.scopedModels.length > 0
 						? this.session.scopedModels.map((s) => s.model)
@@ -1239,6 +1286,15 @@ export class InteractiveMode {
 
 		// Enable the remaining input handlers only after managed-tool setup completes.
 		wireInteractiveRuntime(this);
+		if (this.abyss && this.defaultEditor instanceof AbyssEditor) {
+			this.abyss.bind(this.defaultEditor, this.runtimeHost, {
+				selectApproval: (title, items, signal) => this.showExtensionSelector(title, items, { signal }, true),
+				confirm: (title, text, signal) => this.showExtensionConfirm(title, text, { signal }),
+				status: (text) => this.setExtensionStatus("abyss-progress", text || undefined),
+				notice: (text) => this.showStatus(text),
+				redraw: () => this.redraw.requestRender(),
+			});
+		}
 		this.redraw.requestRender();
 
 		// Paint the committed startup frame before binding extensions. Extension
@@ -1281,7 +1337,7 @@ export class InteractiveMode {
 		if (sessionName) {
 			this.ui.terminal.setTitle(sessionName);
 		} else {
-			this.ui.terminal.setTitle(`${APP_TITLE} - ${cwdBasename}`);
+			this.ui.terminal.setTitle(`${this.abyss ? "Abyss" : APP_TITLE} - ${cwdBasename}`);
 		}
 	}
 
@@ -2424,6 +2480,7 @@ export class InteractiveMode {
 				hiddenThinkingLabel,
 				outputPad,
 				markdownTransformers,
+				this.koreanUI,
 			);
 		}
 		return new AssistantMessageComponent(
@@ -2576,7 +2633,7 @@ export class InteractiveMode {
 		this.activeStatusIndicator?.dispose();
 		this.activeStatusIndicator = undefined;
 		this.statusContainer.clear();
-		this.statusContainer.addChild(new TurnDoneIndicator(durationSeconds));
+		this.statusContainer.addChild(new TurnDoneIndicator(durationSeconds, undefined, this.koreanUI));
 	}
 
 	showWorkingStatusIndicator(): void {
@@ -2586,10 +2643,11 @@ export class InteractiveMode {
 			this.workingIndicatorOptions ??
 				(this.presentation === "step" ? { intervalMs: STEP_WORKING_INDICATOR_INTERVAL_MS } : undefined),
 			this.presentation,
-			this.presentation === "step" ? this.workingOutputTracker : undefined,
+			this.presentation === "step" && !this.abyss ? this.workingOutputTracker : undefined,
 			// The working verb follows the actually-running tool; the mood
 			// rotation only fills the gaps between tools.
 			this.presentation === "step" ? () => this.stepSpinner?.currentToolName() : undefined,
+			this.koreanUI,
 		);
 		indicator.setStatusTip(this.currentStatusTip);
 		indicator.setWaitingForApproval(this.waitingForApproval);
@@ -2649,7 +2707,7 @@ export class InteractiveMode {
 	}
 
 	private setHiddenThinkingLabel(label?: string): void {
-		this.hiddenThinkingLabel = label ?? this.defaultHiddenThinkingLabel;
+		this.hiddenThinkingLabel = label ?? (this.abyss ? "추론 중…" : this.defaultHiddenThinkingLabel);
 		for (const child of this.chatContainer.children) {
 			if (child instanceof AssistantMessageComponent) {
 				child.setHiddenThinkingLabel(this.hiddenThinkingLabel);
@@ -2753,7 +2811,9 @@ export class InteractiveMode {
 			this.setWorkingIndicator();
 			if (this.activeStatusIndicator?.kind === "working") {
 				this.activeStatusIndicator.setMessage(
-					`${this.defaultWorkingMessage} (${keyText("app.interrupt")} to interrupt)`,
+					this.abyss
+						? `작업 중… · ${keyText("app.interrupt")} 중단`
+						: `${this.defaultWorkingMessage} (${keyText("app.interrupt")} to interrupt)`,
 				);
 			}
 			this.setHiddenThinkingLabel();
@@ -3022,6 +3082,7 @@ export class InteractiveMode {
 						timeout: opts?.timeout,
 						onToggleToolsExpanded: () => this.toggleToolOutputExpansion(),
 						presentation: this.presentation,
+						korean: this.koreanUI,
 						searchable: opts?.searchable,
 					},
 				);
@@ -3046,6 +3107,8 @@ export class InteractiveMode {
 	 * Show a confirmation dialog for extensions.
 	 */
 	async showExtensionConfirm(title: string, message: string, opts?: ExtensionUIDialogOptions): Promise<boolean> {
+		if (this.abyss)
+			return (await this.showExtensionSelector(`${title}\n${message}`, ["거절", "허용"], opts, true)) === "허용";
 		const result = await this.showExtensionSelector(`${title}\n${message}`, ["Yes", "No"], opts, true);
 		return result === "Yes";
 	}
@@ -3064,7 +3127,7 @@ export class InteractiveMode {
 	private showExtensionInput(
 		title: string,
 		placeholder?: string,
-		opts?: ExtensionUIDialogOptions,
+		opts?: ExtensionUIDialogOptions & { secret?: boolean },
 	): Promise<string | undefined> {
 		return new Promise((resolve, reject) => {
 			if (this.extensionDialogsBlocked || opts?.signal?.aborted) {
@@ -3105,6 +3168,8 @@ export class InteractiveMode {
 					timeout: opts?.timeout,
 					presentation: this.presentation,
 					examples: opts?.examples,
+					korean: this.koreanUI,
+					secret: opts?.secret,
 				});
 				this.extensionInput = input;
 				unmount = this.mountExtensionDialog(input, opts);
@@ -3612,6 +3677,7 @@ export class InteractiveMode {
 			case "compactionSummary": {
 				this.chatContainer.addChild(new Spacer(1));
 				const component = new CompactionSummaryMessageComponent(message, this.getMarkdownThemeWithSettings(), {
+					korean: this.koreanUI,
 					presentation: this.options.tuiStyle === "step" ? "step" : "native",
 				});
 				component.setExpanded(this.toolOutputExpanded);
@@ -3822,10 +3888,25 @@ export class InteractiveMode {
 		const { usage } = notice;
 		const tokens = usage.input + usage.output + usage.cacheRead + usage.cacheWrite;
 		const cost = usage.cost.total >= 0.01 ? ` (~$${usage.cost.total.toFixed(2)})` : "";
-		const label = notice.kind === "compaction" ? "Compaction" : "Branch summary";
+		const label = this.abyss
+			? notice.kind === "compaction"
+				? "대화 압축"
+				: "분기 요약"
+			: notice.kind === "compaction"
+				? "Compaction"
+				: "Branch summary";
 		this.chatContainer.addChild(new Spacer(1));
 		this.chatContainer.addChild(
-			new Text(theme.fg("warning", `${label}: ${formatTokens(tokens)} tokens billed${cost}`), 1, 0),
+			new Text(
+				theme.fg(
+					"warning",
+					this.abyss
+						? `${label} · ${formatTokens(tokens)} 토큰 사용${cost}`
+						: `${label}: ${formatTokens(tokens)} tokens billed${cost}`,
+				),
+				1,
+				0,
+			),
 		);
 	}
 
@@ -3856,13 +3937,16 @@ export class InteractiveMode {
 		if (miss.missedTokens < 20_000 && miss.missedCost < 0.1) return;
 
 		const cost = miss.missedCost >= 0.01 ? ` (~$${miss.missedCost.toFixed(2)})` : "";
-		const reBilled = `${formatTokens(miss.missedTokens)} tokens re-billed${cost}`;
+		const reBilled = this.abyss
+			? `${formatTokens(miss.missedTokens)} 토큰${cost}`
+			: `${formatTokens(miss.missedTokens)} tokens re-billed${cost}`;
 		let label = "Cache miss";
 		if (miss.modelChanged) {
 			label = "Cache miss after model switch";
 		} else if (miss.idleMs >= CACHE_TTL_MS) {
 			label = `Cache miss after ${Math.round(miss.idleMs / 60_000)}m idle`;
 		}
+		if (this.abyss) label = miss.modelChanged ? "모델 변경 후 캐시 미적중" : "캐시 미적중";
 		const text = theme.fg("warning", `${label}: ${reBilled}`);
 		this.chatContainer.addChild(new Spacer(1));
 		this.chatContainer.addChild(new Text(text, 1, 0));
@@ -3882,7 +3966,7 @@ export class InteractiveMode {
 		const compactionCount = allEntries.filter((e) => e.type === "compaction").length;
 		if (compactionCount > 0) {
 			const times = compactionCount === 1 ? "1 time" : `${compactionCount} times`;
-			this.showStatus(`Session compacted ${times}`);
+			this.showStatus(this.abyss ? `대화 압축 ${compactionCount}회` : `Session compacted ${times}`);
 		}
 	}
 
@@ -3965,6 +4049,7 @@ export class InteractiveMode {
 	async shutdown(options?: { fromSignal?: boolean }): Promise<void> {
 		if (this.isShuttingDown) return;
 		this.isShuttingDown = true;
+		await this.abyss?.dispose();
 
 		// Turn off focus reporting we enabled for the clipboard-image hint, so the
 		// terminal does not keep sending \x1b[I / \x1b[O to the parent shell.
@@ -4002,9 +4087,11 @@ export class InteractiveMode {
 		this.stop();
 		await this.runtimeHost.dispose();
 
-		const resumeCommand = formatResumeCommand(this.sessionManager);
+		const resumeCommand = this.abyss
+			? `abyss -i --resume ${this.sessionManager.getSessionId()}`
+			: formatResumeCommand(this.sessionManager);
 		if (resumeCommand) {
-			process.stdout.write(`${chalk.dim("To resume this session:")} ${resumeCommand}\n`);
+			process.stdout.write(`${chalk.dim(this.abyss ? "세션 재개" : "To resume this session:")} ${resumeCommand}\n`);
 		}
 
 		process.exit(0);
@@ -4189,9 +4276,13 @@ export class InteractiveMode {
 	handleDequeue(): void {
 		const restored = this.restoreQueuedMessagesToEditor();
 		if (restored === 0) {
-			this.showStatus("No queued messages to restore");
+			this.showStatus(this.abyss ? "복원할 메시지가 없습니다." : "No queued messages to restore");
 		} else {
-			this.showStatus(`Restored ${restored} queued message${restored > 1 ? "s" : ""} to editor`);
+			this.showStatus(
+				this.abyss
+					? `대기 메시지 ${restored}개를 입력창에 복원했습니다.`
+					: `Restored ${restored} queued message${restored > 1 ? "s" : ""} to editor`,
+			);
 		}
 	}
 
@@ -4204,7 +4295,11 @@ export class InteractiveMode {
 			// but bash mode is visible before submitting: `!` switches the frame
 			// to the error tone and `!!` (excluded from context) dims it.
 			const colorKey = this.isBashExcluded ? "dim" : this.isBashMode ? "error" : undefined;
-			this.editor.borderColor = colorKey ? (str: string) => theme.fg(colorKey, str) : paintStepWordmarkBorder;
+			this.editor.borderColor = colorKey
+				? (str: string) => theme.fg(colorKey, str)
+				: this.abyss
+					? paintAbyssBorder
+					: paintStepWordmarkBorder;
 			this.redraw.requestRender();
 			return;
 		}
@@ -4220,7 +4315,9 @@ export class InteractiveMode {
 	cycleThinkingLevel(): void {
 		const newLevel = this.session.cycleThinkingLevel();
 		if (newLevel === undefined) {
-			this.showStatus("Current model does not support thinking");
+			this.showStatus(
+				this.abyss ? "현재 모델은 추론 설정을 지원하지 않습니다." : "Current model does not support thinking",
+			);
 		} else {
 			this.footer.invalidate();
 			this.updateEditorBorderColor();
@@ -4233,7 +4330,7 @@ export class InteractiveMode {
 			const result = await this.session.cycleModel(direction);
 			if (result === undefined) {
 				const msg = this.session.scopedModels.length > 0 ? "Only one model in scope" : "Only one model available";
-				this.showStatus(msg);
+				this.showStatus(this.abyss ? "현재 활성 모델은 하나입니다. /model에서 다른 모델을 선택하세요." : msg);
 			} else {
 				this.settingsManager.recordRecentModel(result.model.provider, result.model.id);
 				this.footer.invalidate();
@@ -4289,7 +4386,11 @@ export class InteractiveMode {
 		this.hideThinkingBlock = !this.hideThinkingBlock;
 		this.settingsManager.setHideThinkingBlock(this.hideThinkingBlock);
 		this.updateThinkingBlockVisibility();
-		this.showStatus(`Thinking blocks: ${this.hideThinkingBlock ? "hidden" : "visible"}`);
+		this.showStatus(
+			this.abyss
+				? `추론 내용 ${this.hideThinkingBlock ? "숨김" : "표시"}`
+				: `Thinking blocks: ${this.hideThinkingBlock ? "hidden" : "visible"}`,
+		);
 	}
 
 	async handleOpenExternalEditor(): Promise<void> {
@@ -4322,13 +4423,21 @@ export class InteractiveMode {
 
 	showError(errorMessage: string): void {
 		this.chatContainer.addChild(new Spacer(1));
-		this.chatContainer.addChild(new Text(theme.fg("error", `Error: ${errorMessage}`), this.outputPad, 0));
+		this.chatContainer.addChild(
+			new Text(
+				theme.fg("error", this.abyss ? `오류 · ${errorMessage}` : `Error: ${errorMessage}`),
+				this.outputPad,
+				0,
+			),
+		);
 		this.redraw.requestRender();
 	}
 
 	showWarning(warningMessage: string): void {
 		this.chatContainer.addChild(new Spacer(1));
-		this.chatContainer.addChild(new Text(theme.fg("warning", `Warning: ${warningMessage}`), 1, 0));
+		this.chatContainer.addChild(
+			new Text(theme.fg("warning", this.abyss ? `주의 · ${warningMessage}` : `Warning: ${warningMessage}`), 1, 0),
+		);
 		this.redraw.requestRender();
 	}
 
@@ -4465,7 +4574,7 @@ export class InteractiveMode {
 		this.editor.addToHistory?.(text);
 		this.editor.setText("");
 		this.updatePendingMessagesDisplay();
-		this.showStatus("Queued message for after compaction");
+		this.showStatus(this.abyss ? "압축 후 보낼 메시지를 예약했습니다." : "Queued message for after compaction");
 	}
 
 	/**
@@ -4921,7 +5030,94 @@ export class InteractiveMode {
 		});
 	}
 
+	private selectingAbyssModel = false;
+	private async chooseAbyssModel(query?: string) {
+		const controls = this.abyss;
+		if (!controls?.models || this.selectingAbyssModel) return;
+		if (this.session.isStreaming || this.session.isCompacting || this.session.isBashRunning) {
+			this.showWarning("현재 작업을 마치거나 중단한 후 모델을 변경하세요.");
+			return;
+		}
+		this.selectingAbyssModel = true;
+		try {
+			await controls.settlePrediction();
+			const chosen = await controls.models.pick(
+				{
+					select: (title, items) => this.showExtensionSelector(title, items),
+					secret: (title) => this.showExtensionInput(title, undefined, { secret: true }),
+					input: (title, placeholder) => this.showExtensionInput(title, placeholder),
+				},
+				query,
+			);
+			if (chosen) this.showStatus(`현재 모델 · ${chosen}`);
+		} catch (error) {
+			this.showError(
+				error instanceof Error && /^[가-힣]/u.test(error.message)
+					? error.message
+					: "모델 연결에 실패했습니다. 설정과 파일 권한을 확인하세요.",
+			);
+		} finally {
+			this.selectingAbyssModel = false;
+		}
+	}
+
+	async handleConnectCommand(query?: string): Promise<void> {
+		if (this.abyss?.models) return this.chooseAbyssModel(query ? `add ${query}` : "add");
+		await this.handleModelCommand(query);
+	}
+
+	private editingSudoPrompt = false;
+	async handleSudoPromptCommand(query?: string): Promise<void> {
+		const controls = this.abyss;
+		if (!controls?.sudoPrompt || this.editingSudoPrompt) return;
+		if (this.session.isStreaming || this.session.isCompacting || this.session.isBashRunning) {
+			this.showWarning("현재 작업을 마치거나 중단한 후 시스템 프롬프트를 변경하세요.");
+			return;
+		}
+		this.editingSudoPrompt = true;
+		try {
+			await controls.settlePrediction();
+			const result = await controls.sudoPrompt.manage(
+				{
+					select: (title, items) => this.showExtensionSelector(title, items),
+					editor: (title, prefill) => this.showExtensionEditor(title, prefill),
+					external: async (prefill) => {
+						const editorCmd = this.settingsManager.getExternalEditorCommand();
+						if (this.defaultEditor instanceof StepEditor) this.defaultEditor.dispose();
+						this.ui.stop();
+						try {
+							const edited = await editInExternalEditor({ command: editorCmd, content: prefill });
+							return edited.status === "complete" ? edited.content : undefined;
+						} finally {
+							this.ui.start();
+							this.redraw.forceRender();
+						}
+					},
+				},
+				query,
+			);
+			if (result?.preview) {
+				this.chatContainer.addChild(new Spacer(1));
+				this.chatContainer.addChild(
+					new Text(theme.fg("accent", `SudoPrompt · ${controls.sudoPrompt.status()}`), 1, 0),
+				);
+				this.chatContainer.addChild(new Text(theme.fg("dim", result.preview), 1, 0));
+				this.redraw.requestRender();
+			}
+			if (result?.message) this.showStatus(result.message);
+		} catch (error) {
+			this.showError(
+				error instanceof Error && /^[가-힣]/u.test(error.message)
+					? error.message
+					: "시스템 프롬프트 저장에 실패했습니다.",
+			);
+		} finally {
+			this.editingSudoPrompt = false;
+		}
+	}
+
 	async handleModelCommand(searchTerm?: string): Promise<void> {
+		if (this.abyss?.models) return this.chooseAbyssModel(searchTerm);
 		if (!searchTerm) {
 			this.showModelSelector();
 			return;
@@ -5071,6 +5267,10 @@ export class InteractiveMode {
 	}
 
 	showModelSelector(initialSearchInput?: string): void {
+		if (this.abyss?.models) {
+			void this.chooseAbyssModel(initialSearchInput);
+			return;
+		}
 		this.showSelector((done) => {
 			const selectModel = async (model: Model<any>) => {
 				try {
@@ -5424,7 +5624,7 @@ export class InteractiveMode {
 				}
 				try {
 					await copyToClipboard(text);
-					this.showStatus("Copied selected message to clipboard");
+					this.showStatus(this.abyss ? "선택한 메시지를 복사했습니다." : "Copied selected message to clipboard");
 				} catch (error) {
 					this.showError(error instanceof Error ? error.message : String(error));
 				}
@@ -6282,7 +6482,9 @@ export class InteractiveMode {
 			return;
 		}
 		if (this.session.isCompacting) {
-			this.showWarning("Wait for compaction to finish before reloading.");
+			this.showWarning(
+				this.abyss ? "압축이 끝난 뒤 다시 불러오세요." : "Wait for compaction to finish before reloading.",
+			);
 			return;
 		}
 
@@ -6334,6 +6536,10 @@ export class InteractiveMode {
 			});
 			restoreChatBeforeSessionStart();
 			this.keybindings.reload();
+			if (this.abyss) {
+				applyStepKeybindingRemap(this.keybindings);
+				this.abyss.configureKeys(this.keybindings);
+			}
 			const activeHeader = this.customHeader ?? this.builtInHeader;
 			if (isExpandable(activeHeader)) {
 				activeHeader.setExpanded(this.toolOutputExpanded);
@@ -6374,12 +6580,12 @@ export class InteractiveMode {
 		try {
 			if (outputPath?.endsWith(".jsonl")) {
 				const filePath = this.session.exportToJsonl(outputPath);
-				this.showStatus(`Session exported to: ${filePath}`);
+				this.showStatus(this.abyss ? `세션 내보내기 완료 · ${filePath}` : `Session exported to: ${filePath}`);
 			} else {
 				const filePath = await this.session.exportToHtml(outputPath, {
 					themeName: theme.name,
 				});
-				this.showStatus(`Session exported to: ${filePath}`);
+				this.showStatus(this.abyss ? `세션 내보내기 완료 · ${filePath}` : `Session exported to: ${filePath}`);
 			}
 		} catch (error: unknown) {
 			this.showError(`Failed to export session: ${error instanceof Error ? error.message : "Unknown error"}`);
@@ -6435,7 +6641,7 @@ export class InteractiveMode {
 				this.showStatus("Import cancelled");
 				return;
 			}
-			this.showStatus(`Session imported from: ${inputPath}`);
+			this.showStatus(this.abyss ? `세션 가져오기 완료 · ${inputPath}` : `Session imported from: ${inputPath}`);
 		} catch (error: unknown) {
 			if (error instanceof MissingSessionCwdError) {
 				const selectedCwd = await this.promptForMissingSessionCwd(error);
@@ -6448,7 +6654,7 @@ export class InteractiveMode {
 					this.showStatus("Import cancelled");
 					return;
 				}
-				this.showStatus(`Session imported from: ${inputPath}`);
+				this.showStatus(this.abyss ? `세션 가져오기 완료 · ${inputPath}` : `Session imported from: ${inputPath}`);
 				return;
 			}
 			if (error instanceof SessionImportFileNotFoundError) {
@@ -6483,9 +6689,9 @@ export class InteractiveMode {
 		try {
 			await copyToClipboard(text);
 			if (options.flashConfirmation && this.ui instanceof TuiAltScreen) {
-				this.ui.flash("Copied!");
+				this.ui.flash(this.abyss ? "복사했습니다." : "Copied!");
 			} else {
-				this.showStatus("Copied last agent message to clipboard");
+				this.showStatus(this.abyss ? "마지막 답변을 복사했습니다." : "Copied last agent message to clipboard");
 			}
 		} catch (error) {
 			this.showError(error instanceof Error ? error.message : String(error));
@@ -6498,7 +6704,13 @@ export class InteractiveMode {
 			const currentName = this.sessionManager.getSessionName();
 			if (currentName) {
 				this.chatContainer.addChild(new Spacer(1));
-				this.chatContainer.addChild(new Text(theme.fg("dim", `Session name: ${currentName}`), 1, 0));
+				this.chatContainer.addChild(
+					new Text(
+						theme.fg("dim", this.abyss ? `세션 이름 · ${currentName}` : `Session name: ${currentName}`),
+						1,
+						0,
+					),
+				);
 			} else {
 				this.showWarning("Usage: /name <name>");
 			}
@@ -6512,7 +6724,16 @@ export class InteractiveMode {
 			this.showWarning(`Session name was normalized from ${JSON.stringify(name)} to ${JSON.stringify(sessionName)}`);
 		}
 		this.chatContainer.addChild(new Spacer(1));
-		this.chatContainer.addChild(new Text(theme.fg("dim", `Session name set: ${sessionName ?? name}`), 1, 0));
+		this.chatContainer.addChild(
+			new Text(
+				theme.fg(
+					"dim",
+					this.abyss ? `세션 이름 변경 · ${sessionName ?? name}` : `Session name set: ${sessionName ?? name}`,
+				),
+				1,
+				0,
+			),
+		);
 		this.redraw.requestRender();
 	}
 
@@ -6527,50 +6748,57 @@ export class InteractiveMode {
 		// grouped separately so the breakdown reconciles with the session total.
 		const usageBreakdown = getUsageCostBreakdown(entries);
 
-		let info = `${theme.bold("Session Info")}\n\n`;
+		const tr = (en: string, ko: string) => (this.abyss ? ko : en);
+		let info = `${theme.bold(tr("Session Info", "세션 정보"))}\n\n`;
 		if (sessionName) {
-			info += `${theme.fg("dim", "Name:")} ${sessionName}\n`;
+			info += `${theme.fg("dim", tr("Name:", "이름"))} ${sessionName}\n`;
 		}
-		info += `${theme.fg("dim", "File:")} ${stats.sessionFile ?? "In-memory"}\n`;
-		info += `${theme.fg("dim", "ID:")} ${stats.sessionId}\n\n`;
-		info += `${theme.bold("Messages")}\n`;
-		info += `${theme.fg("dim", "Total:")} ${stats.totalMessages}\n`;
-		info += `${theme.fg("dim", "User:")} ${stats.userMessages}\n`;
-		info += `${theme.fg("dim", "Assistant:")} ${stats.assistantMessages}\n`;
-		info += `${theme.fg("dim", "Tools:")} ${stats.toolCalls} calls, ${stats.toolResults} results\n\n`;
-		info += `${theme.bold("Tokens")}\n`;
+		info += `${theme.fg("dim", tr("File:", "파일"))} ${stats.sessionFile ?? tr("In-memory", "메모리")}\n`;
+		info += `${theme.fg("dim", tr("ID:", "세션 ID"))} ${stats.sessionId}\n\n`;
+		info += `${theme.bold(tr("Messages", "메시지"))}\n`;
+		info += `${theme.fg("dim", tr("Total:", "합계"))} ${stats.totalMessages}\n`;
+		info += `${theme.fg("dim", tr("User:", "사용자"))} ${stats.userMessages}\n`;
+		info += `${theme.fg("dim", tr("Assistant:", "에이전트"))} ${stats.assistantMessages}\n`;
+		info += `${theme.fg("dim", tr("Tools:", "도구"))} ${stats.toolCalls}${tr(" calls, ", "회 호출, 결과 ")}${stats.toolResults}${tr(" results", "개")}\n\n`;
+		info += `${theme.bold(tr("Tokens", "토큰"))}\n`;
 		// "Input" is the full prompt volume. With cache activity, split it into
 		// cached (served from cache) vs uncached (everything else) - the only
 		// provider-independent split. Cache writes, where reported, are a detail
 		// of the uncached portion.
 		const { input, cacheRead, cacheWrite } = stats.tokens;
 		const promptTokens = input + cacheRead + cacheWrite;
-		info += `${theme.fg("dim", "Input:")} ${promptTokens.toLocaleString()}\n`;
+		info += `${theme.fg("dim", tr("Input:", "입력"))} ${promptTokens.toLocaleString()}\n`;
 		if (promptTokens > 0 && (cacheRead > 0 || cacheWrite > 0)) {
 			const hitRate = theme.fg("dim", `(${((cacheRead / promptTokens) * 100).toFixed(1)}%)`);
-			info += `  ${theme.fg("dim", "Cached:")} ${cacheRead.toLocaleString()} ${hitRate}\n`;
+			info += `  ${theme.fg("dim", tr("Cached:", "캐시 적중"))} ${cacheRead.toLocaleString()} ${hitRate}\n`;
 			const written =
-				cacheWrite > 0 ? ` ${theme.fg("dim", `(${cacheWrite.toLocaleString()} written to cache)`)}` : "";
-			info += `  ${theme.fg("dim", "Uncached:")} ${(input + cacheWrite).toLocaleString()}${written}\n`;
+				cacheWrite > 0
+					? ` ${theme.fg("dim", `(${cacheWrite.toLocaleString()}${tr(" written to cache", "개 캐시 저장")})`)}`
+					: "";
+			info += `  ${theme.fg("dim", tr("Uncached:", "캐시 미적중"))} ${(input + cacheWrite).toLocaleString()}${written}\n`;
 		}
-		info += `${theme.fg("dim", "Output:")} ${stats.tokens.output.toLocaleString()}\n`;
-		info += `${theme.fg("dim", "Total:")} ${stats.tokens.total.toLocaleString()}\n`;
+		info += `${theme.fg("dim", tr("Output:", "출력"))} ${stats.tokens.output.toLocaleString()}\n`;
+		info += `${theme.fg("dim", tr("Total:", "합계"))} ${stats.tokens.total.toLocaleString()}\n`;
 
 		if (stats.cost > 0 || cacheWaste.missedTokens > 0) {
-			info += `\n${theme.bold("Cost")}\n`;
-			info += `${theme.fg("dim", "Total:")} $${stats.cost.toFixed(3)}`;
+			info += `\n${theme.bold(tr("Cost", "비용"))}\n`;
+			info += `${theme.fg("dim", tr("Total:", "합계"))} $${stats.cost.toFixed(3)}`;
 			if (usageBreakdown.length > 1) {
 				for (const entry of usageBreakdown) {
-					info += `\n  ${theme.fg("dim", `${entry.key}:`)} $${entry.cost.toFixed(3)} ${theme.fg("dim", `(${formatTokens(entry.tokens)} tokens)`)}`;
+					info += `\n  ${theme.fg("dim", `${entry.key}:`)} $${entry.cost.toFixed(3)} ${theme.fg("dim", `(${formatTokens(entry.tokens)}${tr(" tokens", " 토큰")})`)}`;
 				}
 			}
 			if (cacheWaste.missedTokens > 0) {
-				const missLabel = cacheWaste.missCount === 1 ? "1 miss" : `${cacheWaste.missCount} misses`;
-				const detail = `${cacheWaste.missedTokens.toLocaleString()} tokens, ${missLabel}`;
+				const missLabel = this.abyss
+					? `미적중 ${cacheWaste.missCount}회`
+					: cacheWaste.missCount === 1
+						? "1 miss"
+						: `${cacheWaste.missCount} misses`;
+				const detail = `${cacheWaste.missedTokens.toLocaleString()}${tr(" tokens", " 토큰")}, ${missLabel}`;
 				info +=
 					cacheWaste.missedCost >= 0.0001
-						? `\n${theme.fg("dim", "Cache Re-billed:")} $${cacheWaste.missedCost.toFixed(3)} ${theme.fg("dim", `(${detail})`)}`
-						: `\n${theme.fg("dim", "Cache Re-billed:")} ${detail}`;
+						? `\n${theme.fg("dim", tr("Cache Re-billed:", "캐시 재청구"))} $${cacheWaste.missedCost.toFixed(3)} ${theme.fg("dim", `(${detail})`)}`
+						: `\n${theme.fg("dim", tr("Cache Re-billed:", "캐시 재청구"))} ${detail}`;
 			}
 		}
 
@@ -6636,53 +6864,56 @@ export class InteractiveMode {
 		const followUp = this.getAppKeyDisplay("app.message.followUp");
 		const dequeue = this.getAppKeyDisplay("app.message.dequeue");
 		const pasteImage = this.getAppKeyDisplay("app.clipboard.pasteImage");
-		const followUpRow = followUp ? `| \`${followUp}\` | Queue follow-up message |\n` : "";
+		const tr = (en: string, ko: string) => (this.abyss ? ko : en);
+		const followUpRow = followUp
+			? `| \`${followUp}\` | ${tr("Queue follow-up message", "후속 메시지 예약")} |\n`
+			: "";
 
 		let hotkeys = `
-**Navigation**
-| Key | Action |
+**${tr("Navigation", "이동")}**
+| ${tr("Key | Action", "키 | 동작")} |
 |-----|--------|
-| \`${cursorUp}\` / \`${cursorDown}\` / \`${cursorLeft}\` / \`${cursorRight}\` | Move cursor / browse history |
-| \`${cursorWordLeft}\` / \`${cursorWordRight}\` | Move by word |
-| \`${cursorLineStart}\` | Start of line |
-| \`${cursorLineEnd}\` | End of line |
-| \`${jumpForward}\` | Jump forward to character |
-| \`${jumpBackward}\` | Jump backward to character |
-| \`${pageUp}\` / \`${pageDown}\` | Scroll by page |
+| \`${cursorUp}\` / \`${cursorDown}\` / \`${cursorLeft}\` / \`${cursorRight}\` | ${tr("Move cursor / browse history", "커서 이동 / 입력 기록 탐색")} |
+| \`${cursorWordLeft}\` / \`${cursorWordRight}\` | ${tr("Move by word", "단어 단위로 이동")} |
+| \`${cursorLineStart}\` | ${tr("Start of line", "줄 시작")} |
+| \`${cursorLineEnd}\` | ${tr("End of line", "줄 끝")} |
+| \`${jumpForward}\` | ${tr("Jump forward to character", "앞쪽 문자 찾기")} |
+| \`${jumpBackward}\` | ${tr("Jump backward to character", "뒤쪽 문자 찾기")} |
+| \`${pageUp}\` / \`${pageDown}\` | ${tr("Scroll by page", "페이지 단위로 이동")} |
 
-**Editing**
-| Key | Action |
+**${tr("Editing", "편집")}**
+| ${tr("Key | Action", "키 | 동작")} |
 |-----|--------|
-| \`${submit}\` | Send message |
-| \`${newLine}\` | New line${process.platform === "win32" ? " (Ctrl+Enter on Windows Terminal)" : ""} |
-| \`${deleteWordBackward}\` | Delete word backwards |
-| \`${deleteWordForward}\` | Delete word forwards |
-| \`${deleteToLineStart}\` | Delete to start of line |
-| \`${deleteToLineEnd}\` | Delete to end of line |
-| \`${yank}\` | Paste the most-recently-deleted text |
-| \`${yankPop}\` | Cycle through the deleted text after pasting |
-| \`${undo}\` | Undo |
+| \`${submit}\` | ${this.abyss ? "전송 또는 진행 중인 작업에 지시" : "Send message"} |
+| \`${newLine}\` | ${tr("New line", "새 줄")}${process.platform === "win32" ? tr(" (Ctrl+Enter on Windows Terminal)", " (Windows 터미널 Ctrl+Enter)") : ""} |
+| \`${deleteWordBackward}\` | ${tr("Delete word backwards", "이전 단어 삭제")} |
+| \`${deleteWordForward}\` | ${tr("Delete word forwards", "다음 단어 삭제")} |
+| \`${deleteToLineStart}\` | ${tr("Delete to start of line", "줄 시작까지 삭제")} |
+| \`${deleteToLineEnd}\` | ${tr("Delete to end of line", "줄 끝까지 삭제")} |
+| \`${yank}\` | ${tr("Paste the most-recently-deleted text", "최근 삭제한 내용 붙여넣기")} |
+| \`${yankPop}\` | ${tr("Cycle through the deleted text after pasting", "붙여넣은 후 삭제 기록 순환")} |
+| \`${undo}\` | ${tr("Undo", "실행 취소")} |
 
-**Other**
-| Key | Action |
+**${tr("Other", "기타")}**
+| ${tr("Key | Action", "키 | 동작")} |
 |-----|--------|
-| \`${tab}\` | Path completion / accept autocomplete |
-| \`${interrupt}\` | Cancel autocomplete / abort streaming |
-| \`${clear}\` | Clear editor (first) / exit (second) |
-| \`${exit}\` | Exit (when editor is empty) |
-| \`${suspend}\` | Suspend to background |
-| \`${cycleThinkingLevel}\` | Cycle thinking level |
-| \`${cycleModelForward}\` / \`${cycleModelBackward}\` | Cycle models |
-| \`${selectModel}\` | Open model selector |
-| \`${expandTools}\` | Toggle tool output expansion |
-| \`${toggleThinking}\` | Toggle thinking block visibility |
-| \`${externalEditor}\` | Edit message in external editor |
-| \`${copyMessage}\` | Copy last assistant message |
-${followUpRow}| \`${dequeue}\` | Restore queued messages |
-| \`${pasteImage}\` | Paste image or text from clipboard |
-| \`/\` | Slash commands |
-| \`!\` | Run bash command |
-| \`!!\` | Run bash command (excluded from context) |
+| \`${tab}\` | ${tr("Path completion / accept autocomplete", "경로 자동완성 / 제안 수락")} |
+| \`${interrupt}\` | ${tr("Cancel autocomplete / abort streaming", "자동완성 취소 / 작업 중단")} |
+| \`${clear}\` | ${tr("Clear editor (first) / exit (second)", "한 번 입력창 비우기 / 두 번 종료")} |
+| \`${exit}\` | ${tr("Exit (when editor is empty)", "입력창이 비어 있으면 종료")} |
+| \`${suspend}\` | ${tr("Suspend to background", "백그라운드로 보내기")} |
+| \`${cycleThinkingLevel}\` | ${this.abyss ? "승인 요청 / YOLO 전환" : "Cycle thinking level"} |
+| \`${cycleModelForward}\` / \`${cycleModelBackward}\` | ${tr("Cycle models", "모델 순환")} |
+| \`${selectModel}\` | ${tr("Open model selector", "모델 선택")} |
+| \`${expandTools}\` | ${tr("Toggle tool output expansion", "도구 출력 펼치기 / 접기")} |
+| \`${toggleThinking}\` | ${tr("Toggle thinking block visibility", "추론 표시 전환")} |
+| \`${externalEditor}\` | ${tr("Edit message in external editor", "외부 편집기에서 수정")} |
+| \`${copyMessage}\` | ${tr("Copy last assistant message", "마지막 답변 복사")} |
+${followUpRow}| \`${dequeue}\` | ${tr("Restore queued messages", "예약 메시지 복원")} |
+| \`${pasteImage}\` | ${tr("Paste image or text from clipboard", "클립보드 이미지 또는 텍스트 붙여넣기")} |
+| \`/\` | ${tr("Slash commands", "명령어 목록")} |
+| \`!\` | ${tr("Run bash command", "셸 명령 실행")} |
+| \`!!\` | ${tr("Run bash command (excluded from context)", "셸 명령 실행(대화에서 제외)")} |
 `;
 
 		// Add extension-registered shortcuts
@@ -6690,8 +6921,8 @@ ${followUpRow}| \`${dequeue}\` | Restore queued messages |
 		const shortcuts = extensionRunner.getShortcuts(this.keybindings.getEffectiveConfig());
 		if (shortcuts.size > 0) {
 			hotkeys += `
-**Extensions**
-| Key | Action |
+**${tr("Extensions", "확장 기능")}**
+| ${tr("Key | Action", "키 | 동작")} |
 |-----|--------|
 `;
 			for (const [key, shortcut] of shortcuts) {
@@ -6703,7 +6934,7 @@ ${followUpRow}| \`${dequeue}\` | Restore queued messages |
 
 		this.chatContainer.addChild(new Spacer(1));
 		this.chatContainer.addChild(new DynamicBorder());
-		this.chatContainer.addChild(new Text(theme.bold(theme.fg("accent", "Keyboard Shortcuts")), 1, 0));
+		this.chatContainer.addChild(new Text(theme.bold(theme.fg("accent", tr("Keyboard Shortcuts", "단축키"))), 1, 0));
 		this.chatContainer.addChild(new Spacer(1));
 		this.chatContainer.addChild(new Markdown(hotkeys.trim(), 1, 1, this.getMarkdownThemeWithSettings()));
 		this.chatContainer.addChild(new DynamicBorder());
@@ -6718,7 +6949,13 @@ ${followUpRow}| \`${dequeue}\` | Restore queued messages |
 				return;
 			}
 			this.chatContainer.addChild(new Spacer(1));
-			this.chatContainer.addChild(new Text(`${theme.fg("accent", "✓ New session started")}`, 1, 1));
+			this.chatContainer.addChild(
+				new Text(
+					`${theme.fg("accent", this.abyss ? "✓ 새 세션이 시작되었습니다." : "✓ New session started")}`,
+					1,
+					1,
+				),
+			);
 			this.redraw.requestRender();
 		} catch (error: unknown) {
 			await this.handleFatalRuntimeError("Failed to create session", error);

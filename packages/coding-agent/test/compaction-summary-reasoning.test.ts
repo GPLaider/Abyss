@@ -1,5 +1,5 @@
-import type { AgentMessage } from "@step-harness/agent-core";
-import type { AssistantMessage, Context, Model } from "@step-harness/providers";
+import type { AgentMessage } from "@abyss/agent-core";
+import type { AssistantMessage, Context, Model } from "@abyss/providers";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	type CompactionDetails,
@@ -16,8 +16,8 @@ const { completeSimpleMock } = vi.hoisted(() => ({
 	completeSimpleMock: vi.fn(),
 }));
 
-vi.mock("@step-harness/providers/compat", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("@step-harness/providers/compat")>();
+vi.mock("@abyss/providers/compat", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@abyss/providers/compat")>();
 	return {
 		...actual,
 		completeSimple: completeSimpleMock,

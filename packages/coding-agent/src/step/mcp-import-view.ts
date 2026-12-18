@@ -19,7 +19,7 @@ import {
 	Text,
 	truncateToWidth,
 	visibleWidth,
-} from "@step-harness/pi-tui";
+} from "@abyss/pi-tui";
 import { DynamicBorder } from "../render/dynamic-border.ts";
 import { initTheme, theme } from "../theme/theme.ts";
 import type { StepMcpImportCandidate, StepMcpImportSourceStatus } from "./mcp-import.ts";

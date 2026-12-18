@@ -1,4 +1,4 @@
-import { type AssistantMessage, type AssistantMessageEvent, EventStream } from "@step-harness/providers/compat";
+import { type AssistantMessage, type AssistantMessageEvent, EventStream } from "@abyss/providers/compat";
 import { Type } from "typebox";
 import { describe, expect, it } from "vitest";
 import {

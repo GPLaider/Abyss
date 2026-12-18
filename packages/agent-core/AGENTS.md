@@ -1,6 +1,6 @@
 # packages/agent-core
 
-Inherits the [root rules](../../AGENTS.md). This package is `@step-harness/agent-core`; it owns the generic Agent runtime.
+Inherits the [root rules](../../AGENTS.md). This package is `@abyss/agent-core`; it owns the generic Agent runtime.
 
 ## Responsibilities and entry points
 

@@ -1,4 +1,4 @@
-# @step-harness/providers
+# @abyss/providers
 
 Unified LLM API with provider collections, automatic auth resolution, token and cost tracking, and simple context persistence and hand-off to other models mid-session.
 
@@ -77,18 +77,18 @@ Anthropic-compatible endpoint on those protocols:
 ## Installation
 
 ```bash
-npm install @step-harness/providers
+npm install @abyss/providers
 ```
 
-TypeBox exports are re-exported from `@step-harness/providers`: `Type`, `Static`, and `TSchema`.
+TypeBox exports are re-exported from `@abyss/providers`: `Type`, `Static`, and `TSchema`.
 
 ## Quick Start
 
 You build a `Models` collection of providers and stream through it. This build ships no built-in provider catalog, so you register a provider you declare yourself (see [createProvider()](#createprovider)) against any OpenAI/Anthropic-compatible endpoint.
 
 ```typescript
-import { Type, type Context, type Model, type Tool, createModels, createProvider, envApiKeyAuth } from '@step-harness/providers';
-import { openAICompletionsApi } from '@step-harness/providers/api/openai-completions.lazy';
+import { Type, type Context, type Model, type Tool, createModels, createProvider, envApiKeyAuth } from '@abyss/providers';
+import { openAICompletionsApi } from '@abyss/providers/api/openai-completions.lazy';
 
 // Declare a model against any OpenAI-compatible endpoint (Step shown here).
 const model: Model<'openai-completions'> = {
@@ -272,7 +272,7 @@ for (const m of stepModels) {
 Dynamically listed models are typed `Model<Api>`. Narrow with the `hasApi()` guard when you need API-specific option typing:
 
 ```typescript
-import { hasApi } from '@step-harness/providers';
+import { hasApi } from '@abyss/providers';
 
 // A model from a custom Anthropic-compatible provider you registered.
 const m = models.getModel('my-anthropic', 'claude-sonnet-4-6');
@@ -284,7 +284,7 @@ if (m && hasApi(m, 'anthropic-messages')) {
 
 ### Static Catalog Reads
 
-This build ships no generated built-in catalog, so `getBuiltinModel()` / `getBuiltinModels()` / `getBuiltinProviders()` from `@step-harness/providers/providers/all` resolve against an empty set. Read models from a collection after registering providers (see [Querying Models](#querying-models)).
+This build ships no generated built-in catalog, so `getBuiltinModel()` / `getBuiltinModels()` / `getBuiltinProviders()` from `@abyss/providers/providers/all` resolve against an empty set. Read models from a collection after registering providers (see [Querying Models](#querying-models)).
 
 ### Dynamic Providers
 
@@ -376,7 +376,7 @@ Header names are merged case-insensitively. Explicit headers override auth/model
 Stored credentials (API keys entered interactively, OAuth tokens) live in a `CredentialStore` — one type-tagged credential per provider. This package ships an in-memory default; apps inject persistent storage:
 
 ```typescript
-import { createModels, type CredentialStore } from '@step-harness/providers';
+import { createModels, type CredentialStore } from '@abyss/providers';
 
 const models = createModels({ credentials: myFileBackedStore });
 ```
@@ -452,7 +452,7 @@ Tools enable LLMs to interact with external systems. This library uses TypeBox s
 ### Defining Tools
 
 ```typescript
-import { Type, type Tool, StringEnum } from '@step-harness/providers';
+import { Type, type Tool, StringEnum } from '@abyss/providers';
 
 // Define tool parameters with TypeBox
 const weatherTool: Tool = {
@@ -617,7 +617,7 @@ refuse a call that carries `argumentsError`.
 When implementing your own tool execution loop, use `validateToolCall` to validate arguments before passing them to your tools:
 
 ```typescript
-import { validateToolCall, type Tool } from '@step-harness/providers';
+import { validateToolCall, type Tool } from '@abyss/providers';
 
 const tools: Tool[] = [weatherTool, calculatorTool];
 const s = models.stream(model, { messages, tools });
@@ -744,7 +744,7 @@ for (const block of response.content) {
 `models.stream()`/`complete()` accept the owning API's full option set. Use `hasApi()` to narrow a dynamically looked-up model to its API for full option typing:
 
 ```typescript
-import { hasApi } from '@step-harness/providers';
+import { hasApi } from '@abyss/providers';
 
 // OpenAI Reasoning (o1, o3, gpt-5)
 const openaiModel = models.getModel('openai', 'gpt-5-mini')!;
@@ -910,8 +910,8 @@ The callback is supported by `stream`, `complete`, `streamSimple`, and `complete
 `createProvider()` builds a provider from parts: identity, auth, a model list, and an API implementation. Use it for local inference servers, proxies, or any OpenAI/Anthropic-compatible endpoint:
 
 ```typescript
-import { createModels, createProvider, envApiKeyAuth, type Model } from '@step-harness/providers';
-import { openAICompletionsApi } from '@step-harness/providers/api/openai-completions.lazy';
+import { createModels, createProvider, envApiKeyAuth, type Model } from '@abyss/providers';
+import { openAICompletionsApi } from '@abyss/providers/api/openai-completions.lazy';
 
 const ollamaModel: Model<'openai-completions'> = {
   id: 'llama-3.1-8b',
@@ -956,8 +956,8 @@ const proxy = createProvider({
 Mixed-API providers pass a map keyed by `model.api`; each model dispatches to its API's implementation:
 
 ```typescript
-import { anthropicMessagesApi } from '@step-harness/providers/api/anthropic-messages.lazy';
-import { openAIResponsesApi } from '@step-harness/providers/api/openai-responses.lazy';
+import { anthropicMessagesApi } from '@abyss/providers/api/anthropic-messages.lazy';
+import { openAIResponsesApi } from '@abyss/providers/api/openai-responses.lazy';
 
 const gateway = createProvider({
   id: 'my-gateway',
@@ -1050,7 +1050,7 @@ const ollamaReasoningModel: Model<'openai-completions'> = {
 The API implementations are importable on their own. Each module exports exactly `stream` and `streamSimple` with that API's full option typing. Direct calls bypass provider auth — pass `apiKey` explicitly:
 
 ```typescript
-import { stream } from '@step-harness/providers/api/anthropic-messages';
+import { stream } from '@abyss/providers/api/anthropic-messages';
 
 const s = stream(claudeModel, context, {
   apiKey: process.env.ANTHROPIC_API_KEY,
@@ -1067,7 +1067,7 @@ Built-in API implementations live under `./api/<api-id>`:
 | `openai-completions` | `OpenAICompletionsOptions` |
 | `openai-responses` | `OpenAIResponsesOptions` |
 
-Importing an implementation module loads its SDK. The `./api/<id>.lazy` wrappers (used by the provider factories) defer that load to the first request when the runtime or bundler supports dynamic import chunking. Legacy raw API subpaths from older releases (`./anthropic`, `./google`, `./mistral`, `./openai-completions`, ...) were removed; use `@step-harness/providers/api/<api-id>`.
+Importing an implementation module loads its SDK. The `./api/<id>.lazy` wrappers (used by the provider factories) defer that load to the first request when the runtime or bundler supports dynamic import chunking. Legacy raw API subpaths from older releases (`./anthropic`, `./google`, `./mistral`, `./openai-completions`, ...) were removed; use `@abyss/providers/api/<api-id>`.
 
 ### OpenAI Compatibility Settings
 
@@ -1125,7 +1125,7 @@ import {
   fauxText,
   fauxThinking,
   fauxToolCall,
-} from '@step-harness/providers';
+} from '@abyss/providers';
 
 const faux = fauxProvider({
   tokensPerSecond: 50 // optional
@@ -1212,9 +1212,9 @@ When messages from one provider are sent to a different provider, the library au
 - **Tool calls and regular text** are preserved unchanged
 
 ```typescript
-import { createModels, createProvider, envApiKeyAuth, type Context, type Model } from '@step-harness/providers';
-import { anthropicMessagesApi } from '@step-harness/providers/api/anthropic-messages.lazy';
-import { openAIResponsesApi } from '@step-harness/providers/api/openai-responses.lazy';
+import { createModels, createProvider, envApiKeyAuth, type Context, type Model } from '@abyss/providers';
+import { anthropicMessagesApi } from '@abyss/providers/api/anthropic-messages.lazy';
+import { openAIResponsesApi } from '@abyss/providers/api/openai-responses.lazy';
 
 // Two custom providers on different wire protocols.
 const claude: Model<'anthropic-messages'> = {
@@ -1285,8 +1285,8 @@ Models are plain serializable data too — no functions or implementations attac
 The library supports browser environments. The core entrypoint and providers you build with `createProvider()` are side-effect free and bundle cleanly. Environment variables are not available in browsers, so pass API keys explicitly — or inject a `CredentialStore` (e.g. localStorage-backed) and let provider auth resolve from stored credentials:
 
 ```typescript
-import { createModels, createProvider, type Model } from '@step-harness/providers';
-import { openAICompletionsApi } from '@step-harness/providers/api/openai-completions.lazy';
+import { createModels, createProvider, type Model } from '@abyss/providers';
+import { openAICompletionsApi } from '@abyss/providers/api/openai-completions.lazy';
 
 const model: Model<'openai-completions'> = {
   id: 'step-2', name: 'Step 2', api: 'openai-completions', provider: 'step',
@@ -1319,8 +1319,8 @@ Browser compatibility notes:
 For small bundles, register only the providers you need and import only the wire-protocol implementations they use:
 
 ```typescript
-import { createModels, createProvider, envApiKeyAuth } from '@step-harness/providers';
-import { openAICompletionsApi } from '@step-harness/providers/api/openai-completions.lazy';
+import { createModels, createProvider, envApiKeyAuth } from '@abyss/providers';
+import { openAICompletionsApi } from '@abyss/providers/api/openai-completions.lazy';
 
 const models = createModels();
 models.setProvider(createProvider({
@@ -1333,13 +1333,13 @@ models.setProvider(createProvider({
 
 Rules:
 
-- `@step-harness/providers` is the core entrypoint and does not import built-in catalogs, provider factories, or SDK implementations.
-- This build has no per-provider factory subpaths and no built-in catalog; `@step-harness/providers/providers/all` re-exports only the (now empty) `builtinModels()` / `builtinProviders()` / `getBuiltin*` helpers and imports no catalogs or SDKs.
+- `@abyss/providers` is the core entrypoint and does not import built-in catalogs, provider factories, or SDK implementations.
+- This build has no per-provider factory subpaths and no built-in catalog; `@abyss/providers/providers/all` re-exports only the (now empty) `builtinModels()` / `builtinProviders()` / `getBuiltin*` helpers and imports no catalogs or SDKs.
 - With code splitting, provider SDKs stay in lazy chunks and load on first request.
-- A bundle pulls in the SDK of each wire-protocol implementation you import (`@step-harness/providers/api/openai-completions.lazy` → `openai`, `@step-harness/providers/api/anthropic-messages.lazy` → `@anthropic-ai/sdk`). Without code splitting these fold into the single bundle.
-- Importing `@step-harness/providers/api/<api-id>` directly loads that API implementation and its SDK immediately.
+- A bundle pulls in the SDK of each wire-protocol implementation you import (`@abyss/providers/api/openai-completions.lazy` → `openai`, `@abyss/providers/api/anthropic-messages.lazy` → `@anthropic-ai/sdk`). Without code splitting these fold into the single bundle.
+- Importing `@abyss/providers/api/<api-id>` directly loads that API implementation and its SDK immediately.
 
-Avoid `@step-harness/providers/compat` in new bundled apps; it preserves the old global API.
+Avoid `@abyss/providers/compat` in new bundled apps; it preserves the old global API.
 
 For single-file Node ESM bundles, some SDK dependencies may still use dynamic CommonJS `require()` internally. If you see errors such as `Dynamic require of "child_process" is not supported`, add a Node `require` shim to the bundle. With esbuild:
 
@@ -1406,7 +1406,7 @@ await models.logout('my-provider');
 
 ### Programmatic OAuth
 
-The `@step-harness/providers/oauth` entry point retains only the type declarations required by coding-agent extension OAuth compatibility; it no longer ships any built-in login flow. Provide login/refresh through a custom provider's `OAuthAuth`, which composes with `CredentialStore` and gets locked auto-refresh through `Models`.
+The `@abyss/providers/oauth` entry point retains only the type declarations required by coding-agent extension OAuth compatibility; it no longer ships any built-in login flow. Provide login/refresh through a custom provider's `OAuthAuth`, which composes with `CredentialStore` and gets locked auto-refresh through `Models`.
 
 ## Migrating from the Old Global API
 
@@ -1414,10 +1414,10 @@ Older versions exposed a global API: `stream()`/`complete()` dispatching on `mod
 
 ```typescript
 // Before
-import { getModel, complete } from '@step-harness/providers';
+import { getModel, complete } from '@abyss/providers';
 
 // After (verbatim behavior, one import-path change)
-import { getModel, complete } from '@step-harness/providers/compat';
+import { getModel, complete } from '@abyss/providers/compat';
 ```
 
 Compat is a strict superset of the root entrypoint, so a file can switch its import path wholesale. It will be removed in a future release; migrate to `createModels()` + `createProvider()`:
@@ -1429,7 +1429,7 @@ Compat is a strict superset of the root entrypoint, so a file can switch its imp
 | `stream(model, ctx, opts)` (env-key injection) | `models.stream(model, ctx, opts)` (provider auth resolution) |
 | `registerApiProvider({ api, stream, streamSimple })` | `createProvider({ id, auth, models, api })` + `models.setProvider()` |
 | `getEnvApiKey('openai')` | `await models.getAuth(model.provider)` |
-| `streamAnthropic(model, ctx, opts)` | `stream` from `@step-harness/providers/api/anthropic-messages`, or a provider in a collection |
+| `streamAnthropic(model, ctx, opts)` | `stream` from `@abyss/providers/api/anthropic-messages`, or a provider in a collection |
 | `registerFauxProvider()` | `fauxProvider()` + `models.setProvider()` |
 
 ## Development
@@ -1455,7 +1455,7 @@ Create a new API implementation file (for example `bedrock-converse-stream.ts`) 
 - Tool conversion if the provider supports tools
 - Response parsing to emit standardized events (`text`, `tool_call`, `thinking`, `usage`, `stop`)
 
-Add a lazy wrapper `src/api/<api-id>.lazy.ts` (`<name>Api()` via `lazyApi()`) so providers can reference the implementation without importing its SDK. Add any root-level `export type` re-exports in `src/index.ts` that should remain available from `@step-harness/providers`.
+Add a lazy wrapper `src/api/<api-id>.lazy.ts` (`<name>Api()` via `lazyApi()`) so providers can reference the implementation without importing its SDK. Add any root-level `export type` re-exports in `src/index.ts` that should remain available from `@abyss/providers`.
 
 #### 3. Model Generation (`scripts/generate-models.ts`)
 

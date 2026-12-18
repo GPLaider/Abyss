@@ -1,5 +1,5 @@
-import type { AgentMessage } from "@step-harness/agent-core";
-import type { AssistantMessage, Usage } from "@step-harness/providers/compat";
+import type { AgentMessage } from "@abyss/agent-core";
+import type { AssistantMessage, Usage } from "@abyss/providers/compat";
 import { readFileSync } from "fs";
 import { join } from "path";
 import { beforeEach, describe, expect, it } from "vitest";

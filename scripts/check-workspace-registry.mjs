@@ -3,14 +3,14 @@
 // S0-4 workspace registry check.
 //
 // Guards the "workspace 登记表" invariant so no package silently joins (or leaves) the
-// build/test/dependency graph, and so new packages adopt the @step-harness/* scope.
+// build/test/dependency graph, and so new packages adopt the @abyss/* scope.
 //
 //   1 (HARD) dual-track glob parity: the workspace globs in package.json "workspaces"
 //     must exactly equal the globs in pnpm-workspace.yaml "packages:".
 //   2 disk <-> registry parity: every on-disk package.json under the globs must have a
 //     registry row (matched by package name), and every registry row must exist on disk.
 //   3 scope rule: a member that is neither grandfathered (baseline @earendil-works/pi-*)
-//     nor an example must use the @step-harness/* scope.
+//     nor an example must use the @abyss/* scope.
 //
 // Run:  node scripts/check-workspace-registry.mjs            (scan the real repo; exit 1 on violation)
 //       node scripts/check-workspace-registry.mjs --self-test (synthetic inputs; exit 1 if the checker misbehaves)
@@ -151,11 +151,11 @@ function runReal() {
 function runSelfTest() {
 	const registry = {
 		grandfatheredScope: "@earendil-works/pi-",
-		requiredScope: "@step-harness/",
-		baseline: ["@step-harness/providers"],
+		requiredScope: "@abyss/",
+		baseline: ["@abyss/providers"],
 		members: [
-			{ name: "@step-harness/providers", dir: "packages/providers", role: "engine" },
-			{ name: "@step-harness/cli", dir: "apps/cli", role: "app" },
+			{ name: "@abyss/providers", dir: "packages/providers", role: "engine" },
+			{ name: "@abyss/cli", dir: "apps/cli", role: "app" },
 			{ name: "pi-extension-sandbox", dir: "packages/coding-agent/examples/extensions/sandbox", role: "example" },
 		],
 	};
@@ -169,8 +169,8 @@ function runSelfTest() {
 		workspaceGlobs: ["apps/*", "packages/*"],
 		pnpmGlobs: ["apps/*", "packages/*"],
 		diskMembers: [
-			{ name: "@step-harness/providers", dir: "packages/providers" },
-			{ name: "@step-harness/cli", dir: "apps/cli" },
+			{ name: "@abyss/providers", dir: "packages/providers" },
+			{ name: "@abyss/cli", dir: "apps/cli" },
 			{ name: "pi-extension-sandbox", dir: "packages/coding-agent/examples/extensions/sandbox" },
 		],
 		registry,
@@ -184,11 +184,11 @@ function runSelfTest() {
 	// 2 — unregistered on-disk package, and registry row missing on disk.
 	const unregistered = validate({
 		workspaceGlobs: [], pnpmGlobs: [],
-		diskMembers: [{ name: "@step-harness/ghost", dir: "packages/ghost" }],
+		diskMembers: [{ name: "@abyss/ghost", dir: "packages/ghost" }],
 		registry,
 	});
-	expect("unregistered disk package should be flagged", unregistered.some((v) => v.includes("@step-harness/ghost")));
-	expect("registry-only entry should be flagged", unregistered.some((v) => v.includes("@step-harness/cli") && v.includes("no matching package.json")));
+	expect("unregistered disk package should be flagged", unregistered.some((v) => v.includes("@abyss/ghost")));
+	expect("registry-only entry should be flagged", unregistered.some((v) => v.includes("@abyss/cli") && v.includes("no matching package.json")));
 
 	// 3 — new package on the wrong scope.
 	const badScope = validate({

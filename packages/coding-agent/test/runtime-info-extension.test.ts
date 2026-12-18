@@ -1,4 +1,4 @@
-import type { Api, Context, Model, SimpleStreamOptions } from "@step-harness/providers";
+import type { Api, Context, Model, SimpleStreamOptions } from "@abyss/providers";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { streamSimple as messagesStream } from "../../providers/src/api/anthropic-messages.ts";
 import { streamSimple as responsesStream } from "../../providers/src/api/openai-responses.ts";

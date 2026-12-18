@@ -25,7 +25,7 @@ const fixtureDirectory = join(scriptDirectory, "__fixtures__", "tui-no-ai");
 // Terminal / typesetting libraries the renderer is allowed to depend on at runtime.
 const runtimeAllowlist = new Set(["get-east-asian-width", "marked"]);
 // Internal workspace scopes are forbidden anywhere in the renderer.
-const internalScopes = ["@earendil-works/", "@step-harness/"];
+const internalScopes = ["@earendil-works/", "@abyss/"];
 // Known AI/LLM SDKs (exact names or scope prefixes) forbidden anywhere in the renderer.
 const aiPackages = new Set(["openai", "cohere-ai", "@mistralai/mistralai", "groq-sdk", "ollama"]);
 const aiScopes = ["@anthropic-ai/", "@google/generative", "@google-cloud/vertexai", "@aws-sdk/client-bedrock", "@modelcontextprotocol/", "langchain"];
@@ -141,7 +141,7 @@ function runSelfTest() {
 
 	const badManifestViolations = checkManifest(badManifest);
 	expect("bad manifest flags AI dep", badManifestViolations.some((v) => v.includes("openai") || v.includes("@anthropic-ai/")));
-	expect("bad manifest flags internal dep", badManifestViolations.some((v) => v.includes("@step-harness/") || v.includes("@earendil-works/")));
+	expect("bad manifest flags internal dep", badManifestViolations.some((v) => v.includes("@abyss/") || v.includes("@earendil-works/")));
 
 	const badSrcViolations = checkSourceImports(badSrc);
 	expect("bad source flags AI import", badSrcViolations.length > 0);

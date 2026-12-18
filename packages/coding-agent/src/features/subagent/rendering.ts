@@ -4,9 +4,9 @@
  * lines. Tool registration and the child runner stay in step-subagent.ts.
  */
 
-import type { AgentToolResult } from "@step-harness/agent-core";
-import type { Component } from "@step-harness/pi-tui";
-import { Container, Markdown, Spacer, Text, truncateToWidth, visibleWidth } from "@step-harness/pi-tui";
+import type { AgentToolResult } from "@abyss/agent-core";
+import type { Component } from "@abyss/pi-tui";
+import { Container, Markdown, Spacer, Text, truncateToWidth, visibleWidth } from "@abyss/pi-tui";
 import type { MessageRenderOptions, ToolRenderResultOptions } from "../../core/extensions/types.ts";
 import type { CustomMessage } from "../../core/messages.ts";
 import type { Theme } from "../../theme/theme.ts";

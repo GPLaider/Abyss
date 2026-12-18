@@ -3,9 +3,9 @@
 	"compilerOptions": {
 		"noEmit": true,
 		"paths": {
-			"@step-harness/coding-agent": ["./src/index.ts"],
-			"@step-harness/pi-tui": ["../tui/src/index.ts"],
-			"@step-harness/providers": ["../providers/src/index.ts"],
+			"@abyss/coding-agent": ["./src/index.ts"],
+			"@abyss/pi-tui": ["../tui/src/index.ts"],
+			"@abyss/providers": ["../providers/src/index.ts"],
 			"typebox": ["../../node_modules/typebox"]
 		},
 		"skipLibCheck": true

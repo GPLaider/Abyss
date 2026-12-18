@@ -11,7 +11,7 @@
  * once resolves to the same thing everywhere.
  */
 
-import type { Model } from "@step-harness/providers";
+import type { Model } from "@abyss/providers";
 
 /** One exact provider/model pair. */
 export interface SubagentModelRoute {

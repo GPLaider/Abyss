@@ -1,5 +1,5 @@
 import os from "node:os";
-import type { AgentToolResult } from "@step-harness/agent-core";
+import type { AgentToolResult } from "@abyss/agent-core";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { ExtensionContext } from "../src/core/extensions/types.ts";
 import type {

@@ -1,4 +1,4 @@
-import type { MarkdownTransformContext, MarkdownTransformer } from "@step-harness/coding-agent";
+import type { MarkdownTransformContext, MarkdownTransformer } from "@abyss/coding-agent";
 
 export function createMarkdownTransform(
 	messageType: MarkdownTransformContext["messageType"],

@@ -1,4 +1,4 @@
-import type { Usage } from "@step-harness/providers";
+import type { Usage } from "@abyss/providers";
 import type { AgentSessionEvent } from "../core/agent-session.ts";
 import { isEphemeralSessionEvent } from "../core/session-event-durability.ts";
 

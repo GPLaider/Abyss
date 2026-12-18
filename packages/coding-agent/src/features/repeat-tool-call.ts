@@ -1,5 +1,5 @@
-import { shortContentHash } from "@step-harness/agent-core";
-import type { ImageContent, TextContent } from "@step-harness/providers";
+import { shortContentHash } from "@abyss/agent-core";
+import type { ImageContent, TextContent } from "@abyss/providers";
 import type { ExtensionAPI, ToolCallEventResult } from "../core/extensions/types.ts";
 
 /**

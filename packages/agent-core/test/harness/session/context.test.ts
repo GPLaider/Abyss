@@ -1,5 +1,5 @@
-import type { AgentMessage } from "@step-harness/agent-core";
-import type { AssistantMessage } from "@step-harness/providers";
+import type { AgentMessage } from "@abyss/agent-core";
+import type { AssistantMessage } from "@abyss/providers";
 import { describe, expect, it } from "vitest";
 import { buildSessionContext } from "../../../src/harness/session/context.ts";
 import type { Entry } from "../../../src/harness/session/types.ts";

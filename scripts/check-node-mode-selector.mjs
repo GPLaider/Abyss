@@ -52,7 +52,6 @@ const ALLOWED = new Set([
 	"packages/agent-core/src/harness/env/child-environment.ts",
 	"apps/desktop/src/server-host.ts",
 	"apps/desktop/src/node-environment.ts",
-	"apps/cli/src/bootstrap/environment.ts",
 	"apps/web/src/bootstrap.ts",
 	"scripts/check-node-mode-selector.mjs",
 ]);
@@ -766,7 +765,6 @@ function runSelfTest() {
 		'export const ELECTRON_NODE_MODE_VARIABLE = "ELECTRON_RUN_AS_NODE";',
 	);
 	expectClean("apps/desktop/src/server-host.ts", 'environment.ELECTRON_RUN_AS_NODE = "1";');
-	expectClean("apps/cli/src/bootstrap/environment.ts", 'delete process.env[name]; // ELECTRON_RUN_AS_NODE');
 	expectClean("apps/web/src/bootstrap.ts", "// starts it as Electron's Node (`ELECTRON_RUN_AS_NODE=1`).");
 	expectClean("apps/web/test/open-folder.test.ts", 'process.env.ELECTRON_RUN_AS_NODE = "1";');
 	expectClean("apps/cli/src/ui/external-editor.ts", 'const x = 1; // ELECTRON_RUN_AS_NODE is discussed below');

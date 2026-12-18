@@ -1,4 +1,4 @@
-import { fauxAssistantMessage, type ToolResultMessage } from "@step-harness/providers";
+import { fauxAssistantMessage, type ToolResultMessage } from "@abyss/providers";
 import { describe, expect, it } from "vitest";
 import { renderLiveContext } from "../src/core/compaction/live-context/document.ts";
 import {

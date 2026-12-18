@@ -16,8 +16,8 @@ import {
 	SettingsManager,
 	stopThemeWatcher,
 	type ToolInfo,
-} from "@step-harness/coding-agent";
-import { type AutocompleteProvider, stripTerminalSequences, TuiMainScreen } from "@step-harness/pi-tui";
+} from "@abyss/coding-agent";
+import { type AutocompleteProvider, stripTerminalSequences, TuiMainScreen } from "@abyss/pi-tui";
 import { Type } from "typebox";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { KeybindingsManager } from "../../../packages/coding-agent/src/core/keybindings.ts";

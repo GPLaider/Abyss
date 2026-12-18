@@ -21,7 +21,7 @@
  * without touching the call sites.
  */
 
-import type { AgentMessage } from "@step-harness/agent-core";
+import type { AgentMessage } from "@abyss/agent-core";
 import type {
 	AgentSession,
 	CustomEditor,
@@ -30,10 +30,10 @@ import type {
 	MarkdownTransformer,
 	ModelQueueState,
 	SessionEntry,
-} from "@step-harness/coding-agent";
-import type { Container, EditorComponent, MarkdownTheme, TUI, TuiAltScreen, TuiMainScreen } from "@step-harness/pi-tui";
-import type { ImageContent } from "@step-harness/providers";
-import type { AssistantMessage, Usage } from "@step-harness/providers/compat";
+} from "@abyss/coding-agent";
+import type { Container, EditorComponent, MarkdownTheme, TUI, TuiAltScreen, TuiMainScreen } from "@abyss/pi-tui";
+import type { ImageContent } from "@abyss/providers";
+import type { AssistantMessage, Usage } from "@abyss/providers/compat";
 import type {
 	AssistantMessageComponent,
 	FooterComponent,
@@ -59,7 +59,7 @@ export interface RuntimeContext {
 	readonly defaultEditor: CustomEditor;
 	readonly ui: TUI;
 	readonly renderer: TuiMainScreen | TuiAltScreen;
-	readonly stepWelcome: StepWelcomeComponent | undefined;
+	readonly stepWelcome: Pick<StepWelcomeComponent, "stopLogoIntro"> | undefined;
 	readonly options: InteractiveModeOptions;
 	readonly redraw: Redraw;
 
@@ -83,6 +83,7 @@ export interface RuntimeContext {
 	readonly chatContainer: Container;
 	readonly sessionManager: AgentSession["sessionManager"];
 	readonly presentation: "native" | "step";
+	readonly koreanUI?: boolean;
 	readonly workingOutputTracker: WorkingOutputTracker;
 	// Redesign turn-cadence state — mutated in place through the live ctx (ctx IS the host).
 	// turnEndedAbnormally: agent_start resets it, message_end sets it on aborted/error,
@@ -171,8 +172,10 @@ export interface RuntimeContext {
 	handleFollowUp(): Promise<void>;
 	handleHotkeysCommand(): void;
 	handleImportCommand(text: string): Promise<void>;
+	handleConnectCommand(query?: string): Promise<void>;
 	handleLoginCommand(providerRef?: string): Promise<void>;
 	handleModelCommand(searchTerm?: string): Promise<void>;
+	handleSudoPromptCommand(query?: string): Promise<void>;
 	handleNameCommand(text: string): void;
 	handleOpenExternalEditor(): Promise<void>;
 	handleReloadCommand(): Promise<void>;

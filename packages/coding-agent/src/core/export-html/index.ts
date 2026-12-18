@@ -1,4 +1,4 @@
-import type { AgentState } from "@step-harness/agent-core";
+import type { AgentState } from "@abyss/agent-core";
 import { existsSync, readFileSync, statSync, writeFileSync } from "fs";
 import { basename, join } from "path";
 import { APP_NAME, getExportTemplateDir } from "../../config.ts";

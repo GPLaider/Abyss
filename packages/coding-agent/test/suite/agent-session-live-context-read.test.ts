@@ -1,7 +1,7 @@
 import { readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { AgentMessage } from "@step-harness/agent-core";
-import { type Context, fauxAssistantMessage, fauxToolCall } from "@step-harness/providers";
+import type { AgentMessage } from "@abyss/agent-core";
+import { type Context, fauxAssistantMessage, fauxToolCall } from "@abyss/providers";
 import { afterEach, describe, expect, it } from "vitest";
 import { createStepToolProfile } from "../../src/step/tool-profile.ts";
 import { createHarness, getMessageText, type Harness, type HarnessOptions } from "./harness.ts";

@@ -1,5 +1,5 @@
 {
-	"name": "@step-harness/lark-adapter",
+	"name": "@abyss/lark-adapter",
 	"version": "0.84.4",
 	"private": true,
 	"type": "module",

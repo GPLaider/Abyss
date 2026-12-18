@@ -1,6 +1,6 @@
 /** Pure, snapshot-based editing of the live context. No session, filesystem, or clock dependencies. */
-import type { AgentMessage } from "@step-harness/agent-core";
-import type { ImageContent, TextContent, ThinkingContent, ToolCall } from "@step-harness/providers";
+import type { AgentMessage } from "@abyss/agent-core";
+import type { ImageContent, TextContent, ThinkingContent, ToolCall } from "@abyss/providers";
 import { createTwoFilesPatch } from "diff";
 import type { CustomMessage } from "../../messages.ts";
 import { formatRetainedUserMessages } from "../retained-evidence.ts";

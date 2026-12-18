@@ -1,5 +1,5 @@
-import type { LarkPairingCode } from "@step-harness/lark-adapter";
-import { type Component, Text, truncateToWidth, visibleWidth } from "@step-harness/pi-tui";
+import type { LarkPairingCode } from "@abyss/lark-adapter";
+import { type Component, Text, truncateToWidth, visibleWidth } from "@abyss/pi-tui";
 import QRCode from "qrcode";
 
 /** Keep the QR intact; wrapping or clipping its rows makes it unscannable. */

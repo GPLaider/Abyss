@@ -1,12 +1,12 @@
 # packages/telemetry
 
-Inherits the [root rules](../../AGENTS.md). This package is `@step-harness/telemetry`; it provides backend-neutral telemetry contracts and reference implementations.
+Inherits the [root rules](../../AGENTS.md). This package is `@abyss/telemetry`; it provides backend-neutral telemetry contracts and reference implementations.
 
 ## Responsibilities and entry points
 
 - `src/index.ts`: `TelemetryContext`, `TelemetrySpan`, serializable schemas, and type inference helpers.
 - `src/noop.ts`: shared `NOOP_TELEMETRY_CONTEXT`. `src/memory.ts`: in-process reference implementation.
-- `src/testing/`: the `@step-harness/telemetry/testing` entry point and `createTelemetryAdapterConformance` contract.
+- `src/testing/`: the `@abyss/telemetry/testing` entry point and `createTelemetryAdapterConformance` contract.
 - `test/telemetry.test.ts`, `test/conformance.test.ts`: schema, reference implementation, and observable adapter behavior.
 
 ## Boundaries and invariants

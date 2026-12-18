@@ -6,8 +6,8 @@ import {
 	type ProjectTrustStoreEntry,
 	rawKeyHint,
 	theme,
-} from "@step-harness/coding-agent";
-import { Container, getKeybindings, Spacer, Text } from "@step-harness/pi-tui";
+} from "@abyss/coding-agent";
+import { Container, getKeybindings, Spacer, Text } from "@abyss/pi-tui";
 
 export type TrustSelection = Pick<ProjectTrustOption, "trusted" | "updates">;
 

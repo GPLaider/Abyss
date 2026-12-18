@@ -1,16 +1,9 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { AgentToolResult } from "@step-harness/agent-core";
-import {
-	type Component,
-	CURSOR_MARKER,
-	type Terminal,
-	TuiAltScreen,
-	TuiMainScreen,
-	visibleWidth,
-} from "@step-harness/pi-tui";
-import { type Model, validateToolArguments } from "@step-harness/providers";
+import type { AgentToolResult } from "@abyss/agent-core";
+import { type Component, CURSOR_MARKER, type Terminal, TuiAltScreen, TuiMainScreen, visibleWidth } from "@abyss/pi-tui";
+import { type Model, validateToolArguments } from "@abyss/providers";
 import { expect, test, vi } from "vitest";
 import type { ExtensionAPI, ExtensionContext, ToolDefinition } from "../src/core/extensions/types.ts";
 import { KeybindingsManager } from "../src/core/keybindings.ts";

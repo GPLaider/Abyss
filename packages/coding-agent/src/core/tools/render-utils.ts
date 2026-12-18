@@ -1,7 +1,7 @@
 import * as os from "node:os";
 import { pathToFileURL } from "node:url";
-import { getCapabilities, getImageDimensions, hyperlink, imageFallback } from "@step-harness/pi-tui";
-import type { ImageContent, TextContent } from "@step-harness/providers";
+import { getCapabilities, getImageDimensions, hyperlink, imageFallback } from "@abyss/pi-tui";
+import type { ImageContent, TextContent } from "@abyss/providers";
 import type { Theme } from "../../theme/theme.ts";
 import { stripAnsi } from "../../utils/ansi.ts";
 import { resolvePath } from "../../utils/paths.ts";

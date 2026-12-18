@@ -2,8 +2,8 @@
  * List available models with optional fuzzy search
  */
 
-import { fuzzyFilter } from "@step-harness/pi-tui";
-import type { Api, Model } from "@step-harness/providers";
+import { fuzzyFilter } from "@abyss/pi-tui";
+import type { Api, Model } from "@abyss/providers";
 import chalk from "chalk";
 import { formatNoModelsAvailableMessage } from "../core/auth-guidance.ts";
 import type { ModelRuntime } from "../core/model-runtime.ts";

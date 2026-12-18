@@ -1,8 +1,8 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { AgentMessage } from "@step-harness/agent-core";
-import { fauxAssistantMessage } from "@step-harness/providers";
+import type { AgentMessage } from "@abyss/agent-core";
+import { fauxAssistantMessage } from "@abyss/providers";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CompactionPreparation } from "../src/core/compaction/compaction.ts";
 import { LiveContextManager } from "../src/core/compaction/live-context/manager.ts";

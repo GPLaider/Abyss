@@ -17,8 +17,8 @@ import {
 	setTheme,
 	setThemeStorageDir,
 	type Theme,
-} from "@step-harness/coding-agent";
-import { ProcessTerminal, setCapabilityOverrides, setKeybindings, type TUI, TuiMainScreen } from "@step-harness/pi-tui";
+} from "@abyss/coding-agent";
+import { ProcessTerminal, setCapabilityOverrides, setKeybindings, type TUI, TuiMainScreen } from "@abyss/pi-tui";
 import { ExtensionInputComponent } from "./view/dialogs/extension-input.ts";
 import { ExtensionSelectorComponent } from "./view/dialogs/extension-selector.ts";
 import { FirstTimeSetupComponent, type FirstTimeSetupResult } from "./view/dialogs/first-time-setup.ts";

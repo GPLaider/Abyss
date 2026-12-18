@@ -1,5 +1,5 @@
-import type { AgentMessage, AgentTool } from "@step-harness/agent-core";
-import { type Context, fauxAssistantMessage, fauxToolCall } from "@step-harness/providers";
+import type { AgentMessage, AgentTool } from "@abyss/agent-core";
+import { type Context, fauxAssistantMessage, fauxToolCall } from "@abyss/providers";
 import { Type } from "typebox";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SummaryFailure } from "../../src/core/compaction/summary-diagnostics.ts";

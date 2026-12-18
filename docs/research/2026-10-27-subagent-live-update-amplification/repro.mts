@@ -26,7 +26,7 @@ import { createWriteStream, mkdtempSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { fauxAssistantMessage, fauxToolCall } from "@step-harness/providers";
+import { fauxAssistantMessage, fauxToolCall } from "@abyss/providers";
 import { isEphemeralSessionEvent } from "../../../packages/coding-agent/src/core/session-event-durability.ts";
 import { createStepSubagentExtension } from "../../../packages/coding-agent/src/features/step-subagent.ts";
 import { toJsonEvent } from "../../../packages/coding-agent/src/modes/json-event.ts";

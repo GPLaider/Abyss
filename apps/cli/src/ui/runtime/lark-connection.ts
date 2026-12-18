@@ -5,7 +5,7 @@ import {
 	type MessageEndEvent,
 	STEPCODE_VERSION,
 	type UIDecisionRequest,
-} from "@step-harness/coding-agent";
+} from "@abyss/coding-agent";
 import {
 	LarkApi,
 	LarkDecisions,
@@ -13,11 +13,19 @@ import {
 	LarkRegistration,
 	LarkTransport,
 	larkCallbackSetupUrl,
-} from "@step-harness/lark-adapter";
-import type { ImageContent, TextContent } from "@step-harness/providers";
-import { parseConnectCommand } from "../../commands/connect.ts";
+} from "@abyss/lark-adapter";
+import type { ImageContent, TextContent } from "@abyss/providers";
 import { createLarkPairingView } from "../view/dialogs/lark-pairing.ts";
 import { LarkProjection } from "./lark-projection.ts";
+
+type ConnectIntent = "connect" | "disconnect" | "invalid";
+
+function parseConnectCommand(args: string): ConnectIntent {
+	const value = args.trim().replace(/\s+/g, " ");
+	if (value === "" || value === "lark") return "connect";
+	if (value === "off" || value === "lark off") return "disconnect";
+	return "invalid";
+}
 
 interface Connection {
 	controller: AbortController;

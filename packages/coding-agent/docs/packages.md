@@ -168,7 +168,7 @@ If no `step` manifest is present, step auto-discovers resources from these direc
 
 Third party runtime dependencies belong in `dependencies` in `package.json`. Dependencies that do not register extensions, skills, prompt templates, or themes also belong in `dependencies`. When step installs a package from npm or git, it runs `npm install`, so those dependencies are installed automatically.
 
-Step bundles core packages for extensions and skills. If you import any of these, list them in `peerDependencies` with a `"*"` range and do not bundle them: `@step-harness/providers`, `@step-harness/agent-core`, `@step-harness/coding-agent`, `@step-harness/pi-tui`, `typebox`.
+Step bundles core packages for extensions and skills. If you import any of these, list them in `peerDependencies` with a `"*"` range and do not bundle them: `@abyss/providers`, `@abyss/agent-core`, `@abyss/coding-agent`, `@abyss/pi-tui`, `typebox`.
 
 Other step packages must be bundled in your tarball. Add them to `dependencies` and `bundledDependencies`, then reference their resources through `node_modules/` paths. Step loads packages with separate module roots, so separate installs do not collide or share modules.
 

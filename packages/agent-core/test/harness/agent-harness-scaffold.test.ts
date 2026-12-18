@@ -1,4 +1,4 @@
-import { createModels, type Usage } from "@step-harness/providers";
+import { createModels, type Usage } from "@abyss/providers";
 import { describe, expect, it } from "vitest";
 import {
 	AgentHarness,

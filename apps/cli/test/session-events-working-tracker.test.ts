@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
-import type { AssistantMessage } from "@step-harness/providers";
-import type { TUI } from "@step-harness/pi-tui";
+import type { AssistantMessage } from "@abyss/providers";
+import type { TUI } from "@abyss/pi-tui";
 import {
 	CompactionStatusIndicator,
 	ModelQueueStatusIndicator,
@@ -10,7 +10,7 @@ import {
 } from "../src/ui/view/chrome/status-indicator.ts";
 import type { RuntimeContext } from "../src/ui/runtime/context.ts";
 import { handleSessionEvent } from "../src/ui/runtime/session-events.ts";
-import { INCOMPLETE_TURN_RECOVERY_CUSTOM_TYPE, stepModelQueueStatusText } from "@step-harness/coding-agent";
+import { INCOMPLETE_TURN_RECOVERY_CUSTOM_TYPE, stepModelQueueStatusText } from "@abyss/coding-agent";
 import { initTheme } from "../../../packages/coding-agent/src/theme/theme.ts";
 
 test("announces only a recovery that actually starts and uses its attempt metadata", async () => {

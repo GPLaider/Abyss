@@ -1,7 +1,7 @@
-import type { CustomEntry, EntryRenderer } from "@step-harness/coding-agent";
-import { theme } from "@step-harness/coding-agent";
-import type { Component } from "@step-harness/pi-tui";
-import { Box, Container, Spacer, Text } from "@step-harness/pi-tui";
+import type { CustomEntry, EntryRenderer } from "@abyss/coding-agent";
+import { theme } from "@abyss/coding-agent";
+import type { Component } from "@abyss/pi-tui";
+import { Box, Container, Spacer, Text } from "@abyss/pi-tui";
 
 /**
  * Component that renders a custom session entry from extensions.

@@ -18,7 +18,7 @@
  * provider cache stays warm.
  */
 
-import type { Message } from "@step-harness/providers";
+import type { Message } from "@abyss/providers";
 
 /**
  * Floor for the cap, in characters.

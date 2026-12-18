@@ -1,4 +1,4 @@
-import type { AssistantMessage } from "@step-harness/providers";
+import type { AssistantMessage } from "@abyss/providers";
 
 /**
  * Temporary throttling, as classified by the provider from the HTTP status or

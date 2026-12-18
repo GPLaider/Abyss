@@ -32,8 +32,8 @@ adapter's license and credential handling before loading it.
 Extensions can register either a complete `Provider` or use the legacy provider-config form. Prefer a complete provider when custom authentication, filtering, refresh, or streaming behavior is required. Step composes `models.json` overrides above registered native providers.
 
 ```typescript
-import { createProvider, openAICompletionsApi } from "@step-harness/providers";
-import type { ExtensionAPI } from "@step-harness/coding-agent";
+import { createProvider, openAICompletionsApi } from "@abyss/providers";
+import type { ExtensionAPI } from "@abyss/coding-agent";
 
 export default function (pi: ExtensionAPI) {
   pi.registerProvider(createProvider({
@@ -124,7 +124,7 @@ To add a completely new provider, specify `models` along with the required confi
 If the model list comes from a remote endpoint, use an async extension factory:
 
 ```typescript
-import type { ExtensionAPI } from "@step-harness/coding-agent";
+import type { ExtensionAPI } from "@abyss/coding-agent";
 
 export default async function (pi: ExtensionAPI) {
   const response = await fetch("http://localhost:1234/v1/models");
@@ -287,7 +287,7 @@ The key is resolved for each request. An explicit request `Authorization` header
 Add OAuth/SSO authentication that integrates with `/login`:
 
 ```typescript
-import type { OAuthCredentials, OAuthLoginCallbacks } from "@step-harness/providers";
+import type { OAuthCredentials, OAuthLoginCallbacks } from "@abyss/providers";
 
 pi.registerProvider("corporate-ai", {
   baseUrl: "https://ai.corp.com/v1",
@@ -416,7 +416,7 @@ import {
   type SimpleStreamOptions,
   calculateCost,
   createAssistantMessageEventStream,
-} from "@step-harness/providers";
+} from "@abyss/providers";
 
 function streamMyProvider(
   model: Model<any>,

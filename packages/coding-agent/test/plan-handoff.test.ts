@@ -1,4 +1,4 @@
-import type { AgentMessage } from "@step-harness/agent-core";
+import type { AgentMessage } from "@abyss/agent-core";
 import { expect, test } from "vitest";
 import { pendingHandoffText } from "../src/features/plan-handoff.ts";
 

@@ -1,10 +1,5 @@
-import { Agent, type ContextProjectionMode } from "@step-harness/agent-core";
-import {
-	type AssistantMessage,
-	streamSimple,
-	type ToolResultMessage,
-	type Usage,
-} from "@step-harness/providers/compat";
+import { Agent, type ContextProjectionMode } from "@abyss/agent-core";
+import { type AssistantMessage, streamSimple, type ToolResultMessage, type Usage } from "@abyss/providers/compat";
 import { describe, expect, it } from "vitest";
 import { AgentSession } from "../src/core/agent-session.ts";
 import { AuthStorage } from "../src/core/auth-storage.ts";

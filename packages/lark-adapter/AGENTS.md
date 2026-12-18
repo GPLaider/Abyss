@@ -1,6 +1,6 @@
 # packages/lark-adapter
 
-Inherits the [root rules](../../AGENTS.md). This package is `@step-harness/lark-adapter`, the external Feishu/Lark protocol boundary used by `apps/cli`. See [lark-boundary.md](lark-boundary.md) and [Lark connection](../../docs/lark-connection.md).
+Inherits the [root rules](../../AGENTS.md). This package is `@abyss/lark-adapter`, the external Feishu/Lark protocol boundary used by `apps/cli`. See [lark-boundary.md](lark-boundary.md) and [Lark connection](../../docs/lark-connection.md).
 
 ## Boundaries and invariants
 

@@ -1,6 +1,6 @@
 /** Source-history reduction used only after a summary request is rejected for context overflow. */
-import type { AgentMessage } from "@step-harness/agent-core";
-import { contentText, textUtf8ByteLength } from "@step-harness/providers";
+import type { AgentMessage } from "@abyss/agent-core";
+import { contentText, textUtf8ByteLength } from "@abyss/providers";
 import { convertToLlm } from "../messages.ts";
 import { serializeConversation } from "./utils.ts";
 

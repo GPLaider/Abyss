@@ -1,9 +1,9 @@
-import { setKeybindings, TuiMainScreen } from "@step-harness/pi-tui";
+import { setKeybindings, TuiMainScreen } from "@abyss/pi-tui";
 import { afterEach, describe, expect, it } from "vitest";
 import { defaultEditorTheme } from "../../../packages/tui/test/test-themes.ts";
 import { VirtualTerminal } from "../../../packages/tui/test/virtual-terminal.ts";
 import { KeybindingsManager } from "../../../packages/coding-agent/src/core/keybindings.ts";
-import { CustomEditor } from "@step-harness/coding-agent";
+import { CustomEditor } from "@abyss/coding-agent";
 
 afterEach(() => {
 	setKeybindings(new KeybindingsManager());

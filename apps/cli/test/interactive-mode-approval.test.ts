@@ -1,4 +1,4 @@
-import { Container, Input, setKeybindings, stripTerminalSequences, Text } from "@step-harness/pi-tui";
+import { Container, Input, setKeybindings, stripTerminalSequences, Text } from "@abyss/pi-tui";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TuiMainScreen } from "../../../packages/tui/src/tui-main-screen.ts";
 import { VirtualTerminal } from "../../../packages/tui/test/virtual-terminal.ts";

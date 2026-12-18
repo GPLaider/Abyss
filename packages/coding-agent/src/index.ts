@@ -8,15 +8,15 @@ export {
 	isElectronNodeHost,
 	nodeModeEnvironment,
 	stripNodeModeSelector,
-} from "@step-harness/agent-core";
+} from "@abyss/agent-core";
 // The user-facing wording for an empty turn, and its reason type. A host that
 // renders a run needs both; re-exporting keeps it from depending on the provider
 // package directly.
-export { INCOMPLETE_TURN_MESSAGES, type IncompleteTurnReason } from "@step-harness/providers";
+export { INCOMPLETE_TURN_MESSAGES, type IncompleteTurnReason } from "@abyss/providers";
 export { type Args, type Mode, parseArgs } from "./cli/args.ts";
 // -----------------------------------------------------------------------------
 // S4-0 barrel widening: symbols consumed by the interactive UI that moved to the
-// product shell (@step-harness/cli). Adding named exports to the existing "."
+// product shell (@abyss/cli). Adding named exports to the existing "."
 // subpath is allowed by the entry-freeze gate (only subpath/bin KEYS are frozen).
 // -----------------------------------------------------------------------------
 export { getAuthCredential } from "./cli/auth-command.ts";
@@ -241,7 +241,7 @@ export { FooterDataProvider } from "./core/footer-data-provider.ts";
 // Entry-composition surface (S3).
 //
 // The process entry, argv dispatch and mode selection now live in the
-// @step-harness/cli app. These are the product-side pieces that the app's
+// @abyss/cli app. These are the product-side pieces that the app's
 // composition root imports to build MainOptions, resolve the run mode, and run
 // its own dispatch switch. They stay in this product package (product
 // behaviour, not shell), and are re-exported through the single "." export
@@ -631,7 +631,7 @@ export {
 	runRpcMode,
 } from "./modes/index.ts";
 // Interactive UI contract. The interactive UI itself lives in the product shell
-// (@step-harness/cli); this package only describes it so MainOptions and the
+// (@abyss/cli); this package only describes it so MainOptions and the
 // injected startup selectors can be typed without a reverse dependency.
 export type {
 	ConfigSelectorOptions,

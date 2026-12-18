@@ -1,4 +1,4 @@
-import { visibleWidth } from "@step-harness/pi-tui";
+import { visibleWidth } from "@abyss/pi-tui";
 import { expect, test } from "vitest";
 import type { ExtensionAPI, ExtensionContext } from "../src/core/extensions/types.ts";
 import {

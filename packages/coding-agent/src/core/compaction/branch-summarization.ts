@@ -5,10 +5,10 @@
  * a summary of the branch being left so context isn't lost.
  */
 
-import type { AgentMessage, StreamFn } from "@step-harness/agent-core";
-import type { RetryCallbacks, RetryPolicy } from "@step-harness/providers";
-import { contentText } from "@step-harness/providers";
-import type { Model, SimpleStreamOptions, Usage } from "@step-harness/providers/compat";
+import type { AgentMessage, StreamFn } from "@abyss/agent-core";
+import type { RetryCallbacks, RetryPolicy } from "@abyss/providers";
+import { contentText } from "@abyss/providers";
+import type { Model, SimpleStreamOptions, Usage } from "@abyss/providers/compat";
 import {
 	convertToLlm,
 	createBranchSummaryMessage,

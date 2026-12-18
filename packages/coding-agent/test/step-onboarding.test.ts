@@ -1,4 +1,4 @@
-import { visibleWidth } from "@step-harness/pi-tui";
+import { visibleWidth } from "@abyss/pi-tui";
 import { describe, expect, it } from "vitest";
 import { INITIAL_STEP_LOGIN_STEP, reduceStepLogin, resolveStepLoginProfiles } from "../src/step/onboarding.ts";
 import { StepOnboardingView } from "../src/step/onboarding-view.ts";

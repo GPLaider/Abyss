@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 // A1 closing gate (design §7.8.7): after internal-scope unification, product source must
-// use only the new @step-harness/* scope. The legacy org scope (@earendil-works/pi-*) and
+// use only the new @abyss/* scope. The legacy org scope (@earendil-works/pi-*) and
 // the earliest personal scope (@mariozechner/pi-*) survive ONLY as external-promise
 // backward-compat surfaces — the extension loader's virtualModules/alias tables and the
 // theme globalThis Symbol.for keys (§7.8.5, only-add-never-remove). Everything else in
@@ -45,7 +45,7 @@ function analyzeFile(repoRelPath, text) {
 	for (const prefix of LEGACY_PREFIXES) {
 		if (text.includes(prefix)) {
 			violations.push(
-				`${n}: legacy scope "${prefix}" in product source — internal references must use @step-harness/* (the legacy scope survives only in the extension loader mapping and theme Symbol.for keys, §7.8.5)`,
+				`${n}: legacy scope "${prefix}" in product source — internal references must use @abyss/* (the legacy scope survives only in the extension loader mapping and theme Symbol.for keys, §7.8.5)`,
 			);
 		}
 	}
@@ -112,8 +112,8 @@ function runSelfTest() {
 	};
 
 	// clean — new-scope imports are fine
-	expectClean("packages/coding-agent/src/core/model-runtime.ts", 'import { createModels } from "@step-harness/providers";');
-	expectClean("apps/cli/src/main.ts", 'import { registerBunOAuthFlows } from "@step-harness/providers/bun-oauth";');
+	expectClean("packages/coding-agent/src/core/model-runtime.ts", 'import { createModels } from "@abyss/providers";');
+	expectClean("apps/cli/src/main.ts", 'import { registerBunOAuthFlows } from "@abyss/providers/bun-oauth";');
 	// clean — the two exempt backward-compat surfaces keep the legacy scope on purpose
 	expectClean("packages/coding-agent/src/core/extensions/loader.ts", '"@earendil-works/pi-tui": _bundledPiTui,');
 	expectClean("packages/coding-agent/src/theme/theme.ts", 'Symbol.for("@mariozechner/pi-coding-agent:theme")');

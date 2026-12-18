@@ -1,4 +1,4 @@
-import { isStepPlatformUrl } from "@step-harness/providers/step-provider";
+import { isStepPlatformUrl } from "@abyss/providers/step-provider";
 import type { ModelRequestObserver } from "../core/model-request-observer.ts";
 import type {
 	StepTelemetryPrimitive as RegistryTelemetryPrimitive,

@@ -27,8 +27,8 @@
  * unchanged from when it was the only mark.
  */
 
-import { theme } from "@step-harness/coding-agent";
-import { visibleWidth } from "@step-harness/pi-tui";
+import { theme } from "@abyss/coding-agent";
+import { visibleWidth } from "@abyss/pi-tui";
 import {
 	BIRD_SPRITE_COLUMNS,
 	BIRD_SPRITE_FRAME_DURATIONS_MS,

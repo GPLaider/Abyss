@@ -1,5 +1,5 @@
-import { initTheme } from "@step-harness/coding-agent";
-import { Container, stripTerminalSequences, type TUI } from "@step-harness/pi-tui";
+import { initTheme } from "@abyss/coding-agent";
+import { Container, stripTerminalSequences, type TUI } from "@abyss/pi-tui";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RuntimeContext } from "../src/ui/runtime/context.ts";
 import { handleSessionEvent } from "../src/ui/runtime/session-events.ts";

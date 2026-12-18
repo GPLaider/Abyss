@@ -17,7 +17,7 @@ import {
 	type SelectItem,
 	SelectList,
 	truncateToWidth,
-} from "@step-harness/pi-tui";
+} from "@abyss/pi-tui";
 import { keyHint, rawKeyHint } from "../render/keybinding-hints.ts";
 import { highlightCode, initTheme, theme } from "../theme/theme.ts";
 import type { StepThemeOption } from "./theme-prompt.ts";

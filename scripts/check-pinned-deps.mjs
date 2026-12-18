@@ -22,7 +22,7 @@ function collectPackageJsonFiles(directory) {
 }
 
 function isInternalWorkspaceDependency(name) {
-	return name.startsWith("@step-harness/");
+	return name.startsWith("@abyss/");
 }
 
 function isNonRegistrySpecifier(specifier) {
@@ -61,7 +61,7 @@ if (process.argv.includes("--self-test")) {
 	expect(classifyDependency("lodash", "~4.17.21"), "violation", "tilde range");
 	expect(classifyDependency("lodash", "4.x"), "violation", "wildcard range");
 	expect(classifyDependency("aliased", "npm:left-pad@^1.3.0"), "violation", "npm alias range");
-	expect(classifyDependency("@step-harness/providers", "^1.0.0"), "skip", "internal workspace dep");
+	expect(classifyDependency("@abyss/providers", "^1.0.0"), "skip", "internal workspace dep");
 	expect(classifyDependency("dep", "workspace:*"), "skip", "workspace protocol");
 	expect(classifyDependency("dep", "file:../local"), "skip", "file protocol");
 

@@ -1,6 +1,6 @@
-import type { MarkdownTransformer } from "@step-harness/coding-agent";
-import { getMarkdownTheme, theme } from "@step-harness/coding-agent";
-import { Box, Container, isIncrementalRenderDisabled, Markdown, type MarkdownTheme } from "@step-harness/pi-tui";
+import type { MarkdownTransformer } from "@abyss/coding-agent";
+import { getMarkdownTheme, theme } from "@abyss/coding-agent";
+import { Box, Container, isIncrementalRenderDisabled, Markdown, type MarkdownTheme } from "@abyss/pi-tui";
 import { createMarkdownTransform } from "./markdown-transform.ts";
 
 const OSC133_ZONE_START = "\x1b]133;A\x07";

@@ -1,4 +1,4 @@
-import { SkillIgnoreMatcher } from "@step-harness/agent-core";
+import { SkillIgnoreMatcher } from "@abyss/agent-core";
 import { existsSync, readdirSync, readFileSync, statSync } from "fs";
 import { basename, dirname, join, relative, resolve, sep } from "path";
 import { CONFIG_DIR_NAME, getAgentDir } from "../config.ts";

@@ -2,9 +2,9 @@
  * TUI session selector for --resume flag
  */
 
-import type { SessionInfo, SessionListProgress, SettingsManager } from "@step-harness/coding-agent";
-import { KeybindingsManager } from "@step-harness/coding-agent";
-import { setKeybindings } from "@step-harness/pi-tui";
+import type { SessionInfo, SessionListProgress, SettingsManager } from "@abyss/coding-agent";
+import { KeybindingsManager } from "@abyss/coding-agent";
+import { setKeybindings } from "@abyss/pi-tui";
 import { createStartupTui, type StartupTuiPathOptions, startStartupTui } from "./startup-ui.ts";
 import { SessionSelectorComponent } from "./view/dialogs/session-selector.ts";
 

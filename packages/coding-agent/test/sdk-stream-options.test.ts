@@ -7,7 +7,7 @@ import {
 	createAssistantMessageEventStream,
 	type Model,
 	type SimpleStreamOptions,
-} from "@step-harness/providers";
+} from "@abyss/providers";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { AuthStorage } from "../src/core/auth-storage.ts";
 import type { ModelRequestCompleted, ModelRequestStarted } from "../src/core/model-request-observer.ts";
@@ -64,8 +64,9 @@ describe("createAgentSession stream options", () => {
 				input: 0,
 				output: 0,
 				cacheRead: 0,
-				cacheWrite: 0,
-				totalTokens: 0,
+				cacheWrite: 5,
+				cacheWrite1h: 3,
+				totalTokens: 5,
 				cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
 			},
 			stopReason: "stop",
@@ -235,6 +236,7 @@ describe("createAgentSession stream options", () => {
 				model: model.id,
 				outcome: "ok",
 				statusCode: 0,
+				usage: { cacheWrite: 5, cacheWrite1h: 3 },
 			});
 		} finally {
 			session.dispose();

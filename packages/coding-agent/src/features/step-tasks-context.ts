@@ -1,4 +1,4 @@
-import type { AgentMessage } from "@step-harness/agent-core";
+import type { AgentMessage } from "@abyss/agent-core";
 import { StableContextNotices } from "../core/compaction/live-context/stable-notices.ts";
 import type { CustomMessage } from "../core/messages.ts";
 

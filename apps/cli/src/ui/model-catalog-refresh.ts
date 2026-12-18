@@ -1,6 +1,6 @@
-import type { ModelRuntime } from "@step-harness/coding-agent";
-import { raceWithAbortSignal } from "@step-harness/coding-agent";
-import type { ModelsRefreshResult } from "@step-harness/providers";
+import type { ModelRuntime } from "@abyss/coding-agent";
+import { raceWithAbortSignal } from "@abyss/coding-agent";
+import type { ModelsRefreshResult } from "@abyss/providers";
 
 type ModelCatalogRuntime = Pick<ModelRuntime, "refresh">;
 

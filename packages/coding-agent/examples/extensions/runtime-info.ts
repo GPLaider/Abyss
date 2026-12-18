@@ -4,7 +4,7 @@
  * Then use /runtime-info, or add --runtime-info for automatic reports.
  * See docs/runtime-info.md for the observation limits and output schema.
  */
-import type { ExtensionAPI, ExtensionContext } from "@step-harness/coding-agent";
+import type { ExtensionAPI, ExtensionContext } from "@abyss/coding-agent";
 
 type ResetEvent = "context" | "model_select" | "thinking_level_select" | "session_compact" | "session_tree";
 type ReportEvent = ResetEvent | "command" | "session_start" | "before_provider_request";

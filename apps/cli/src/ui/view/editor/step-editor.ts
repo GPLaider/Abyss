@@ -1,5 +1,5 @@
-import type { KeybindingsManager } from "@step-harness/coding-agent";
-import { CustomEditor, theme } from "@step-harness/coding-agent";
+import type { KeybindingsManager } from "@abyss/coding-agent";
+import { CustomEditor, theme } from "@abyss/coding-agent";
 import {
 	CURSOR_MARKER,
 	type EditorOptions,
@@ -7,7 +7,7 @@ import {
 	type TUI,
 	truncateToWidth,
 	visibleWidth,
-} from "@step-harness/pi-tui";
+} from "@abyss/pi-tui";
 import { paintStepWordmarkBorder } from "../chrome/step-wordmark.ts";
 
 /** The hint shown before the first prompt is typed. */
@@ -90,7 +90,7 @@ function createStepSelectListTheme(editorTheme: EditorTheme): EditorTheme["selec
  * behavior therefore remains the native path.
  */
 export class StepEditor extends CustomEditor {
-	private readonly placeholder: string;
+	protected placeholder: string;
 	private highlightedText = "";
 	private highlights = new Map<number, { start: number; end: number; shimmer: boolean }[]>();
 	private keywordCount = 0;

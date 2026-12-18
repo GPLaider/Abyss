@@ -1,4 +1,4 @@
-import { fauxAssistantMessage } from "@step-harness/providers";
+import { fauxAssistantMessage } from "@abyss/providers";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ExtensionMode } from "../../../src/core/extensions/index.ts";
 import { createStepGoalExtension } from "../../../src/features/step-schedule.ts";

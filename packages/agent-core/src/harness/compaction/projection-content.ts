@@ -1,11 +1,11 @@
 /**
  * Content measurement, hashing, marker, and classification helpers shared by
  * the projection modules. Everything here is pure and depends only on
- * `@step-harness/providers` message types.
+ * `@abyss/providers` message types.
  */
 
-import type { ImageContent, Message, TextContent, ToolResultMessage, UserMessage } from "@step-harness/providers";
-import { estimateMessageTokens as estimateProviderMessageTokens } from "@step-harness/providers";
+import type { ImageContent, Message, TextContent, ToolResultMessage, UserMessage } from "@abyss/providers";
+import { estimateMessageTokens as estimateProviderMessageTokens } from "@abyss/providers";
 
 // ============================================================================
 // Rewrite markers

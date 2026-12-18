@@ -53,7 +53,7 @@ test("a source-launched subagent starts the real CLI from a different working di
 	expect(parent.stdout).toContain("Usage:");
 
 	// This used to lose tsx's --require/--import hooks and fail with
-	// ERR_MODULE_NOT_FOUND for @step-harness/config/dist/index.js.
+	// ERR_MODULE_NOT_FOUND for @abyss/config/dist/index.js.
 	const child = spawnSync(process.execPath, [...launcher, fixture, "--help"], options);
 	expect(child.error).toBeUndefined();
 	expect(child.status, child.stderr).toBe(0);

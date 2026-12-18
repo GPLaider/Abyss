@@ -1,5 +1,5 @@
 {
-	"name": "@step-harness/contracts",
+	"name": "@abyss/contracts",
 	"version": "0.84.4",
 	"private": true,
 	"description": "Host-to-agent contracts: in-process facade types and wire framing for the step-agent SDK",

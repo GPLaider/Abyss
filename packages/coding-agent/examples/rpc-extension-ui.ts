@@ -18,6 +18,7 @@ import { spawn } from "node:child_process";
 import { dirname, join } from "node:path";
 import * as readline from "node:readline";
 import { fileURLToPath } from "node:url";
+import { resolveStepAgentDir } from "@abyss/coding-agent";
 import {
 	type Component,
 	Container,
@@ -28,7 +29,6 @@ import {
 	type TUI,
 	TuiMainScreen,
 } from "@earendil-works/pi-tui";
-import { resolveStepAgentDir } from "@step-harness/coding-agent";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 

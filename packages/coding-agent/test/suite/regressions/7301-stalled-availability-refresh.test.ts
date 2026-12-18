@@ -1,4 +1,4 @@
-import type { Models } from "@step-harness/providers";
+import type { Models } from "@abyss/providers";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createHarness, type Harness } from "../harness.ts";
 

@@ -1,6 +1,6 @@
 /** Normalization for provider base URLs supplied by user configuration. */
 
-import type { Api } from "@step-harness/providers";
+import type { Api } from "@abyss/providers";
 
 /**
  * Operation path each adapter appends to the configured base URL.  Only APIs

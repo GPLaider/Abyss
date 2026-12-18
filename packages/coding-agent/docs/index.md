@@ -7,7 +7,7 @@ Step is a minimal terminal coding harness. It is designed to stay small at the c
 Install Step with npm:
 
 ```bash
-npm install -g --ignore-scripts @step-harness/coding-agent
+npm install -g --ignore-scripts @abyss/coding-agent
 ```
 
 `--ignore-scripts` disables dependency lifecycle scripts during install. Step does not require install scripts for normal npm installs.
@@ -15,10 +15,10 @@ npm install -g --ignore-scripts @step-harness/coding-agent
 To uninstall step itself, use npm for curl and npm installs:
 
 ```bash
-npm uninstall -g @step-harness/coding-agent
+npm uninstall -g @abyss/coding-agent
 ```
 
-For pnpm, Yarn, or Bun installs, use the matching global remove command: `pnpm remove -g @step-harness/coding-agent`, `yarn global remove @step-harness/coding-agent`, or `bun uninstall -g @step-harness/coding-agent`.
+For pnpm, Yarn, or Bun installs, use the matching global remove command: `pnpm remove -g @abyss/coding-agent`, `yarn global remove @abyss/coding-agent`, or `bun uninstall -g @abyss/coding-agent`.
 
 Then run it in a project directory:
 
