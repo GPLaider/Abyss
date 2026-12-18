@@ -1,4 +1,4 @@
-import { closeSync, constants, fstatSync, mkdirSync, openSync, readFileSync } from "node:fs";
+import { closeSync, constants, fstatSync, lstatSync, mkdirSync, openSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import {
@@ -6,6 +6,7 @@ import {
 	createAgentSession,
 	DefaultResourceLoader,
 	defineTool,
+	loadSkillsFromDir,
 	ModelRuntime,
 	observeModelRequestStream,
 	SessionManager,
@@ -182,6 +183,19 @@ function rootInstructions(cwd: string) {
 	}
 }
 
+function workspaceSkills(cwd: string) {
+	const agentsDir = join(cwd, ".agents");
+	const skillsDir = join(agentsDir, "skills");
+	try {
+		if (!lstatSync(agentsDir).isDirectory() || !lstatSync(skillsDir).isDirectory()) {
+			return { skills: [], diagnostics: [] };
+		}
+	} catch {
+		return { skills: [], diagnostics: [] };
+	}
+	return loadSkillsFromDir({ dir: skillsDir, source: "project" });
+}
+
 const sessionGrants = new WeakMap<AgentSession, Map<string, number>>();
 export function revokeFileGrants(session: AgentSession) {
 	sessionGrants.get(session)?.clear();
@@ -251,11 +265,15 @@ export async function createAbyssTurn(
 			provider: { maxRetries: 0 },
 		},
 	});
-	// Keep this host isolated from installed packages and project startup hooks.
+	// Keep this host isolated from installed packages and global/parent startup hooks,
+	// while loading workspace-local AGENTS.md and .agents/skills/ in coding modes.
 	const loadInstructions = !!selected && mode !== "chat";
 	class WorkspaceLoader extends DefaultResourceLoader {
 		override getAgentsFiles() {
 			return { agentsFiles: loadInstructions ? rootInstructions(cwd) : [] };
+		}
+		override getSkills() {
+			return loadInstructions ? workspaceSkills(cwd) : { skills: [], diagnostics: [] };
 		}
 		override getSystemPrompt() {
 			return sudoPrompt.active && sudoPrompt.mode === "replace" ? sudoPrompt.text : undefined;

@@ -19,6 +19,11 @@ type Params = Record<string, unknown>;
 type Mode = "agent" | "chat";
 type Attached = { cwd: string; current: string; mode: Mode; predictionLeaf?: string };
 
+// Read-only workspace inspection tools run without prompting over ACP so unattended
+// sessions do not stall on permission timeouts. Mutating/exec tools and faux test tools
+// continue to pass through session/request_permission.
+const acpAutoApprovedTools: ReadonlySet<string> = new Set(["read", "ls", "find", "grep"]);
+
 function modeOf(manager: SessionManager): Mode {
 	const entry = manager
 		.getBranch()
@@ -205,8 +210,9 @@ class AcpHost {
 			if (decision?.block) return decision;
 			const toolCallId = context.toolCall.id;
 			if (
-				!(await this.permission(sessionId, toolCallId, toolTitle(context.toolCall.name), signal, context.args)) ||
-				signal.aborted
+				!acpAutoApprovedTools.has(context.toolCall.name) &&
+				(!(await this.permission(sessionId, toolCallId, toolTitle(context.toolCall.name), signal, context.args)) ||
+					signal.aborted)
 			) {
 				denied = true;
 				return { block: true, terminate: true, reason: "승인이 거절되었습니다." };

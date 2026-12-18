@@ -377,3 +377,92 @@ it("offers one suggestion per successful online chat turn and cancels obsolete w
 		rmSync(home, { recursive: true, force: true });
 	}
 }, 15000);
+
+it("auto-approves read-only inspection tools over ACP while still gating write tools", async () => {
+	const home = realpathSync(mkdtempSync(join(tmpdir(), "abyss-acp-readonly-")));
+	writeFileSync(join(home, "hello.txt"), "sentinel-value");
+	let round = 0;
+	const server = createServer((req, res) => {
+		req.resume();
+		round++;
+		res.writeHead(200, { "Content-Type": "text/event-stream" });
+		if (round === 1) {
+			const tool = {
+				index: 0,
+				id: "call-read",
+				type: "function",
+				function: { name: "read", arguments: JSON.stringify({ path: "hello.txt" }) },
+			};
+			res.end(
+				`data: ${JSON.stringify({ id: "r1", model: "demo", choices: [{ index: 0, delta: { role: "assistant", tool_calls: [tool] }, finish_reason: "tool_calls" }], usage: { prompt_tokens: 10, completion_tokens: 5 } })}\n\ndata: [DONE]\n\n`,
+			);
+			return;
+		}
+		if (round === 2) {
+			const tool = {
+				index: 0,
+				id: "call-write",
+				type: "function",
+				function: { name: "write", arguments: JSON.stringify({ path: "out.txt", content: "blocked" }) },
+			};
+			res.end(
+				`data: ${JSON.stringify({ id: "r2", model: "demo", choices: [{ index: 0, delta: { role: "assistant", tool_calls: [tool] }, finish_reason: "tool_calls" }], usage: { prompt_tokens: 15, completion_tokens: 5 } })}\n\ndata: [DONE]\n\n`,
+			);
+			return;
+		}
+		res.end(
+			`data: ${JSON.stringify({ id: "r3", model: "demo", choices: [{ index: 0, delta: { role: "assistant", content: "done" }, finish_reason: "stop" }], usage: { prompt_tokens: 20, completion_tokens: 2 } })}\n\ndata: [DONE]\n\n`,
+		);
+	});
+	server.listen(0, "127.0.0.1");
+	await once(server, "listening");
+	const address = server.address();
+	if (!address || typeof address === "string") throw new Error();
+	writeFileSync(
+		join(home, "providers.json"),
+		JSON.stringify({
+			profiles: [
+				{
+					enabled: true,
+					id: "local",
+					api: "openai-completions",
+					baseUrl: `http://127.0.0.1:${address.port}`,
+					models: [{ id: "demo", contextWindow: 32000, maxTokens: 1024 }],
+				},
+			],
+		}),
+	);
+	const c = mockClient(home, true);
+	try {
+		await c.start();
+		c.request(2, "session/new", { cwd: home, mcpServers: [] });
+		const { sessionId } = (await c.next()).result;
+		c.request(3, "session/set_config_option", { sessionId, configId: "model", value: "local/demo" });
+		expect((await c.next()).result).toBeDefined();
+		c.prompt(4, sessionId, "inspect and write");
+		// Read tool must run immediately without session/request_permission:
+		expect(await c.next()).toMatchObject({
+			method: "session/update",
+			params: { sessionId, update: { sessionUpdate: "tool_call", title: "read", status: "pending" } },
+		});
+		expect(await c.next()).toMatchObject({
+			method: "session/update",
+			params: { sessionId, update: { sessionUpdate: "tool_call_update", status: "in_progress" } },
+		});
+		expect(await c.next()).toMatchObject({
+			method: "session/update",
+			params: { sessionId, update: { sessionUpdate: "tool_call_update", status: "completed" } },
+		});
+		// Write tool must still request permission:
+		const askId = await c.permission(sessionId);
+		c.answer(askId, "deny");
+		const end = await c.until(4);
+		expect(end.frame.result).toMatchObject({ stopReason: "refusal" });
+		await c.close();
+	} finally {
+		c.child.kill();
+		server.closeAllConnections();
+		server.close();
+		rmSync(home, { recursive: true, force: true });
+	}
+}, 15000);

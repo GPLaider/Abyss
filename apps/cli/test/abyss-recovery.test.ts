@@ -1,4 +1,4 @@
-import { mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ModelRuntime,SessionManager } from "@abyss/coding-agent";
@@ -181,9 +181,37 @@ it("revokes repeated approvals on reset, argument changes and timeout",async()=>
  revokeFileGrants(session);
  await write("two");
  expect(approve).toHaveBeenCalledTimes(3);
- const future=Date.now()+601000;
- vi.spyOn(Date,"now").mockReturnValue(future);
- await write("two");
- expect(approve).toHaveBeenCalledTimes(4);
- }finally{session.dispose();}
+  const future=Date.now()+601000;
+  vi.spyOn(Date,"now").mockReturnValue(future);
+  await write("two");
+  expect(approve).toHaveBeenCalledTimes(4);
+  }finally{session.dispose();}
+});
+
+it("loads workspace-local .agents/skills in agent mode while isolating global skills and chat mode", async () => {
+	const workspace = join(home, "workspace");
+	mkdirSync(join(workspace, ".agents", "skills", "triage-skill"), { recursive: true });
+	writeFileSync(
+		join(workspace, ".agents", "skills", "triage-skill", "SKILL.md"),
+		"---\nname: triage-skill\ndescription: Local workspace triage skill\n---\nAlways check auth boundaries.\n",
+	);
+	mkdirSync(join(home, ".agents", "skills", "global-skill"), { recursive: true });
+	writeFileSync(
+		join(home, ".agents", "skills", "global-skill", "SKILL.md"),
+		"---\nname: global-skill\ndescription: Global skill outside workspace\n---\nShould not load.\n",
+	);
+	const agentTurn = await createAbyssTurn(SessionManager.inMemory(workspace), "", catalog(), id, undefined, "interactive");
+	try {
+		expect(agentTurn.session.systemPrompt).toContain("triage-skill");
+		expect(agentTurn.session.systemPrompt).toContain("Local workspace triage skill");
+		expect(agentTurn.session.systemPrompt).not.toContain("global-skill");
+	} finally {
+		agentTurn.session.dispose();
+	}
+	const chatTurn = await createAbyssTurn(SessionManager.inMemory(workspace), "", catalog(), id, undefined, "chat");
+	try {
+		expect(chatTurn.session.systemPrompt).not.toContain("triage-skill");
+	} finally {
+		chatTurn.session.dispose();
+	}
 });
