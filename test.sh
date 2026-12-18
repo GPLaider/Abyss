@@ -16,7 +16,7 @@ build_outputs=(
 	"packages/config/dist/index.js"
 	"packages/lark-adapter/dist/index.js"
 	"packages/coding-agent/dist/index.js"
-	"apps/cli/dist/main.js"
+	"apps/cli/dist/abyss.js"
 )
 needs_build=false
 for output in "${build_outputs[@]}"; do
