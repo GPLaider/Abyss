@@ -163,6 +163,3 @@ export async function pickModel(dialogs: ModelDialogs, current: string, query = 
 	if (action.kind === "custom") return connectCustomEndpoint(dialogs, home);
 	return connectProvider(dialogs, search, home);
 }
-
-/** Backwards-compatible export name for existing tests/callers. */
-export const pickDeepSeek = pickModel;

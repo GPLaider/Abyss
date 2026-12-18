@@ -13,6 +13,7 @@ const packages = [
 	{ directory: "packages/config", name: "@abyss/config" },
 	{ directory: "packages/contracts", name: "@abyss/contracts" },
 	{ directory: "packages/coding-agent", name: "@abyss/coding-agent" },
+	{ directory: "apps/cli", name: "@abyss/cli" },
 ];
 
 function printUsage() {
@@ -20,7 +21,7 @@ function printUsage() {
 
 Builds and packs internal workspace packages, then installs the tarballs into an
 isolated directory outside the repository for local runtime smoke testing. This
-is a development check only; StepCode releases standalone binaries.
+is a development check only; Abyss releases standalone binaries.
 
 Options:
   --out <dir>          Output directory. Defaults to a new directory under ${tmpdir()}
@@ -115,7 +116,7 @@ function isInsidePath(child, parent) {
 
 function prepareOutputDirectory(options, repoRoot) {
 	if (!options.outDir) {
-		return mkdtempSync(join(tmpdir(), "pi-local-release-"));
+		return mkdtempSync(join(tmpdir(), "abyss-local-release-"));
 	}
 
 	const outDir = resolve(options.outDir);
@@ -154,6 +155,8 @@ function buildBunBinaryRelease(targetDirectory, archiveDirectory) {
 	const platform = currentBinaryPlatform();
 	const binaryBuildDirectory = join(archiveDirectory, "binary-build");
 	run("./scripts/build-binaries.sh", [
+		"--product",
+		"abyss",
 		"--skip-install",
 		"--skip-deps",
 		"--skip-build",
@@ -164,7 +167,7 @@ function buildBunBinaryRelease(targetDirectory, archiveDirectory) {
 	]);
 	rmSync(targetDirectory, { force: true, recursive: true });
 	cpSync(join(binaryBuildDirectory, platform), targetDirectory, { recursive: true });
-	const archiveName = platform.startsWith("windows-") ? `step-${platform}.zip` : `step-${platform}.tar.gz`;
+	const archiveName = platform.startsWith("windows-") ? `abyss-${platform}.zip` : `abyss-${platform}.tar.gz`;
 	cpSync(join(binaryBuildDirectory, archiveName), join(archiveDirectory, archiveName));
 	return platform;
 }
@@ -197,7 +200,7 @@ function createCommandShim(installDirectory, command) {
 }
 
 function createCliShims(installDirectory) {
-	createCommandShim(installDirectory, "step");
+	createCommandShim(installDirectory, "abyss");
 }
 
 function packPackage(pkg, tarballDirectory) {
@@ -220,7 +223,7 @@ const options = parseArgs();
 const repoRoot = process.cwd();
 const rootPackageJson = readPackageJson(repoRoot);
 
-if (rootPackageJson.name !== "stepcode") {
+if (rootPackageJson.name !== "abyss") {
 	throw new Error("Run this script from the repository root");
 }
 
@@ -292,9 +295,9 @@ for (const tarball of tarballs.values()) {
 if (!options.skipInstall) {
 	console.log("\nLocal Bun binary release:");
 	console.log(`  ${binaryDirectory}`);
-	console.log(`  ${join(outDir, `step-${binaryPlatform}.${String(binaryPlatform).startsWith("windows-") ? "zip" : "tar.gz"}`)}`);
+	console.log(`  ${join(outDir, `abyss-${binaryPlatform}.${String(binaryPlatform).startsWith("windows-") ? "zip" : "tar.gz"}`)}`);
 	console.log("\nRun the local Bun binary release from outside the repository:");
-	console.log(`  ${join(binaryDirectory, String(binaryPlatform).startsWith("windows-") ? "step.exe" : "step")} --help`);
+	console.log(`  ${join(binaryDirectory, String(binaryPlatform).startsWith("windows-") ? "abyss.exe" : "abyss")} --help`);
 
 	console.log("\nIsolated npm install:");
 	console.log(`  ${nodeInstallDirectory}`);

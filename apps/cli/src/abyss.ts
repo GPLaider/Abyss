@@ -2,7 +2,7 @@
 
 import { isAbsolute } from "node:path";
 import { parseArgs } from "node:util";
-import type { SessionManager } from "@abyss/coding-agent";
+import { type SessionManager, VERSION } from "@abyss/coding-agent";
 import { contentText } from "@abyss/providers";
 import { abyssBanner, BRAND_COLUMNS, whale } from "./abyss-brand.ts";
 import { catalog, refreshCatalog } from "./abyss-catalog.ts";
@@ -97,10 +97,15 @@ async function main() {
 			"sudoprompt-reset": { type: "boolean" },
 			usage: { type: "boolean" },
 			resume: { type: "string" },
+			version: { type: "boolean", short: "v" },
 			help: { type: "boolean", short: "h" },
 		},
 		allowPositionals: true,
 	});
+	if (values.version) {
+		console.log(`abyss ${VERSION}`);
+		return;
+	}
 	if (values["no-predict"] && values.predict !== undefined) throw new Error(usage);
 	if (values["sudoprompt-mode"] !== undefined && !isSudoPromptMode(values["sudoprompt-mode"])) {
 		throw new Error("--sudoprompt-mode는 append 또는 replace만 지정할 수 있습니다.");

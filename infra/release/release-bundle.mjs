@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-/** Build and optionally publish the versioned StepCode binary bundle. */
+/** Build and optionally publish the versioned Abyss binary bundle. */
 
 import { createHash } from "node:crypto";
 import { execFile } from "node:child_process";
@@ -28,7 +28,7 @@ export function normalizeReleaseVersion(value) {
 }
 
 export function archiveName(version, target) {
-	return `step-${version}-${target.id}.${target.archiveType}`;
+	return `abyss-${version}-${target.id}.${target.archiveType}`;
 }
 
 export function createReleaseManifest({ version, baseUrl, artifacts, generatedAt = new Date().toISOString() }) {
@@ -44,7 +44,7 @@ export function createReleaseManifest({ version, baseUrl, artifacts, generatedAt
 }
 
 export function renderInstallTemplate(template, baseUrl) {
-	return template.replaceAll("__STEP_RELEASE_BASE_URL__", String(baseUrl).replace(/\/+$/u, ""));
+	return template.replaceAll("__ABYSS_RELEASE_BASE_URL__", String(baseUrl).replace(/\/+$/u, ""));
 }
 
 function parseArgs(argv) {
@@ -82,7 +82,7 @@ async function main() {
 		return;
 	}
 	const version = normalizeReleaseVersion(args.get("version") ?? process.env.CI_COMMIT_TAG ?? process.env.RELEASE_BUNDLE_VERSION);
-	const baseUrl = String(args.get("base-url") ?? process.env.STEP_RELEASE_BASE_URL ?? "https://release.example.test/stepcode").replace(/\/+$/u, "");
+	const baseUrl = String(args.get("base-url") ?? process.env.ABYSS_RELEASE_BASE_URL ?? "https://release.example.test/abyss").replace(/\/+$/u, "");
 	const dryRun = args.has("dry-run");
 	const releaseDir = path.join(repoRoot, "dist", "release");
 	if (dryRun) {
@@ -92,20 +92,20 @@ async function main() {
 
 	await rm(releaseDir, { recursive: true, force: true });
 	await mkdir(releaseDir, { recursive: true });
-	const buildDir = await mkdtemp(path.join(os.tmpdir(), "stepcode-release-build-"));
+	const buildDir = await mkdtemp(path.join(os.tmpdir(), "abyss-release-build-"));
 	try {
-		await run("bash", ["scripts/build-binaries.sh", "--product", "step", "--offline-model-data", "--out", buildDir], {
+		await run("bash", ["scripts/build-binaries.sh", "--product", "abyss", "--offline-model-data", "--out", buildDir], {
 			env: {
-				STEPCODE_BUILD_VERSION: version,
-				STEPCODE_BUILD_CHANNEL: "release",
-				STEPCODE_BUILD_COMMIT: process.env.CI_COMMIT_SHORT_SHA ?? "",
+				ABYSS_BUILD_VERSION: version,
+				ABYSS_BUILD_CHANNEL: "release",
+				ABYSS_BUILD_COMMIT: process.env.CI_COMMIT_SHORT_SHA ?? "",
 			},
 		});
 		const versionDir = path.join(releaseDir, version);
 		await mkdir(versionDir, { recursive: true });
 		const artifacts = [];
 		for (const target of TARGETS) {
-			const sourceName = `step-${target.id}.${target.archiveType}`;
+			const sourceName = `abyss-${target.id}.${target.archiveType}`;
 			const sourcePath = path.join(buildDir, sourceName);
 			const fileName = archiveName(version, target);
 			const destination = path.join(versionDir, fileName);
@@ -126,7 +126,7 @@ async function main() {
 			});
 		}
 
-		process.stdout.write(`StepCode ${version} bundle ready at ${releaseDir}\n`);
+		process.stdout.write(`Abyss ${version} bundle ready at ${releaseDir}\n`);
 	} finally {
 		await rm(buildDir, { recursive: true, force: true });
 	}

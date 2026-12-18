@@ -13,15 +13,15 @@ Inherits the [root rules](../../AGENTS.md). This directory provides local releas
 
 - This repository generates local artifacts only. Do not add uploads, protected tags, private CI, object-store SDKs, credentials, or internal publication services.
 - When changing targets, check `release-targets.json`, the bundle's `TARGETS`, build scripts, and both installers together. Do not assume these files are generated from a single source.
-- Use existing build identity for Step version / channel / commit, independently of compatibility-package versions. Keep version formats, archive names, manifest URLs, and checksums consistent.
-- Preserve `tar.gz` for macOS / Linux and `zip` for Windows, with actual `step` / `step.exe` output names.
-- Replace `__STEP_RELEASE_BASE_URL__` through template rendering. Tests use fake URLs; do not embed private addresses or credentials.
+- Use existing build identity for Abyss version / channel / commit, independently of compatibility-package versions. Keep version formats, archive names, manifest URLs, and checksums consistent.
+- Preserve `tar.gz` for macOS / Linux and `zip` for Windows, with actual `abyss` / `abyss.exe` output names.
+- Replace `__ABYSS_RELEASE_BASE_URL__` through template rendering. Tests use fake URLs; do not embed private addresses or credentials.
 - Preserve platform detection, verification, failure cleanup, and PATH / installation-directory handling. Download or checksum failures must not report installation success.
 - Packaging cleanup is limited to explicit artifact directories and the current temporary build directory. Installer updates follow existing target-directory handling without expanding into user configuration or unrelated files.
 
 ## Validation and documentation
 
 - Run root `node --test scripts/release-bundle.test.mjs`.
-- Check all six archive names with `node infra/release/release-bundle.mjs --version 0.1.0 --base-url https://release.example.test/stepcode --dry-run`, without starting actual publication.
+- Check all six archive names with `node infra/release/release-bundle.mjs --version 0.1.0 --base-url https://release.example.test/abyss --dry-run`, without starting actual publication.
 - Run `bash -n infra/release/install.sh` for the shell template. Validate PowerShell changes on the corresponding platform and report any untested platforms.
 - Update installation / local-build guidance.

@@ -1,25 +1,25 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-  Install or update StepCode on Windows.
+  Install or update Abyss on Windows.
 
 .DESCRIPTION
   This is the Windows counterpart to infra/release/install.sh.  Release
   manifests are authoritative for the package URL and checksum; the installer
   only knows how to select the current Windows architecture and lay out the
-  files expected by the Step runtime.
+  files expected by the Abyss runtime.
 
 .PARAMETER Version
-  A release version (vX.Y.Z, step-vX.Y.Z, refs/tags/vX.Y.Z) or latest.
+  A release version (vX.Y.Z, abyss-vX.Y.Z, refs/tags/vX.Y.Z) or latest.
 
 .PARAMETER InstallDir
-  Directory containing step.exe. Defaults to STEP_INSTALL_DIR or
-  %USERPROFILE%\.stepcode\bin.
+  Directory containing abyss.exe. Defaults to ABYSS_INSTALL_DIR or
+  %USERPROFILE%\.abyss\bin.
 
 .PARAMETER AgentDir
-  Step agent data directory. Managed fd/rg binaries are placed in its bin
-  subdirectory. Defaults to STEP_CODING_AGENT_DIR or
-  %USERPROFILE%\.stepcode\agent.
+  Abyss data directory. Managed fd/rg binaries are placed in its bin
+  subdirectory. Defaults to ABYSS_HOME or
+  %USERPROFILE%\.abyss.
 #>
 [CmdletBinding()]
 param(
@@ -38,28 +38,28 @@ $HomeDir = if ($env:USERPROFILE) {
   [Environment]::GetFolderPath([Environment+SpecialFolder]::UserProfile)
 }
 
-$BaseUrl = if ($env:STEP_RELEASE_BASE_URL) {
-  $env:STEP_RELEASE_BASE_URL
+$BaseUrl = if ($env:ABYSS_RELEASE_BASE_URL) {
+  $env:ABYSS_RELEASE_BASE_URL
 } else {
-  '__STEP_RELEASE_BASE_URL__'
+  '__ABYSS_RELEASE_BASE_URL__'
 }
 $BaseUrl = $BaseUrl.TrimEnd('/')
 
 if (-not $Version) {
-  $Version = if ($env:STEP_VERSION) { $env:STEP_VERSION } else { 'latest' }
+  $Version = if ($env:ABYSS_VERSION) { $env:ABYSS_VERSION } else { 'latest' }
 }
 if (-not $InstallDir) {
-  $InstallDir = if ($env:STEP_INSTALL_DIR) {
-    $env:STEP_INSTALL_DIR
+  $InstallDir = if ($env:ABYSS_INSTALL_DIR) {
+    $env:ABYSS_INSTALL_DIR
   } else {
-    Join-Path $HomeDir '.stepcode\bin'
+    Join-Path $HomeDir '.abyss\bin'
   }
 }
 if (-not $AgentDir) {
-  $AgentDir = if ($env:STEP_CODING_AGENT_DIR) {
-    $env:STEP_CODING_AGENT_DIR
+  $AgentDir = if ($env:ABYSS_HOME) {
+    $env:ABYSS_HOME
 	} else {
-    Join-Path $HomeDir '.stepcode\agent'
+    Join-Path $HomeDir '.abyss'
   }
 }
 
@@ -100,7 +100,7 @@ function Normalize-Version {
   param([Parameter(Mandatory = $true)][string]$InputVersion)
   $normalized = $InputVersion.Trim()
   $normalized = $normalized -replace '^refs/tags/', ''
-  $normalized = $normalized -replace '^step-v', ''
+  $normalized = $normalized -replace '^abyss-v', ''
   $normalized = $normalized -replace '^v', ''
   if ($normalized -notmatch '^\d+\.\d+\.\d+$') {
     Stop-WithError "invalid release version '$InputVersion' (expected vX.Y.Z or latest)"
@@ -130,7 +130,7 @@ function Get-TargetId {
 function Get-Manifest {
   param([Parameter(Mandatory = $true)][string]$ManifestUrl)
   try {
-    return Invoke-RestMethod -Uri $ManifestUrl -Headers @{ 'User-Agent' = 'stepcode-installer' } -UseBasicParsing
+    return Invoke-RestMethod -Uri $ManifestUrl -Headers @{ 'User-Agent' = 'abyss-installer' } -UseBasicParsing
   } catch {
     Stop-WithError "failed to fetch release manifest $ManifestUrl ($($_.Exception.Message))"
   }
@@ -168,7 +168,7 @@ function Invoke-Download {
     [Parameter(Mandatory = $true)][string]$Destination
   )
   try {
-    Invoke-WebRequest -Uri $Url -OutFile $Destination -Headers @{ 'User-Agent' = 'stepcode-installer' } -UseBasicParsing
+    Invoke-WebRequest -Uri $Url -OutFile $Destination -Headers @{ 'User-Agent' = 'abyss-installer' } -UseBasicParsing
   } catch {
     Stop-WithError "failed to download $Url ($($_.Exception.Message))"
   }
@@ -199,7 +199,7 @@ function Move-RunningBinaryAside {
     # renamed. The self-update path relies on this replacement behavior.
     Move-Item -LiteralPath $BinaryPath -Destination $asidePath -Force -ErrorAction Stop | Out-Null
   } catch {
-    Stop-WithError "could not move the existing step.exe aside: $($_.Exception.Message). Close running Step processes and retry"
+    Stop-WithError "could not move the existing abyss.exe aside: $($_.Exception.Message). Close running Abyss processes and retry"
   }
   return $asidePath
 }
@@ -271,12 +271,12 @@ function Install-Package {
     Stop-WithError "could not extract the release archive ($($_.Exception.Message))"
   }
 
-  $binary = Join-Path $ExtractDir 'step.exe'
+  $binary = Join-Path $ExtractDir 'abyss.exe'
   if (-not (Test-Path -LiteralPath $binary -PathType Leaf)) {
-    Stop-WithError 'release archive does not contain step.exe'
+    Stop-WithError 'release archive does not contain abyss.exe'
   }
 
-  $target = Join-Path $Destination 'step.exe'
+  $target = Join-Path $Destination 'abyss.exe'
   $asidePath = $null
   if (Test-Path -LiteralPath $target -PathType Leaf) {
     $asidePath = Move-RunningBinaryAside -BinaryPath $target
@@ -348,7 +348,7 @@ function Install-ManagedTool {
 
   try {
     $metadataUrl = "https://api.github.com/repos/$Repository/releases/latest"
-    $metadata = Invoke-RestMethod -Uri $metadataUrl -Headers @{ 'User-Agent' = 'stepcode-installer'; Accept = 'application/vnd.github+json' } -UseBasicParsing
+    $metadata = Invoke-RestMethod -Uri $metadataUrl -Headers @{ 'User-Agent' = 'abyss-installer'; Accept = 'application/vnd.github+json' } -UseBasicParsing
     $tag = [string](Get-ObjectProperty -Object $metadata -Name 'tag_name')
     if (-not $tag) {
       throw "GitHub release metadata did not contain tag_name"
@@ -392,7 +392,7 @@ function Test-Install {
   param([Parameter(Mandatory = $true)][string]$BinaryPath)
   & $BinaryPath --version *> $null
   if ($LASTEXITCODE -ne 0) {
-    Stop-WithError 'installed step failed smoke test'
+    Stop-WithError 'installed abyss failed smoke test'
   }
 }
 
@@ -440,9 +440,9 @@ function Send-EnvironmentChangeBroadcast {
     # Unique type name (namespaced) so a repeated Add-Type in the same session
     # -- e.g. self-update re-running the installer -- does not throw; guard on
     # the type already being loaded before defining it again.
-    $typeName = 'StepCodeInstaller.NativeEnvironmentBroadcast'
+    $typeName = 'AbyssInstaller.NativeEnvironmentBroadcast'
     if (-not ([System.Management.Automation.PSTypeName]$typeName).Type) {
-      Add-Type -Namespace 'StepCodeInstaller' -Name 'NativeEnvironmentBroadcast' -MemberDefinition @'
+      Add-Type -Namespace 'AbyssInstaller' -Name 'NativeEnvironmentBroadcast' -MemberDefinition @'
 [System.Runtime.InteropServices.DllImport("user32.dll", SetLastError = true, CharSet = System.Runtime.InteropServices.CharSet.Auto)]
 public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint Msg, System.IntPtr wParam, string lParam, uint fuFlags, uint uTimeout, out System.UIntPtr lpdwResult);
 '@
@@ -451,7 +451,7 @@ public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint M
     $WM_SETTINGCHANGE = 0x001A
     $SMTO_ABORTIFHUNG = 0x0002
     $result = [UIntPtr]::Zero
-    [void][StepCodeInstaller.NativeEnvironmentBroadcast]::SendMessageTimeout($HWND_BROADCAST, $WM_SETTINGCHANGE, [IntPtr]::Zero, 'Environment', $SMTO_ABORTIFHUNG, 5000, [ref]$result)
+    [void][AbyssInstaller.NativeEnvironmentBroadcast]::SendMessageTimeout($HWND_BROADCAST, $WM_SETTINGCHANGE, [IntPtr]::Zero, 'Environment', $SMTO_ABORTIFHUNG, 5000, [ref]$result)
   } catch {
     # Ignore: notifying other processes is a convenience, not a requirement.
   }
@@ -459,12 +459,11 @@ public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint M
 
 function Write-Result {
   param([Parameter(Mandatory = $true)][string]$ResolvedVersion)
-  $binaryPath = Join-Path $InstallDir 'step.exe'
-  Write-Host "  installed stepcode $ResolvedVersion to $binaryPath" -ForegroundColor Green
+  $binaryPath = Join-Path $InstallDir 'abyss.exe'
+  Write-Host "  installed abyss $ResolvedVersion to $binaryPath" -ForegroundColor Green
 
   # Persist $InstallDir / $AgentDir\bin as resolved (these already carry any
-  # custom STEP_INSTALL_DIR / STEP_CODING_AGENT_DIR values), not hardcoded
-  # defaults.
+  # custom ABYSS_INSTALL_DIR / ABYSS_HOME values), not hardcoded defaults.
   $managedBin = Join-Path $AgentDir 'bin'
   $candidates = @($InstallDir, $managedBin)
 
@@ -511,7 +510,7 @@ function Write-Result {
         foreach ($entry in $missing) {
           Write-Host "  $entry"
         }
-        Write-Log 'open a new shell to use step'
+        Write-Log 'open a new shell to use abyss'
       }
     } finally {
       $key.Close()
@@ -537,12 +536,12 @@ function Write-Result {
 # Detect an installer that was published without base-URL substitution. The
 # sentinel is assembled from two literals so the release renderer's token
 # replacement cannot rewrite this guard along with the real placeholder above.
-$unconfiguredBaseUrl = '__STEP_RELEASE' + '_BASE_URL__'
+$unconfiguredBaseUrl = '__ABYSS_RELEASE' + '_BASE_URL__'
 if ($BaseUrl -eq $unconfiguredBaseUrl) {
   Stop-WithError 'release base URL was not configured in this installer'
 }
 
-$workDir = Join-Path ([IO.Path]::GetTempPath()) ("stepcode-install-" + [Guid]::NewGuid().ToString('N'))
+$workDir = Join-Path ([IO.Path]::GetTempPath()) ("abyss-install-" + [Guid]::NewGuid().ToString('N'))
 try {
   New-Item -ItemType Directory -Path $workDir -Force | Out-Null
 
@@ -579,15 +578,7 @@ try {
   Install-ManagedTools -TargetId $targetId -WorkDir $workDir -ExtractDir $extractDir
 
   Write-Progress-Step -Step 6 -Total 6 -Message 'running smoke test'
-  Test-Install -BinaryPath (Join-Path $InstallDir 'step.exe')
-  try {
-    & (Join-Path $InstallDir 'step.exe') mcp prepare
-    if ($LASTEXITCODE -ne 0) {
-      Write-Warning 'StepPage is not ready; Step remains usable. Run step mcp prepare after upgrading.'
-    }
-  } catch {
-    Write-Warning "StepPage preparation failed; Step remains usable. $($_.Exception.Message)"
-  }
+  Test-Install -BinaryPath (Join-Path $InstallDir 'abyss.exe')
   Write-Result -ResolvedVersion $resolvedVersion
 } catch {
   Write-Host "  error: $($_.Exception.Message)" -ForegroundColor Red

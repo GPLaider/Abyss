@@ -1,30 +1,29 @@
 #!/usr/bin/env bash
 #
-# Build Step binaries for all platforms locally.
-# Mirrors .github/workflows/build-step-binaries.yml
+# Build Abyss binaries for all platforms locally.
 #
 # Usage:
-#   ./scripts/build-binaries.sh [--product <step>] [--skip-install] [--skip-deps] [--skip-build] [--offline-model-data] [--platform <platform>] [--out <dir>]
+#   ./scripts/build-binaries.sh [--product <abyss>] [--skip-install] [--skip-deps] [--skip-build] [--offline-model-data] [--platform <platform>] [--out <dir>]
 #
 # Options:
 #   --skip-install       Skip pnpm install
 #   --skip-deps          Skip installing cross-platform dependencies
 #   --skip-build         Skip the package build
 #   --offline-model-data Build with bundled model data instead of refreshing it
-#   --product <name>     Executables to build/archive (default: step)
+#   --product <name>     Executables to build/archive (default: abyss)
 #   --platform <name>    Build only for specified platform (darwin-arm64, darwin-x64, linux-x64, linux-arm64, windows-x64, windows-arm64)
 #   --out <dir>          Output directory (default: packages/coding-agent/binaries)
 #
 # Output:
 #   packages/coding-agent/binaries/
-#     step-darwin-arm64.tar.gz
-#     step-darwin-x64.tar.gz
-#     step-linux-x64.tar.gz
-#     step-linux-arm64.tar.gz
-#     step-windows-x64.zip
-#     step-windows-arm64.zip
+#     abyss-darwin-arm64.tar.gz
+#     abyss-darwin-x64.tar.gz
+#     abyss-linux-x64.tar.gz
+#     abyss-linux-arm64.tar.gz
+#     abyss-windows-x64.zip
+#     abyss-windows-arm64.zip
 #
-# Each archive contains only the Step executable.
+# Each archive contains the Abyss executable and its runtime assets.
 
 set -euo pipefail
 
@@ -36,15 +35,14 @@ SKIP_BUILD=false
 OFFLINE_MODEL_DATA=false
 PLATFORM=""
 OUTPUT_DIR=""
-PRODUCT="step"
-ARCHIVE_PREFIX="step"
+PRODUCT="abyss"
+ARCHIVE_PREFIX="abyss"
 
-# Step's product identity is independent from the upstream Pi package version.
 # Release CI supplies these values from the tag; local/source builds use the
-# stable Step fallback and a dev channel.
-STEP_BUILD_VERSION="${STEPCODE_BUILD_VERSION:-0.1.0}"
-STEP_BUILD_CHANNEL="${STEPCODE_BUILD_CHANNEL:-dev}"
-STEP_BUILD_COMMIT="${STEPCODE_BUILD_COMMIT:-}"
+# fallback version and a dev channel.
+ABYSS_BUILD_VERSION="${ABYSS_BUILD_VERSION:-0.1.0}"
+ABYSS_BUILD_CHANNEL="${ABYSS_BUILD_CHANNEL:-dev}"
+ABYSS_BUILD_COMMIT="${ABYSS_BUILD_COMMIT:-}"
 
 while [[ $# -gt 0 ]]; do
     case $1 in
@@ -88,38 +86,29 @@ while [[ $# -gt 0 ]]; do
 done
 
 case "$PRODUCT" in
-    step)
+    abyss)
         ;;
     *)
         echo "Invalid product: $PRODUCT"
-        echo "Valid products: step"
+        echo "Valid products: abyss"
         exit 1
         ;;
 esac
 
-# A source archive does not contain `.git`, so a commit is optional there. For
-# local builds, include a short commit when it is available. These canonical
-# variables are the ones embedded by Bun's `--env` prefix below.
-if [[ -z "$STEP_BUILD_COMMIT" ]]; then
-    STEP_BUILD_COMMIT="$(git rev-parse --short HEAD 2>/dev/null || true)"
+if [[ -z "$ABYSS_BUILD_COMMIT" ]]; then
+    ABYSS_BUILD_COMMIT="$(git rev-parse --short HEAD 2>/dev/null || true)"
 fi
-STEP_BUILD_VERSION="${STEP_BUILD_VERSION#refs/tags/}"
-STEP_BUILD_VERSION="${STEP_BUILD_VERSION#step-v}"
-STEP_BUILD_VERSION="${STEP_BUILD_VERSION#pi-v}"
-STEP_BUILD_VERSION="${STEP_BUILD_VERSION#v}"
-# Only the two channels understood by the telemetry gate are embedded. A bad
-# CI variable must fail closed to the local/dev behavior rather than silently
-# enabling network delivery.
-if [[ "$STEP_BUILD_CHANNEL" != "release" ]]; then
-    STEP_BUILD_CHANNEL="dev"
+ABYSS_BUILD_VERSION="${ABYSS_BUILD_VERSION#refs/tags/}"
+ABYSS_BUILD_VERSION="${ABYSS_BUILD_VERSION#abyss-v}"
+ABYSS_BUILD_VERSION="${ABYSS_BUILD_VERSION#v}"
+if [[ "$ABYSS_BUILD_CHANNEL" != "release" ]]; then
+    ABYSS_BUILD_CHANNEL="dev"
 fi
-# Keep the envelope dimension bounded and consistent with the old short-SHA
-# build metadata even when CI passes a full commit hash.
-STEP_BUILD_COMMIT="${STEP_BUILD_COMMIT:0:12}"
-export STEPCODE_BUILD_VERSION="$STEP_BUILD_VERSION"
-export STEPCODE_BUILD_CHANNEL="$STEP_BUILD_CHANNEL"
-if [[ -n "$STEP_BUILD_COMMIT" ]]; then
-    export STEPCODE_BUILD_COMMIT="$STEP_BUILD_COMMIT"
+ABYSS_BUILD_COMMIT="${ABYSS_BUILD_COMMIT:0:12}"
+export ABYSS_BUILD_VERSION
+export ABYSS_BUILD_CHANNEL
+if [[ -n "$ABYSS_BUILD_COMMIT" ]]; then
+    export ABYSS_BUILD_COMMIT
 fi
 
 # Validate platform if specified
@@ -257,11 +246,11 @@ for platform in "${PLATFORMS[@]}"; do
     # worker must be present in the compiled executable.
     #
     # Disable cwd bunfig.toml autoload so project preload scripts cannot crash the
-    # standalone binary before step starts (see #7684).
+    # standalone binary before abyss starts.
     if [[ "$platform" == windows-* ]]; then
-        bun build --compile --no-compile-autoload-bunfig '--env=STEPCODE_BUILD_*' --target="$bun_target" ../../apps/cli/dist/bun/stepcode.js ./src/utils/image-resize-worker.ts ./src/step/usage/activity-worker.ts ./src/core/session-index/session-index-worker.ts --outfile "$OUTPUT_DIR/$platform/step.exe"
+        bun build --compile --no-compile-autoload-bunfig '--env=ABYSS_BUILD_*' --target="$bun_target" ../../apps/cli/dist/abyss.js ./src/utils/image-resize-worker.ts ./src/step/usage/activity-worker.ts ./src/core/session-index/session-index-worker.ts --outfile "$OUTPUT_DIR/$platform/abyss.exe"
     else
-        bun build --compile --no-compile-autoload-bunfig '--env=STEPCODE_BUILD_*' --target="$bun_target" ../../apps/cli/dist/bun/stepcode.js ./src/utils/image-resize-worker.ts ./src/step/usage/activity-worker.ts ./src/core/session-index/session-index-worker.ts --outfile "$OUTPUT_DIR/$platform/step"
+        bun build --compile --no-compile-autoload-bunfig '--env=ABYSS_BUILD_*' --target="$bun_target" ../../apps/cli/dist/abyss.js ./src/utils/image-resize-worker.ts ./src/step/usage/activity-worker.ts ./src/core/session-index/session-index-worker.ts --outfile "$OUTPUT_DIR/$platform/abyss"
     fi
 done
 
@@ -270,15 +259,11 @@ echo "==> Creating release archives..."
 # Copy shared files to each platform directory
 for platform in "${PLATFORMS[@]}"; do
     cp package.json "$OUTPUT_DIR/$platform/"
-    if [[ "$PRODUCT" == "step" ]]; then
-        # A Step-only archive is a product artifact, so its embedded package
-        # metadata must not advertise the upstream Pi version. Keep the package
-        # name and dependency graph intact, but stamp the tag-derived Step
-        # version used by self-update and diagnostics.
+    if [[ "$PRODUCT" == "abyss" ]]; then
         node -e '
             const fs = require("fs");
             const file = process.argv[1];
-            const version = process.env.STEPCODE_BUILD_VERSION;
+            const version = process.env.ABYSS_BUILD_VERSION;
             const manifest = JSON.parse(fs.readFileSync(file, "utf8"));
             manifest.version = version;
             fs.writeFileSync(file, `${JSON.stringify(manifest, null, "\t")}\n`);
@@ -357,8 +342,8 @@ echo ""
 echo "Extracted directories for testing:"
 for platform in "${PLATFORMS[@]}"; do
     if [[ "$platform" == windows-* ]]; then
-        echo "  $OUTPUT_DIR/$platform/step.exe"
+        echo "  $OUTPUT_DIR/$platform/abyss.exe"
     else
-        echo "  $OUTPUT_DIR/$platform/step"
+        echo "  $OUTPUT_DIR/$platform/abyss"
     fi
 done

@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-BASE_URL="${STEP_RELEASE_BASE_URL:-__STEP_RELEASE_BASE_URL__}"
-VERSION="${STEP_VERSION:-latest}"
-INSTALL_DIR="${STEP_INSTALL_DIR:-${HOME}/.stepcode/bin}"
-AGENT_DIR="${STEP_CODING_AGENT_DIR:-${HOME}/.stepcode/agent}"
+BASE_URL="${ABYSS_RELEASE_BASE_URL:-__ABYSS_RELEASE_BASE_URL__}"
+VERSION="${ABYSS_VERSION:-latest}"
+INSTALL_DIR="${ABYSS_INSTALL_DIR:-${HOME}/.abyss/bin}"
+AGENT_DIR="${ABYSS_HOME:-${HOME}/.abyss}"
 WORK_DIR=""
 TARGET_ID=""
 
-die() { printf 'stepcode installer: %s\n' "$*" >&2; exit 1; }
+die() { printf 'abyss installer: %s\n' "$*" >&2; exit 1; }
 has_cmd() { command -v "$1" >/dev/null 2>&1; }
 download() {
 	if has_cmd curl; then curl -fsSL "$1" -o "$2"; return; fi
@@ -36,7 +36,7 @@ json_top_value() {
 normalize_version() {
 	local value="$1"
 	value="${value#refs/tags/}"
-	value="${value#step-v}"
+	value="${value#abyss-v}"
 	value="${value#v}"
 	[[ "$value" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "invalid release version: $1"
 	printf '%s' "$value"
@@ -150,30 +150,30 @@ profile_targets() {
 	esac
 }
 
-strip_step_block() {
-	# Remove a previously written, WELL-FORMED "# stepcode ... # stepcode end"
+strip_abyss_block() {
+	# Remove a previously written, WELL-FORMED "# abyss ... # abyss end"
 	# block (and any blank lines directly above it) so reinstalls stay idempotent.
 	# A lone start marker with no matching end (a hand-edited rc, an interrupted
-	# prior write, or an unrelated "# stepcode" comment) leaves the file untouched.
+	# prior write, or an unrelated "# abyss" comment) leaves the file untouched.
 	# Returns non-zero for malformed markers or a failed rewrite, so the caller can
 	# avoid appending a duplicate block on top of one it failed to remove.
 	local file="$1" tmp
 	# Never combine a dangling/nested marker with a newly appended block: the
 	# next reinstall could otherwise remove user content between those markers.
 	awk '
-		$0 == "# stepcode" { if (inblock) exit 1; inblock = 1 }
-		$0 == "# stepcode end" { if (!inblock) exit 1; inblock = 0 }
+		$0 == "# abyss" { if (inblock) exit 1; inblock = 1 }
+		$0 == "# abyss end" { if (!inblock) exit 1; inblock = 0 }
 		END { if (inblock) exit 1 }
 	' "$file" || return 1
-	tmp="$(mktemp "${file}.step.XXXXXX")" || return 1
+	tmp="$(mktemp "${file}.abyss.XXXXXX")" || return 1
 	if awk '
 		{
 			if (inblock) {
 				block = block $0 "\n"
-				if ($0 == "# stepcode end") { inblock = 0; block = ""; blank = "" }
+				if ($0 == "# abyss end") { inblock = 0; block = ""; blank = "" }
 				next
 			}
-			if ($0 == "# stepcode") { inblock = 1; block = $0 "\n"; next }
+			if ($0 == "# abyss") { inblock = 1; block = $0 "\n"; next }
 			if ($0 ~ /^[[:space:]]*$/) { blank = blank $0 "\n"; next }
 			if (blank != "") { printf "%s", blank; blank = "" }
 			print
@@ -196,10 +196,10 @@ strip_step_block() {
 configure_shell_path() {
 	# Persist INSTALL_DIR onto PATH for future shells. Without this the installer
 	# drops the binary into a directory nothing sources, so a fresh shell reports
-	# "command not found: step". Opt out with STEP_NO_MODIFY_PATH=1 (package
+	# "command not found: abyss". Opt out with ABYSS_NO_MODIFY_PATH=1 (package
 	# managers, CI, or callers that manage PATH themselves).
 	# An inherited PATH says nothing about what a fresh shell will load.
-	if [[ -n "${STEP_NO_MODIFY_PATH:-}" ]]; then path_hint; return 0; fi
+	if [[ -n "${ABYSS_NO_MODIFY_PATH:-}" ]]; then path_hint; return 0; fi
 
 	# The install dir is interpolated into a shell-sourced file. Refuse to edit an
 	# rc when a path contains characters that could break quoting or inject a
@@ -220,9 +220,9 @@ configure_shell_path() {
 			# it manages PATH with fish_add_path in config.fish.
 			local fishcfg="${XDG_CONFIG_HOME:-$HOME/.config}/fish/config.fish"
 			if mkdir -p "$(dirname "$fishcfg")" 2>/dev/null; then
-				if [[ -f "$fishcfg" ]] && grep -qxF '# stepcode' "$fishcfg" 2>/dev/null && ! strip_step_block "$fishcfg"; then
-					printf 'warning: could not update the existing stepcode block in %s; left it unchanged\n' "$fishcfg" >&2
-				elif printf '\n# stepcode\nfish_add_path "%s" "%s/bin"\n# stepcode end\n' "$INSTALL_DIR" "$AGENT_DIR" >>"$fishcfg"; then
+				if [[ -f "$fishcfg" ]] && grep -qxF '# abyss' "$fishcfg" 2>/dev/null && ! strip_abyss_block "$fishcfg"; then
+					printf 'warning: could not update the existing abyss block in %s; left it unchanged\n' "$fishcfg" >&2
+				elif printf '\n# abyss\nfish_add_path "%s" "%s/bin"\n# abyss end\n' "$INSTALL_DIR" "$AGENT_DIR" >>"$fishcfg"; then
 					printf 'added %s to PATH in %s\n' "$INSTALL_DIR" "$fishcfg"
 					updated=1
 				fi
@@ -240,11 +240,11 @@ configure_shell_path() {
 			while IFS= read -r rc; do
 				[[ -n "$rc" ]] || continue
 				mkdir -p "$(dirname "$rc")" 2>/dev/null || continue
-				if [[ -f "$rc" ]] && grep -qxF '# stepcode' "$rc" 2>/dev/null && ! strip_step_block "$rc"; then
-					printf 'warning: could not update the existing stepcode block in %s; left it unchanged\n' "$rc" >&2
+				if [[ -f "$rc" ]] && grep -qxF '# abyss' "$rc" 2>/dev/null && ! strip_abyss_block "$rc"; then
+					printf 'warning: could not update the existing abyss block in %s; left it unchanged\n' "$rc" >&2
 					continue
 				fi
-				if printf '\n# stepcode\ncase ":$PATH:" in\n  *":%s:"*) ;;\n  *) export PATH="%s:$PATH" ;;\nesac\ncase ":$PATH:" in\n  *":%s/bin:"*) ;;\n  *) export PATH="%s/bin:$PATH" ;;\nesac\n# stepcode end\n' "$INSTALL_DIR" "$INSTALL_DIR" "$AGENT_DIR" "$AGENT_DIR" >>"$rc"; then
+				if printf '\n# abyss\ncase ":$PATH:" in\n  *":%s:"*) ;;\n  *) export PATH="%s:$PATH" ;;\nesac\ncase ":$PATH:" in\n  *":%s/bin:"*) ;;\n  *) export PATH="%s/bin:$PATH" ;;\nesac\n# abyss end\n' "$INSTALL_DIR" "$INSTALL_DIR" "$AGENT_DIR" "$AGENT_DIR" >>"$rc"; then
 					printf 'added %s to PATH in %s\n' "$INSTALL_DIR" "$rc"
 					updated=1
 				fi
@@ -272,10 +272,10 @@ main() {
 	# Detect an installer published without base-URL substitution. The sentinel is
 	# assembled from two literals so the release renderer's token replacement cannot
 	# rewrite this guard along with the real placeholder in the BASE_URL default.
-	unconfigured_base_url='__STEP_RELEASE''_BASE_URL__'
+	unconfigured_base_url='__ABYSS_RELEASE''_BASE_URL__'
 	[[ "$BASE_URL" == "$unconfigured_base_url" ]] && die 'release base URL was not configured in this installer'
 	detect_target
-	WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/stepcode-install.XXXXXX")"
+	WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/abyss-install.XXXXXX")"
 	trap 'rm -rf "$WORK_DIR"' EXIT
 	local manifest="${WORK_DIR}/manifest.json" archive="${WORK_DIR}/release.archive" extract="${WORK_DIR}/extract" binary expected resolved
 	if [[ "$VERSION" == latest ]]; then
@@ -295,18 +295,18 @@ main() {
 	verify_checksum "$archive" "$expected"
 	mkdir -p "$extract"
 	if [[ "$archive" == *.zip ]]; then unzip -q "$archive" -d "$extract"; else tar -xzf "$archive" -C "$extract"; fi
-	local binary_name=step
-	[[ "$TARGET_ID" == windows-* ]] && binary_name=step.exe
+	local binary_name=abyss
+	[[ "$TARGET_ID" == windows-* ]] && binary_name=abyss.exe
 	binary="$(find "$extract" -type f -name "$binary_name" -print -quit)"
-	[[ -n "$binary" ]] || die 'release archive does not contain the Step binary'
-	# Unix archives use a wrapper directory (step/) for package-manager and
+	[[ -n "$binary" ]] || die 'release archive does not contain the Abyss binary'
+	# Unix archives use a wrapper directory (abyss/) for package-manager and
 	# archive extraction compatibility; Windows zips place files at the root.
 	# Resolve runtime resources relative to the actual archive root in either
 	# layout so native helpers and themes are installed consistently.
 	local archive_root
 	archive_root="$(dirname "$binary")"
 	mkdir -p "$INSTALL_DIR"
-	local destination="${INSTALL_DIR}/$( [[ "$TARGET_ID" == windows-* ]] && printf step.exe || printf step )"
+	local destination="${INSTALL_DIR}/$( [[ "$TARGET_ID" == windows-* ]] && printf abyss.exe || printf abyss )"
 	local temporary="${destination}.tmp.$$"
 	cp "$binary" "$temporary"
 	chmod 755 "$temporary" 2>/dev/null || true
@@ -321,14 +321,9 @@ main() {
 	fi
 	for dir in native theme assets export-html docs examples; do copy_runtime_dir "$archive_root" "$dir"; done
 	install_managed_tools "$archive_root"
-	"$destination" --version >/dev/null || die 'installed Step failed its smoke test'
+	"$destination" --version >/dev/null || die 'installed Abyss failed its smoke test'
 	configure_shell_path
-	# The new binary owns built-in preparation, including legacy markers and
-	# executable health checks. Older pinned binaries may not know this command.
-	if ! "$destination" mcp prepare; then
-		printf 'warning: StepPage is not ready; Step remains usable. Run step mcp prepare after upgrading.\n' >&2
-	fi
-	printf 'installed StepCode %s to %s\n' "$VERSION" "$destination"
+	printf 'installed Abyss %s to %s\n' "$VERSION" "$destination"
 }
 
 main "$@"

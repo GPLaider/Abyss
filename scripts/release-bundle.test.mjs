@@ -12,11 +12,11 @@ const shPath = fileURLToPath(new URL("../infra/release/install.sh", import.meta.
 
 // A base URL that is obviously not the placeholder. Kept off any real host so an
 // accidental network attempt during the execution tests below fails fast.
-const BASE_URL = "https://releases.example.test/stepcode";
+const BASE_URL = "https://releases.example.test/abyss";
 
 // Assembled from two literals so this test file cannot itself be rewritten by the
 // same token replacement it is guarding against.
-const PLACEHOLDER = "__STEP_RELEASE" + "_BASE_URL__";
+const PLACEHOLDER = "__ABYSS_RELEASE" + "_BASE_URL__";
 
 function commandAvailable(command, ...args) {
 	const result = spawnSync(command, args, { stdio: "ignore" });
@@ -30,7 +30,7 @@ function commandAvailable(command, ...args) {
 function unconfiguredEnv() {
 	const env = { ...process.env };
 	for (const key of Object.keys(env)) {
-		if (key.startsWith("STEP_")) {
+		if (key.startsWith("ABYSS_")) {
 			delete env[key];
 		}
 	}
@@ -63,7 +63,7 @@ test("rendering does not clobber the not-configured guard (ps1)", async () => {
 	const rendered = renderInstallTemplate(await readFile(ps1Path, "utf8"), BASE_URL);
 	// The sentinel must survive as a split literal so the renderer cannot rewrite it.
 	assert.ok(
-		rendered.includes("'__STEP_RELEASE' + '_BASE_URL__'"),
+		rendered.includes("'__ABYSS_RELEASE' + '_BASE_URL__'"),
 		"ps1 guard must keep its split-literal sentinel intact after rendering",
 	);
 	// The guard must never end up comparing the base URL against itself (the original bug).
@@ -76,7 +76,7 @@ test("rendering does not clobber the not-configured guard (ps1)", async () => {
 test("rendering does not clobber the not-configured guard (sh)", async () => {
 	const rendered = renderInstallTemplate(await readFile(shPath, "utf8"), BASE_URL);
 	assert.ok(
-		rendered.includes("'__STEP_RELEASE''_BASE_URL__'"),
+		rendered.includes("'__ABYSS_RELEASE''_BASE_URL__'"),
 		"sh guard must keep its split-literal sentinel intact after rendering",
 	);
 	assert.ok(
@@ -226,11 +226,9 @@ test("install.ps1 avoids ';;' and leading ';' for malformed User PATH (static)",
 	);
 });
 
-test("install.ps1 persists the resolved $InstallDir/$AgentDir, honoring STEP_INSTALL_DIR (static)", async () => {
+test("install.ps1 persists the resolved $InstallDir/$AgentDir, honoring ABYSS_INSTALL_DIR (static)", async () => {
 	const rendered = renderInstallTemplate(await readFile(ps1Path, "utf8"), BASE_URL);
-	// $InstallDir resolves from STEP_INSTALL_DIR when set; persistence uses that
-	// variable (and $AgentDir\bin), never a hardcoded default (addendum 5).
-	assert.ok(rendered.includes("$env:STEP_INSTALL_DIR"), "InstallDir must be resolvable from STEP_INSTALL_DIR");
+	assert.ok(rendered.includes("$env:ABYSS_INSTALL_DIR"), "InstallDir must be resolvable from ABYSS_INSTALL_DIR");
 	assert.ok(rendered.includes("$managedBin = Join-Path $AgentDir 'bin'"), "managed bin derives from $AgentDir");
 	assert.ok(
 		rendered.includes("$candidates = @($InstallDir, $managedBin)"),
@@ -238,12 +236,12 @@ test("install.ps1 persists the resolved $InstallDir/$AgentDir, honoring STEP_INS
 	);
 });
 
-test("install.sh persists PATH via a guarded, env-var-honoring # stepcode block (static)", async () => {
+test("install.sh persists PATH via a guarded, env-var-honoring # abyss block (static)", async () => {
 	const rendered = renderInstallTemplate(await readFile(shPath, "utf8"), BASE_URL);
-	assert.ok(rendered.includes("# stepcode"), "must use the # stepcode marker block");
-	assert.ok(rendered.includes("# stepcode end"), "marker block must be terminated");
+	assert.ok(rendered.includes("# abyss"), "must use the # abyss marker block");
+	assert.ok(rendered.includes("# abyss end"), "marker block must be terminated");
 	assert.ok(
-		rendered.includes("grep -qxF '# stepcode'"),
+		rendered.includes("grep -qxF '# abyss'"),
 		"must grep for the marker before rewriting the block (idempotent)",
 	);
 	assert.ok(
@@ -252,10 +250,10 @@ test("install.sh persists PATH via a guarded, env-var-honoring # stepcode block 
 	);
 	assert.ok(
 		rendered.includes('export PATH="%s:$PATH"') && rendered.includes('export PATH="%s/bin:$PATH"'),
-		"export must use the resolved INSTALL_DIR/AGENT_DIR (honors STEP_INSTALL_DIR/STEP_CODING_AGENT_DIR)",
+		"export must use the resolved INSTALL_DIR/AGENT_DIR (honors ABYSS_INSTALL_DIR/ABYSS_HOME)",
 	);
 	assert.ok(rendered.includes('fish_add_path "%s" "%s/bin"'), "fish must be configured via fish_add_path");
-	assert.ok(rendered.includes("STEP_NO_MODIFY_PATH"), "must honor the STEP_NO_MODIFY_PATH opt-out");
+	assert.ok(rendered.includes("ABYSS_NO_MODIFY_PATH"), "must honor the ABYSS_NO_MODIFY_PATH opt-out");
 	assert.ok(rendered.includes("configure_shell_path"), "main must call configure_shell_path");
 });
 
@@ -270,17 +268,17 @@ test(
 	{ skip: commandAvailable("bash", "--version") ? false : "bash unavailable" },
 	async () => {
 		const source = await readFile(shPath, "utf8");
-		const functions = ["path_hint", "profile_targets", "strip_step_block", "configure_shell_path"].map((name) => {
+		const functions = ["path_hint", "profile_targets", "strip_abyss_block", "configure_shell_path"].map((name) => {
 			const match = source.match(new RegExp(name + String.raw`\(\) \{[\s\S]*?\n\}`));
 			assert.ok(match, `missing ${name}`);
 			return match[0];
 		});
-		const root = await mkdtemp(join(tmpdir(), "step-installer-path-"));
+		const root = await mkdtemp(join(tmpdir(), "abyss-installer-path-"));
 		try {
 			const installDir = join(root, "custom-bin");
 			await mkdir(installDir);
-			await writeFile(join(installDir, "step"), "#!/bin/sh\nexit 0\n");
-			await chmod(join(installDir, "step"), 0o755);
+			await writeFile(join(installDir, "abyss"), "#!/bin/sh\nexit 0\n");
+			await chmod(join(installDir, "abyss"), 0o755);
 			await writeFile(join(root, ".zshrc"), "export USER_SETTING=keep\n");
 			const script = join(root, "test.sh");
 			await writeFile(script, `set -euo pipefail\n${functions.join("\n")}\nconfigure_shell_path\nconfigure_shell_path\n`);
@@ -294,14 +292,14 @@ test(
 			});
 			assert.equal(result.status, 0, result.stderr);
 			const profile = await readFile(join(root, ".zshrc"), "utf8");
-			assert.equal(profile.match(/^# stepcode$/gm)?.length, 1);
+			assert.equal(profile.match(/^# abyss$/gm)?.length, 1);
 			assert.match(profile, /USER_SETTING=keep/);
-			const fresh = spawnSync("/bin/sh", ["-c", '. "$HOME/.zshrc"; . "$HOME/.zshrc"; command -v step'], {
+			const fresh = spawnSync("/bin/sh", ["-c", '. "$HOME/.zshrc"; . "$HOME/.zshrc"; command -v abyss'], {
 				encoding: "utf8", env: { HOME: root, PATH: "/usr/bin:/bin" },
 			});
 			assert.equal(fresh.status, 0, fresh.stderr);
-			assert.equal(fresh.stdout.trim(), join(installDir, "step"));
-			const malformed = "# stepcode\nexport USER_SETTING=keep\n";
+			assert.equal(fresh.stdout.trim(), join(installDir, "abyss"));
+			const malformed = "# abyss\nexport USER_SETTING=keep\n";
 			await writeFile(join(root, ".zshrc"), malformed);
 			const preserved = spawnSync("bash", [script], { encoding: "utf8", env });
 			assert.equal(preserved.status, 0, preserved.stderr);
@@ -342,9 +340,9 @@ function CountAndJoin($pathValue, $cands) {
   $arr = @($r)
   return ('' + $arr.Count + '#' + ($arr -join '|'))
 }
-$var = [Environment]::ExpandEnvironmentVariables('%USERPROFILE%\.stepcode\bin')
+$var = [Environment]::ExpandEnvironmentVariables('%USERPROFILE%\.abyss\bin')
 $out = [ordered]@{
-  a = (CountAndJoin '%USERPROFILE%\.stepcode\bin' @($var))
+  a = (CountAndJoin '%USERPROFILE%\.abyss\bin' @($var))
   b = (CountAndJoin $null @('C:\x\bin','C:\y\bin'))
   c = (CountAndJoin 'C:\FOO\BIN\' @('c:\foo\bin'))
   d = (CountAndJoin 'C:\other;C:\keep\bin' @('C:\keep\bin','C:\new\bin'))
@@ -387,7 +385,7 @@ test(
 		// 'System.Object[]' that results if the helper's return value is nested.
 		const harness = String.raw`
 $currentPath = 'C:\Windows;C:\Windows\System32'
-$candidates = @('C:\Users\me\.stepcode\bin', 'C:\Users\me\.stepcode\agent\bin')
+$candidates = @('C:\Users\me\.abyss\bin', 'C:\Users\me\.abyss\agent\bin')
 $missing = @(Get-MissingPathEntries -PathValue $currentPath -Candidates $candidates)
 $trimmed = $currentPath.TrimEnd(';')
 $newPath = if ($trimmed) { $trimmed + ';' + ($missing -join ';') } else { $missing -join ';' }
@@ -410,7 +408,7 @@ $newPath
 			);
 			assert.equal(
 				newPath,
-				"C:\\Windows;C:\\Windows\\System32;C:\\Users\\me\\.stepcode\\bin;C:\\Users\\me\\.stepcode\\agent\\bin",
+				"C:\\Windows;C:\\Windows\\System32;C:\\Users\\me\\.abyss\\bin;C:\\Users\\me\\.abyss\\agent\\bin",
 				"fresh-install PATH must append both literal dirs",
 			);
 		} finally {
@@ -420,35 +418,31 @@ $newPath
 );
 
 test(
-	"strip_step_block is idempotent and never truncates on an unterminated marker (bash)",
+	"strip_abyss_block is idempotent and never truncates on an unterminated marker (bash)",
 	{ skip: commandAvailable("bash", "--version") ? false : "bash unavailable" },
 	async () => {
 		const source = await readFile(shPath, "utf8");
-		const match = source.match(/strip_step_block\(\) \{[\s\S]*?\n\}/);
-		assert.ok(match, "must be able to extract strip_step_block from install.sh");
+		const match = source.match(/strip_abyss_block\(\) \{[\s\S]*?\n\}/);
+		assert.ok(match, "must be able to extract strip_abyss_block from install.sh");
 
-		const dir = await mkdtemp(join(tmpdir(), "step-sh-helper-"));
+		const dir = await mkdtemp(join(tmpdir(), "abyss-sh-helper-"));
 		const rcWell = join(dir, "rc-well").replace(/\\/g, "/");
 		const rcUnterm = join(dir, "rc-unterm").replace(/\\/g, "/");
 		const scriptPath = join(dir, "helper-test.sh");
 		try {
-			// A well-formed "# stepcode ... # stepcode end" block (and the blank line
-			// above it) must be removed while surrounding lines survive; a LONE start
-			// marker with no end must be preserved verbatim rather than truncating the
-			// rest of the rc to EOF (the reviewed data-loss guard).
 			const harness = String.raw`
 set -euo pipefail
 ${match[0]}
-printf 'keep1\n\n# stepcode\nexport PATH=x\n# stepcode end\nkeep2\n' > "$1"
-strip_step_block "$1"
-printf '# stepcode\nexport IMPORTANT=keepme\nalias a=b\n' > "$2"
-if strip_step_block "$2"; then exit 1; fi
+printf 'keep1\n\n# abyss\nexport PATH=x\n# abyss end\nkeep2\n' > "$1"
+strip_abyss_block "$1"
+printf '# abyss\nexport IMPORTANT=keepme\nalias a=b\n' > "$2"
+if strip_abyss_block "$2"; then exit 1; fi
 printf 'WELL:%s\n' "$(tr '\n' '|' < "$1")"
 printf 'UNTERM_KEEP:%s\n' "$(grep -c 'IMPORTANT=keepme' "$2")"
 `;
 			await writeFile(scriptPath, harness, "utf8");
 			const result = spawnSync("bash", [scriptPath, rcWell, rcUnterm], { encoding: "utf8" });
-			assert.equal(result.status, 0, `strip_step_block harness should exit 0: ${result.stderr}`);
+			assert.equal(result.status, 0, `strip_abyss_block harness should exit 0: ${result.stderr}`);
 			assert.match(
 				result.stdout,
 				/WELL:keep1\|keep2\|/,
@@ -457,7 +451,7 @@ printf 'UNTERM_KEEP:%s\n' "$(grep -c 'IMPORTANT=keepme' "$2")"
 			assert.match(
 				result.stdout,
 				/UNTERM_KEEP:1/,
-				"an unterminated # stepcode marker must not truncate user content below it",
+				"an unterminated # abyss marker must not truncate user content below it",
 			);
 		} finally {
 			await rm(dir, { recursive: true, force: true });

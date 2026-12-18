@@ -9,12 +9,12 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(__dirname, "..");
 const packageDir = join(repoRoot, "packages", "coding-agent");
 const appEntryDir = join(repoRoot, "apps", "cli");
-const distCliPath = join(appEntryDir, "dist", "main.js");
-const bundledDistCliPath = join(packageDir, "dist", "bundle", "step.js");
-const srcCliPath = join(appEntryDir, "src", "main.ts");
+const distCliPath = join(appEntryDir, "dist", "abyss.js");
+const bundledDistCliPath = join(packageDir, "dist", "bundle", "abyss.js");
+const srcCliPath = join(appEntryDir, "src", "abyss.ts");
 const defaultNodeProfileDir = join(repoRoot, "profiles-node");
 const defaultBunProfileDir = join(repoRoot, "profiles-bun");
-const agentDirEnvName = "STEP_CODING_AGENT_DIR";
+const agentDirEnvName = "ABYSS_HOME";
 
 function printHelp() {
 	console.log(`Usage:
@@ -22,7 +22,7 @@ function printHelp() {
 
 Profiles coding-agent startup with the runtime selected below:
 - npm run profile:rpc     -> builds packages/coding-agent and profiles RPC startup with Node
-- bun run profile:rpc     -> profiles RPC startup from apps/cli/src/main.ts directly with Bun
+- bun run profile:rpc     -> profiles RPC startup from apps/cli/src/abyss.ts directly with Bun
 
 Options:
   --mode <name>          rpc (default: rpc)
@@ -32,9 +32,9 @@ Options:
                          Default: profiles-node for Node, profiles-bun for Bun
   --label <name>         Profile name prefix (default: <mode>-startup)
   --runtime <name>       node, bun, or auto (default: auto)
-  --agent-dir <dir>      Use a specific STEP_CODING_AGENT_DIR for the benchmark run
+  --agent-dir <dir>      Use a specific ABYSS_HOME for the benchmark run
   --isolated-agent-dir   Use a fresh temporary agent dir instead of the normal one
-  --bundle               Build and profile the bundled Node entrypoint instead of dist/main.js
+  --bundle               Build and profile the bundled Node entrypoint instead of dist/abyss.js
   --skip-build           Reuse the selected build output without rebuilding first (Node only)
   --cpu-profile          Write CPU profiles for benchmark runs
   --help                 Show this help
@@ -461,7 +461,7 @@ async function main() {
 	}
 	if (runtime === "bun") {
 		process.stdout.write(
-			`Using Bun runtime with ${options.mode === "rpc" ? "apps/cli/src/main.ts --mode rpc" : "apps/cli/src/main.ts"}\n`,
+			`Using Bun runtime with ${options.mode === "rpc" ? "apps/cli/src/abyss.ts --mode rpc" : "apps/cli/src/abyss.ts"}\n`,
 		);
 	}
 
@@ -471,9 +471,9 @@ async function main() {
 		!options.bundle &&
 		!options.build &&
 		existsSync(distCliPath) &&
-		readFileSync(distCliPath, "utf8").includes('import "./bundle/step.js";')
+		readFileSync(distCliPath, "utf8").includes('import "./bundle/abyss.js";')
 	) {
-		throw new Error("dist/main.js is a bundled facade; rerun without --skip-build for an unbundled profile");
+		throw new Error("dist/abyss.js is a bundled facade; rerun without --skip-build for an unbundled profile");
 	}
 	if (!existsSync(entryPath)) {
 		throw new Error(`CLI entrypoint not found: ${entryPath}`);

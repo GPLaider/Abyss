@@ -115,7 +115,7 @@ GIT_INDEX_FILE="$temporary_index" git add -f -- "${model_data_files[@]}"
 archive_tree="$(GIT_INDEX_FILE="$temporary_index" git write-tree)"
 archive_mtime="$(git show -s --format=%ct "$commit")"
 
-archive_root="step-${version}"
+archive_root="abyss-${version}"
 archive_options=(--format=tar --prefix="${archive_root}/")
 if git archive -h 2>&1 | grep -q -- '--mtime'; then
 	archive_options+=(--mtime="@${archive_mtime}")
@@ -130,9 +130,9 @@ required_paths=(
 	"packages/providers/src/models.generated.ts"
 	"packages/providers/src/providers/data/.manifest.json"
     "packages/coding-agent/package.json"
-    "apps/cli/src/bun/stepcode.ts"
-    "apps/cli/src/main.ts"
-    "packages/coding-agent/src/step/stdio-host.ts"
+    "apps/cli/src/abyss.ts"
+    "apps/cli/src/abyss-acp.ts"
+    "apps/cli/src/abyss-sudoprompt.ts"
     "packages/coding-agent/src/utils/image-resize-worker.ts"
     "packages/coding-agent/src/core/export-html/template.css"
 )
