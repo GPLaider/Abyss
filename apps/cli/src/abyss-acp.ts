@@ -2,8 +2,9 @@ import { realpathSync, statSync } from "node:fs";
 import { isAbsolute } from "node:path";
 import { createInterface } from "node:readline";
 import { isDeepStrictEqual } from "node:util";
-import { type SessionManager, VERSION } from "@abyss/coding-agent";
+import { type AgentSession, isToolCommandFailure, type SessionManager, VERSION } from "@abyss/coding-agent";
 import { contentText } from "@abyss/providers";
+import { workspaceWriteRoot } from "./abyss-approval.ts";
 import { type Catalog, catalog } from "./abyss-catalog.ts";
 import { predictionTarget, predictNext } from "./abyss-prediction.ts";
 import {
@@ -13,6 +14,7 @@ import {
 	savedModel,
 	withSavedSession,
 } from "./abyss-runtime.ts";
+import { finalVerification, testObservation } from "./abyss-verification.ts";
 
 type Id = string | number;
 type Params = Record<string, unknown>;
@@ -42,6 +44,17 @@ function toolTitle(name: string) {
 	if (name === "spawn_subagent") return "독립 검토";
 	if (name === "count_turns") return "대화 횟수 확인";
 	return name;
+}
+
+function toolOutcome(name: string, result: unknown, isError: boolean) {
+	const details = object(result) ? result.details : undefined;
+	const rawOutput =
+		name === "spawn_subagent" && !isError
+			? reviewText(result)
+			: name === "bash"
+				? testObservation(details)
+				: undefined;
+	return { rawOutput, status: isError || isToolCommandFailure(details) ? "failed" : "completed" };
 }
 function configOptions(choices: Catalog, model: string, mode: Mode = "agent") {
 	return [
@@ -118,8 +131,10 @@ function textChunk(role: "user" | "agent", text: string) {
 
 class AcpHost {
 	private readonly choices: Catalog;
-	constructor(choices: Catalog) {
+	private readonly writeRoot?: string;
+	constructor(choices: Catalog, writeRoot?: string) {
 		this.choices = choices;
+		this.writeRoot = writeRoot;
 	}
 	private initialized = false;
 	private readonly sessions = new Map<string, Attached>();
@@ -234,8 +249,7 @@ class AcpHost {
 				await this.update(sessionId, {
 					sessionUpdate: "tool_call_update",
 					toolCallId: event.toolCallId,
-					rawOutput: event.toolName === "spawn_subagent" && !event.isError ? reviewText(event.result) : undefined,
-					status: event.isError ? "failed" : "completed",
+					...toolOutcome(event.toolName, event.result, event.isError),
 				});
 			} else if (
 				event.type === "message_update" &&
@@ -256,8 +270,11 @@ class AcpHost {
 			if (!signal.aborted) {
 				const last = session.messages.at(-1);
 				if (denied) stopReason = "refusal";
-				else if (last?.role === "assistant" && last.stopReason === "stop") stopReason = "end_turn";
-				else if (last?.role === "assistant" && last.stopReason === "length") stopReason = "max_tokens";
+				else if (last?.role === "assistant" && last.stopReason === "stop") {
+					stopReason = "end_turn";
+					const note = finalVerification(session.messages);
+					if (note) await this.update(sessionId, textChunk("agent", `\n\n${note}`));
+				} else if (last?.role === "assistant" && last.stopReason === "length") stopReason = "max_tokens";
 				else if (last?.role === "assistant" && last.stopReason === "error") {
 					// Never forward an arbitrary provider response to a connected host.
 					const status = /^(?:HTTP\s+)?(401|403|429|5[0-9]{2})\b/u.exec(last.errorMessage ?? "")?.[1];
@@ -282,10 +299,13 @@ class AcpHost {
 
 	private async replay(manager: SessionManager) {
 		const id = manager.getSessionId();
+		const turn: AgentSession["messages"] = [];
 		for (const entry of manager.getBranch()) {
 			if (this.closed) return;
 			if (entry.type !== "message") continue;
 			const message = entry.message;
+			if (message.role === "user") turn.length = 0;
+			turn.push(message);
 			if (message.role === "user") {
 				await this.update(id, textChunk("user", contentText(message.content)));
 			} else if (message.role === "assistant") {
@@ -301,13 +321,13 @@ class AcpHost {
 							kind: "other",
 						});
 				}
+				const note = finalVerification(turn);
+				if (note) await this.update(id, textChunk("agent", `\n\n${note}`));
 			} else if (message.role === "toolResult") {
 				await this.update(id, {
 					sessionUpdate: "tool_call_update",
 					toolCallId: message.toolCallId,
-					rawOutput:
-						message.toolName === "spawn_subagent" && !message.isError ? contentText(message.content) : undefined,
-					status: message.isError ? "failed" : "completed",
+					...toolOutcome(message.toolName, message, message.isError),
 				});
 			}
 		}
@@ -375,8 +395,18 @@ class AcpHost {
 			);
 			requireParam(statSync(params.cwd, { throwIfNoEntry: false })?.isDirectory());
 			const cwd = realpathSync(params.cwd);
+			const writeRoot = object(params._meta) ? params._meta["abyss/writeRoot"] : undefined;
+			requireParam(writeRoot === undefined || typeof writeRoot === "string");
+			const bindRoot = (manager: SessionManager) => {
+				try {
+					workspaceWriteRoot(manager, this.writeRoot, writeRoot);
+				} catch {
+					throw new RpcError(-32602, "쓰기 폴더가 없거나 세션의 작업 범위와 일치하지 않습니다.");
+				}
+			};
 			if (method === "session/new") {
 				const manager = createAbyssSession(cwd);
+				bindRoot(manager);
 				const current = this.choices.defaultModel;
 				requireParam(this.choices.options.some((o) => o.value === current));
 				const slash = current.indexOf("/");
@@ -395,6 +425,7 @@ class AcpHost {
 				pending?.controller.abort();
 				if (pending) await Promise.allSettled([pending.done]);
 				const { current, mode } = await withSavedSession(cwd, id, async (manager) => {
+					bindRoot(manager);
 					await this.replay(manager);
 					return { current: savedModel(manager, this.choices), mode: modeOf(manager) };
 				});
@@ -542,8 +573,8 @@ class AcpHost {
 	}
 }
 
-export async function runAcp(choices: Catalog) {
-	const host = new AcpHost(choices);
+export async function runAcp(choices: Catalog, writeRoot?: string) {
+	const host = new AcpHost(choices, writeRoot);
 	const input = createInterface({ input: process.stdin, crlfDelay: Infinity });
 	const pending = new Set<Promise<void>>();
 	const close = () => {

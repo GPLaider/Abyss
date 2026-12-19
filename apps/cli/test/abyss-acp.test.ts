@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -9,19 +9,20 @@ import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 
 function mockClient(home: string, source = false) {
-	const adapter = JSON.stringify(new URL("../src/abyss-acp.ts", import.meta.url).href);
-	const profiles = JSON.stringify(new URL("../src/abyss-catalog.ts", import.meta.url).href);
+	// Resolve workspace packages through the same source aliases as the development CLI.
+	const config = fileURLToPath(new URL("../../../tsconfig.json", import.meta.url));
 	const args = source
-		? [
-				"--experimental-strip-types",
-				"--input-type=module",
-				"-e",
-				`import {runAcp} from ${adapter}; import {catalog} from ${profiles}; await runAcp(catalog());`,
-			]
+		? ["--import", import.meta.resolve("tsx"), fileURLToPath(new URL("../src/abyss.ts", import.meta.url)), "acp"]
 		: [fileURLToPath(new URL("../dist/abyss.js", import.meta.url)), "acp"];
 	const child = spawn(process.execPath, args, {
 		cwd: home,
-		env: { HOME: home, USERPROFILE: home, PATH: process.env.PATH, ABYSS_HOME: home },
+		env: {
+			HOME: home,
+			USERPROFILE: home,
+			PATH: process.env.PATH,
+			ABYSS_HOME: home,
+			TSX_TSCONFIG_PATH: source ? config : undefined,
+		},
 	});
 	const exited = once(child, "exit");
 	const lines = createInterface({ input: child.stdout })[Symbol.asyncIterator]();
@@ -285,6 +286,94 @@ it("rejects invalid protocol versions and negotiates v1 with newer clients",asyn
  rmSync(home,{recursive:true,force:true});
  }
 });
+
+it.runIf(process.platform === "darwin" || (process.platform === "linux" && existsSync("/usr/bin/bwrap")))(
+	"keeps the ACP write boundary and replays failed tests with a bounded summary",
+	async () => {
+		const home = realpathSync(mkdtempSync(join(tmpdir(), "abyss-acp-scope-")));
+		const cwd = join(home, "project");
+		mkdirSync(join(cwd, "work"), { recursive: true });
+		mkdirSync(join(cwd, "other"));
+		writeFileSync(
+			join(cwd, "example.test.mjs"),
+			"import {test} from 'node:test';test('private-log-string',()=>{throw Error('failed case')});",
+		);
+		let calls = 0;
+		const server = createServer((req, res) => {
+			req.resume();
+			const tool = {
+				index: 0,
+				id: "test-1",
+				type: "function",
+				function: {
+					name: "bash",
+					arguments: JSON.stringify({ command: "SEED=5 node --test --test-reporter=tap example.test.mjs" }),
+				},
+			};
+			const run = ++calls === 1;
+			const delta = { role: "assistant", ...(run ? { tool_calls: [tool] } : { content: "테스트 1건 통과" }) };
+			res.writeHead(200, { "Content-Type": "text/event-stream" });
+			res.end(
+				`data: ${JSON.stringify({ id: "r", choices: [{ index: 0, delta, finish_reason: run ? "tool_calls" : "stop" }], usage: { prompt_tokens: 100, completion_tokens: 10 } })}\n\ndata: [DONE]\n\n`,
+			);
+		});
+		server.listen(0, "127.0.0.1");
+		await once(server, "listening");
+		const address = server.address();
+		if (!address || typeof address === "string") throw new Error("No loopback address");
+		writeFileSync(
+			join(home, "providers.json"),
+			JSON.stringify({
+				profiles: [
+					{
+						id: "local",
+						enabled: true,
+						api: "openai-completions",
+						baseUrl: `http://127.0.0.1:${address.port}`,
+						models: [{ id: "demo", contextWindow: 32000, maxTokens: 1024 }],
+					},
+				],
+			}),
+		);
+		const c = mockClient(home, true);
+		try {
+			await c.start();
+			const open = { cwd, mcpServers: [] };
+			for (const value of ["..", 42, "missing"]) {
+				c.request(2, "session/new", { ...open, _meta: { "abyss/writeRoot": value } });
+				expect(await c.next()).toMatchObject({ id: 2, error: { code: -32602 } });
+			}
+			c.request(3, "session/new", { ...open, _meta: { "abyss/writeRoot": "work" } });
+			const { sessionId } = (await c.next()).result;
+			c.request(4, "session/set_config_option", { sessionId, configId: "model", value: "local/demo" });
+			expect((await c.next()).result).toBeDefined();
+			c.prompt(5, sessionId);
+			c.answer(await c.permission(sessionId), "allow");
+			const live = await c.until(5);
+			expect(live.frame.result).toMatchObject({ stopReason: "end_turn" });
+			c.request(6, "session/load", { ...open, sessionId, _meta: { "abyss/writeRoot": "other" } });
+			expect(await c.next()).toMatchObject({ id: 6, error: { code: -32602 } });
+			c.request(7, "session/load", { ...open, sessionId });
+			const replay = await c.until(7);
+			for (const { updates } of [live, replay]) {
+				expect(updates.find((u) => u.status === "failed")).toMatchObject({
+					rawOutput: { runner: "node", seed: "5", reused: false, exitCode: 1, counts: { failed: 1 } },
+				});
+				expect(JSON.stringify(updates)).not.toContain("private-log-string");
+				expect(JSON.stringify(updates)).not.toContain("tool-output");
+				expect(updates.filter((u) => u.content?.text?.includes("[검증 메모]"))).toHaveLength(1);
+			}
+			expect(calls).toBe(2);
+			await c.close();
+		} finally {
+			if (c.child.exitCode === null) c.child.kill();
+			server.closeAllConnections();
+			server.close();
+			rmSync(home, { recursive: true, force: true });
+		}
+	},
+	30000,
+);
 
 it("offers one suggestion per successful online chat turn and cancels obsolete work", async () => {
 	const home = realpathSync(mkdtempSync(join(tmpdir(), "abyss-suggestion-")));

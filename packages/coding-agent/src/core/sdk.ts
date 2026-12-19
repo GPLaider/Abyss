@@ -102,6 +102,8 @@ export interface CreateAgentSessionOptions {
 	excludeTools?: string[];
 	/** Custom tools to register (in addition to built-in tools). */
 	customTools?: ToolDefinition[];
+	/** Confine built-in file mutations and Bash writes to an existing directory under cwd. */
+	workspaceWriteRoot?: string;
 
 	/** Resource loader. When omitted, DefaultResourceLoader is used. */
 	resourceLoader?: ResourceLoader;
@@ -554,6 +556,7 @@ export async function createAgentSession(options: CreateAgentSessionOptions = {}
 		scopedModels: options.scopedModels,
 		resourceLoader,
 		customTools: options.customTools,
+		workspaceWriteRoot: options.workspaceWriteRoot,
 		modelRuntime,
 		initialActiveToolNames,
 		allowedToolNames,

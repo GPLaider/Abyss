@@ -31,6 +31,27 @@ error. It states that the tool may already have run and that effects should be
 checked before repeating a state-changing call. Image blocks remain available even if text retention fails. Existing denial and
 termination policy remains in force. Small results create no artifact and are unchanged.
 
+## Workspace-scoped sessions
+
+With [workspaceWriteRoot](sdk.md#workspace-write-scope), the host stores logs in
+`<agentDir>/tool-output/<session-id-hash>/`. A scoped Bash result longer than
+4,096 characters normally has a compact preview and a complete log. Recognized
+direct test commands also keep small results. An unsuccessful test can add a
+private `regressions/<id>.json` record with the invocation, exit facts, a
+bounded diagnostic and a log reference. Regular log expiry still applies to
+the referenced file. Regression records remain until the owner removes them.
+Treat the directory as sensitive. Test output can include project data.
+
+The scoped Bash tool accepts `testOutput` with `summary`, `failures` or `full`.
+The full view still respects the normal inline limits. Use `rerun: true` to
+measure performance or sample a nondeterministic test. A view returned from
+the short-lived cache has `details.verification.reused === true`. Its
+`details.execution` describes the original run. Failed tests require an
+explicit view request to reuse their output. Canceled and timed-out commands
+never populate the cache.
+
+## Command results
+
 Command outcomes remain separate from this output-processing status. A retained
 nonzero exit, signal, or execution deadline is not itself a tool error; its
 structured facts remain in `details.execution`. Typed execution errors retain

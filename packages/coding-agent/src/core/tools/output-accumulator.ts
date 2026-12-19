@@ -2,9 +2,11 @@ import { randomBytes } from "node:crypto";
 import { createWriteStream, type WriteStream } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { cleanupExpiredOutput, openToolOutput } from "./tool-output.ts";
 import { DEFAULT_MAX_BYTES, DEFAULT_MAX_LINES, type TruncationResult, truncateTail } from "./truncate.ts";
 
 export interface OutputAccumulatorOptions {
+	outputDirectory?: string;
 	maxLines?: number;
 	maxBytes?: number;
 	tempFilePrefix?: string;
@@ -37,6 +39,7 @@ export class OutputAccumulator {
 	private readonly maxBytes: number;
 	private readonly maxRollingBytes: number;
 	private readonly tempFilePrefix: string;
+	private readonly outputDirectory?: string;
 	private readonly decoder = new TextDecoder();
 
 	private rawChunks: Buffer[] = [];
@@ -60,6 +63,7 @@ export class OutputAccumulator {
 		this.maxBytes = options.maxBytes ?? DEFAULT_MAX_BYTES;
 		this.maxRollingBytes = Math.max(this.maxBytes * 2, 1);
 		this.tempFilePrefix = options.tempFilePrefix ?? "step-output";
+		this.outputDirectory = options.outputDirectory;
 	}
 
 	append(data: Buffer): void {
@@ -145,6 +149,7 @@ export class OutputAccumulator {
 			stream.once("finish", onFinish);
 			stream.end();
 		});
+		if (this.outputDirectory) await cleanupExpiredOutput(this.outputDirectory);
 	}
 
 	getLastLineBytes(): number {
@@ -218,10 +223,15 @@ export class OutputAccumulator {
 		if (this.tempFilePath || this.storageError) {
 			return;
 		}
-		const filePath = defaultTempFilePath(this.tempFilePrefix);
+		let filePath: string;
 		let stream: WriteStream;
 		try {
-			stream = createWriteStream(filePath);
+			if (this.outputDirectory) {
+				({ path: filePath, stream } = openToolOutput(this.outputDirectory));
+			} else {
+				filePath = defaultTempFilePath(this.tempFilePrefix);
+				stream = createWriteStream(filePath);
+			}
 		} catch (error) {
 			this.storageError = error instanceof Error ? error : new Error(String(error));
 			return;

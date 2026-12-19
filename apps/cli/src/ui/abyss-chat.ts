@@ -115,6 +115,7 @@ export class AbyssControls {
 	models?: AbyssModels;
 	sudoPrompt?: AbyssSudoPrompt;
 	revoke?: () => void;
+	verification?: (session: AgentSession) => string | undefined;
 	private yolo: boolean;
 	private readonly predict?: Predictor;
 	private pending?: AbortController;
@@ -175,7 +176,7 @@ export class AbyssControls {
 				if (
 					!(await ui.confirm(
 						"YOLO 모드를 켤까요?",
-						"이 세션에서 확인 없이 셸 명령과 파일 변경을 허용합니다. 작업 폴더 밖에도 영향을 줄 수 있습니다.",
+						"이 세션에서 확인 없이 셸 명령과 파일 변경을 허용합니다. 쓰기 범위는 유지되며 네트워크와 파일 읽기는 제한되지 않습니다.",
 					))
 				)
 					return;
@@ -254,6 +255,8 @@ export class AbyssControls {
 					case "agent_settled": {
 						stop();
 						ui.status("");
+						const note = !event.failure && this.verification?.(session);
+						if (note) ui.notice(note);
 						const last = session.messages.at(-1);
 						if (
 							!event.failure &&

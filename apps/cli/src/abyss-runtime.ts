@@ -22,11 +22,12 @@ import {
 	Type,
 } from "@abyss/providers";
 import lockfile from "proper-lockfile";
-import { type Approval, fileGrant } from "./abyss-approval.ts";
+import { type Approval, fileGrant, workspaceWriteRoot } from "./abyss-approval.ts";
 import { abyssHome, type Catalog, catalog, fakeId, selectedProvider } from "./abyss-catalog.ts";
 import { defaultResponseGuidance } from "./abyss-guidelines.ts";
 import { loadSudoPrompt, type SudoPromptOverride } from "./abyss-sudoprompt.ts";
 import { observeTurn } from "./abyss-usage.ts";
+import { attachReportChecks } from "./abyss-verification.ts";
 
 // Workspace inspection tools run without confirmation. Anything that writes, runs a
 // shell command, or spends a second model request must pass the approval callback.
@@ -211,6 +212,7 @@ export async function createAbyssTurn(
 	approve?: (name: string, args: unknown, signal?: AbortSignal, repeatable?: boolean) => Promise<Approval>,
 	sessionStartEvent?: SessionStartEvent,
 	sudoPromptOverride?: SudoPromptOverride,
+	writeRoot?: string,
 ) {
 	const agentDir = abyssHome();
 	const cwd = sessionManager.getCwd();
@@ -264,6 +266,7 @@ export async function createAbyssTurn(
 			baseDelayMs: 1000,
 			provider: { maxRetries: 0 },
 		},
+		defaultThinkingLevel: "high",
 	});
 	// Keep this host isolated from installed packages and global/parent startup hooks,
 	// while loading workspace-local AGENTS.md and .agents/skills/ in coding modes.
@@ -295,6 +298,7 @@ export async function createAbyssTurn(
 	});
 	const result = await createAgentSession({
 		sessionStartEvent,
+		workspaceWriteRoot: mode === "chat" ? undefined : workspaceWriteRoot(sessionManager, writeRoot),
 		modelRequestObserver: {
 			onRequestCompleted: (request) => (compaction ?? usage).observer.onRequestCompleted?.(request),
 		},
@@ -325,6 +329,7 @@ export async function createAbyssTurn(
 		customTools,
 	});
 	const { session } = result;
+	if (loadInstructions) attachReportChecks(session);
 	if (mode === "standalone" && override && savedModel(sessionManager, choices) !== id) {
 		sessionManager.appendModelChange(model.provider, model.id);
 	}

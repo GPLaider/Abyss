@@ -1,4 +1,4 @@
-# Abyss Phase 0–6 · 로드맵과 종료 기준
+# Abyss Phase 0–7 · 로드맵과 종료 기준
 
 표는 최초 계획과 단계별 검증 기준이다. [결정 기록](DECISIONS.md)과 [현재 실행 계약](ARCHITECTURE.md)을 함께 확인한다.
 
@@ -11,6 +11,7 @@
 | 4 · provider/관찰성 | 각 profile에 정적 설정과 샘플 stream. 통계 비교, cost provenance, 이벤트 redaction | DeepSeek, StepFun, OpenAI, Anthropic, GLM, Qwen, MiniMax, 일반 gateway의 개별 fixture. 출력/캐시/가격 수작업 기대값과 일치. 인증 없는 fake 서버에서 inactive provider 요청 0건. 취소 시 usage 누락을 0과 구분 |
 | 5 · 대화형 CLI와 비공식 패치 | [DeepSeek 입력 제안](ARCHITECTURE.md), [Orca 1.4.313 연동](ORCA_INTEGRATION.md) | 터미널에서 제안 수락·무시·전송 분리, 모의 게이트웨이 사용량, ACP 대화 모드 복원과 하위 검토 작업의 시작·종료 검증 |
 | 6 · 실행 안정화와 한국어 화면 | [세션 복구와 사용량](ARCHITECTURE.md), 승인 범위, 모델 조회, 공통 시작 화면 | [모의 검사](../apps/cli/test/abyss-recovery.test.ts)에서 한도 도달 후 압축·재개, 재시도 취소, 비용 분리, 반복 승인 만료를 확인한다. 배포 검증은 별도다. |
+| 7 · 실행 효율과 검증 근거 | [쓰기 범위와 결과 재사용](ARCHITECTURE.md#phase-7--실행-효율과-검증-근거), 실패 사례 보관, 보고 수치 대조 | [도구 검사](../packages/coding-agent/test/workspace-execution.test.ts)에서 동일 조건 재사용, 시드·입력 변경과 명시적 재실행을 구분한다. [호스트 검사](../apps/cli/test/abyss-workspace.test.ts)에서 범위 유지와 수치 불일치를 확인한다. 실제 성능 향상은 측정 전까지 미확정이다. |
 | 후속 · 범위 확장 | 원격 Orca, 역호환 fixture 및 실제 provider opt-in 검증 | 로컬/원격 지원 표, subprocess teardown과 가용성 검증. 버전 pin과 upstream 재검증 절차. 실계정 사용은 별도 범위/승인 후 진행 |
 
 ### 교차 검증

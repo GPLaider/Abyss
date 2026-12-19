@@ -169,6 +169,7 @@ import { type BashOperations, createLocalBashOperations } from "./tools/bash.ts"
 import { createAllToolDefinitions } from "./tools/index.ts";
 import { createToolDefinitionFromAgentTool } from "./tools/tool-definition-wrapper.ts";
 import { boundToolResultContent } from "./tools/tool-output.ts";
+import { WorkspaceExecution } from "./tools/workspace-execution.ts";
 import { addUsageToTotals, createUsageTotals, entryUsage } from "./usage-totals.ts";
 
 export {
@@ -312,6 +313,7 @@ function withoutDeletedHeaders(headers: ProviderHeaders | undefined): Record<str
 }
 
 export interface AgentSessionConfig {
+	workspaceWriteRoot?: string;
 	agent: Agent;
 	sessionManager: SessionManager;
 	settingsManager: SettingsManager;
@@ -636,6 +638,7 @@ export class AgentSession {
 
 	private _modelRuntime: ModelRuntime;
 	private _agentDir?: string;
+	private readonly _workspace?: WorkspaceExecution;
 
 	// Tool registry for extension getTools/setTools
 	private _toolRegistry: Map<string, AgentTool> = new Map();
@@ -661,6 +664,14 @@ export class AgentSession {
 		this._customTools = config.customTools ?? [];
 		this._cwd = config.cwd;
 		this._agentDir = config.agentDir;
+		if (config.workspaceWriteRoot !== undefined) {
+			this._workspace = new WorkspaceExecution(
+				this._cwd,
+				config.workspaceWriteRoot,
+				this._agentDir ?? getAgentDir(),
+				() => this.sessionManager.getSessionId(),
+			);
+		}
 		this._modelRuntime = config.modelRuntime;
 		this._extensionRunnerRef = config.extensionRunnerRef;
 		this._initialActiveToolNames = config.initialActiveToolNames;
@@ -779,7 +790,8 @@ export class AgentSession {
 	private _boundToolContent(content: ToolResultMessage["content"], signal?: AbortSignal) {
 		return boundToolResultContent(
 			content,
-			join(this.sessionManager.getSessionDir() || this._agentDir || getAgentDir(), "tool-output"),
+			this._workspace?.outputDirectory ??
+				join(this.sessionManager.getSessionDir() || this._agentDir || getAgentDir(), "tool-output"),
 			signal,
 		);
 	}
@@ -797,6 +809,8 @@ export class AgentSession {
 		this.agent.onToolExecutionStarted = this._trace.onToolStarted;
 
 		this.agent.beforeToolCall = async ({ toolCall, args }) => {
+			const rejected = this._workspace?.preflight(toolCall.name, args);
+			if (rejected) return { block: true, reason: rejected };
 			const runner = this._extensionRunner;
 			if (!runner.hasHandlers("tool_call")) {
 				return undefined;
@@ -1651,6 +1665,7 @@ export class AgentSession {
 		// When a user message starts, check if it's from either queue and remove it BEFORE emitting
 		// This ensures the UI sees the updated queue state
 		if (event.type === "message_start" && event.message.role === "user") {
+			this._workspace?.reset();
 			this._overflowRecoveryAttempted = false;
 			// User input is a new attempt and the run's outcome is theirs to decide: a
 			// run that recovered once must not turn the next empty response into a
@@ -1899,6 +1914,7 @@ export class AgentSession {
 	/** Emit extension events based on agent events */
 	private async _emitExtensionEvent(event: AgentEvent, signal?: AbortSignal): Promise<void> {
 		if (event.type === "agent_start") {
+			this._workspace?.reset();
 			this._turnIndex = 0;
 			await this._extensionRunner.emit({ type: "agent_start" });
 		} else if (event.type === "agent_end") {
@@ -4705,6 +4721,9 @@ export class AgentSession {
 		this._baseToolDefinitions = new Map(
 			Object.entries(baseToolDefinitions).map(([name, tool]) => [name, tool as ToolDefinition]),
 		);
+		if (this._workspace) {
+			for (const tool of this._workspace.definitions()) this._baseToolDefinitions.set(tool.name, tool);
+		}
 
 		const extensionsResult = this._resourceLoader.getExtensions();
 		if (options.flagValues) {
@@ -4930,11 +4949,15 @@ export class AgentSession {
 		const resolvedCommand = prefix ? `${prefix}\n${command}` : command;
 
 		try {
+			this._workspace?.reset();
 			const result = await executeBashWithOperations(
 				resolvedCommand,
 				this.sessionManager.getCwd(),
-				options?.operations ?? createLocalBashOperations({ shellPath, agentDir: this._agentDir }),
+				this._workspace?.shell ??
+					options?.operations ??
+					createLocalBashOperations({ shellPath, agentDir: this._agentDir }),
 				{
+					outputDirectory: this._workspace?.outputDirectory,
 					onChunk: (delta) => {
 						onChunk?.(delta);
 						this._emit({ type: "bash_execution_update", id: options?.id, delta });

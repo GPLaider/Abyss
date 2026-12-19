@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { createWriteStream, mkdirSync } from "node:fs";
 import { lstat, mkdir, open, opendir, unlink } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import type { ImageContent, TextContent } from "@abyss/providers";
@@ -13,6 +14,14 @@ const OWNED_FILE = /^tool-[0-9a-f]{32}\.txt$/u;
 // purpose is not cut by a second, head-only pass.
 const PRODUCER_TRAILER_LINES = 8;
 const PRODUCER_TRAILER_BYTES = 1024;
+
+/** Streaming shells use the same private namespace and expiry as retained tool results. */
+export function openToolOutput(directory: string) {
+	const target = resolve(directory);
+	mkdirSync(target, { recursive: true, mode: 0o700 });
+	const path = join(target, `tool-${randomBytes(16).toString("hex")}.txt`);
+	return { path, stream: createWriteStream(path, { flags: "wx", mode: 0o600 }) };
+}
 
 /** Save a complete diagnostic snapshot in the same owned namespace as tool output. */
 export async function retainToolOutputText(text: string, directory: string, signal?: AbortSignal): Promise<string> {
@@ -86,7 +95,7 @@ export async function boundToolResultContent(
 }
 
 /** Inspect a bounded part of this module's own namespace; cleanup never fails the tool. */
-async function cleanupExpiredOutput(directory: string, signal?: AbortSignal): Promise<void> {
+export async function cleanupExpiredOutput(directory: string, signal?: AbortSignal): Promise<void> {
 	try {
 		const entries = await opendir(directory);
 		let inspected = 0;

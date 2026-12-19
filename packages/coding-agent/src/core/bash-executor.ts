@@ -10,10 +10,12 @@ import { randomBytes } from "node:crypto";
 import { createWriteStream, type WriteStream } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { finished } from "node:stream/promises";
 import { stripAnsi } from "../utils/ansi.ts";
 import { sanitizeBinaryOutput } from "../utils/shell.ts";
 import type { BashOperations } from "./tools/bash.ts";
 import { type BashExecutionOutcome, commandOutcome } from "./tools/command-outcome.ts";
+import { cleanupExpiredOutput, openToolOutput } from "./tools/tool-output.ts";
 import { DEFAULT_MAX_BYTES, truncateTail } from "./tools/truncate.ts";
 
 // ============================================================================
@@ -21,6 +23,8 @@ import { DEFAULT_MAX_BYTES, truncateTail } from "./tools/truncate.ts";
 // ============================================================================
 
 export interface BashExecutorOptions {
+	/** If configured, place complete logs in host-owned storage. */
+	outputDirectory?: string;
 	/** Callback for streaming output chunks (already sanitized) */
 	onChunk?: (chunk: string) => void;
 	/** AbortSignal for cancellation */
@@ -64,18 +68,45 @@ export async function executeBashWithOperations(
 
 	let tempFilePath: string | undefined;
 	let tempFileStream: WriteStream | undefined;
+	let storageError: Error | undefined;
+	let written: Promise<void> | undefined;
 	let totalBytes = 0;
 
 	const ensureTempFile = () => {
 		if (tempFilePath) {
 			return;
 		}
-		const id = randomBytes(8).toString("hex");
-		tempFilePath = join(tmpdir(), `step-bash-${id}.log`);
-		tempFileStream = createWriteStream(tempFilePath);
+		try {
+			if (options?.outputDirectory) {
+				({ path: tempFilePath, stream: tempFileStream } = openToolOutput(options.outputDirectory));
+			} else {
+				const id = randomBytes(8).toString("hex");
+				tempFilePath = join(tmpdir(), `step-bash-${id}.log`);
+				tempFileStream = createWriteStream(tempFilePath);
+			}
+		} catch (error) {
+			storageError = error instanceof Error ? error : new Error(String(error));
+			return;
+		}
+		written = finished(tempFileStream).catch((error: unknown) => {
+			storageError = error instanceof Error ? error : new Error(String(error));
+		});
 		for (const chunk of outputChunks) {
 			tempFileStream.write(chunk);
 		}
+	};
+
+	const closeLog = async () => {
+		if (tempFileStream) {
+			tempFileStream.end();
+			tempFileStream = undefined;
+			await written;
+			if (options?.outputDirectory) await cleanupExpiredOutput(options.outputDirectory);
+		}
+		if (storageError)
+			throw new Error("Command output could not be saved. Check effects before repeating it.", {
+				cause: storageError,
+			});
 	};
 
 	const decoder = new TextDecoder();
@@ -87,7 +118,7 @@ export async function executeBashWithOperations(
 		const text = sanitizeBinaryOutput(stripAnsi(decoder.decode(data, { stream: true }))).replace(/\r/g, "");
 
 		// Start writing to temp file if exceeds threshold
-		if (totalBytes > DEFAULT_MAX_BYTES) {
+		if (totalBytes > DEFAULT_MAX_BYTES && !storageError) {
 			ensureTempFile();
 		}
 
@@ -121,9 +152,7 @@ export async function executeBashWithOperations(
 		if (truncationResult.truncated) {
 			ensureTempFile();
 		}
-		if (tempFileStream) {
-			tempFileStream.end();
-		}
+		await closeLog();
 		const cancelled = options?.signal?.aborted === true || result.aborted === true;
 
 		return {
@@ -142,9 +171,7 @@ export async function executeBashWithOperations(
 			if (truncationResult.truncated) {
 				ensureTempFile();
 			}
-			if (tempFileStream) {
-				tempFileStream.end();
-			}
+			await closeLog();
 			return {
 				output: truncationResult.truncated ? truncationResult.content : fullOutput,
 				exitCode: undefined,
@@ -155,9 +182,7 @@ export async function executeBashWithOperations(
 			};
 		}
 
-		if (tempFileStream) {
-			tempFileStream.end();
-		}
+		await closeLog();
 
 		throw err;
 	}

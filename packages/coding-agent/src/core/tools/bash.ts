@@ -34,6 +34,7 @@ export type { BashExecutionOutcome, BashExecutionResult } from "./command-outcom
 
 import { OutputAccumulator } from "./output-accumulator.ts";
 import { getTextOutput, invalidArgText, str } from "./render-utils.ts";
+import type { TestCommand, TestCounts } from "./test-command.ts";
 import { wrapToolDefinition } from "./tool-definition-wrapper.ts";
 import { DEFAULT_MAX_BYTES, DEFAULT_MAX_LINES, formatSize, type TruncationResult } from "./truncate.ts";
 
@@ -66,6 +67,15 @@ export const bashToolSystemPromptContribution = {
 export type BashToolInput = Static<typeof bashSchema>;
 
 export interface BashToolDetails {
+	/** A view of one observed test run. Reusing a view is not another process execution. */
+	verification?: {
+		runner: TestCommand["runner"];
+		counts?: TestCounts;
+		seed?: string;
+		reused: boolean;
+		observedAt: number;
+		casePath?: string;
+	};
 	truncation?: TruncationResult;
 	fullOutputPath?: string;
 	/** Producer-generated display suffix, retained without parsing rendered status text. */
@@ -225,6 +235,10 @@ export interface BashSpawnContext {
 export type BashSpawnHook = (context: BashSpawnContext) => BashSpawnContext;
 
 export interface BashToolOptions {
+	/** Resolve the host directory once per invocation, even if the tool survives a session change. */
+	outputDirectory?: () => string;
+	/** Keep the complete stream for selected commands, including empty output. */
+	retainOutput?: (command: string) => boolean;
 	/** Custom operations for command execution. Default: local shell */
 	operations?: BashOperations;
 	/** Command prefix prepended to every command (for example shell setup commands) */
@@ -400,7 +414,10 @@ export function createShellToolDefinition(
 			const resolvedCommand = commandPrefix ? `${commandPrefix}\n${command}` : command;
 			const baseContext = { command: resolvedCommand, cwd, env: getShellEnv(options?.agentDir) };
 			const spawnContext = spawnHook ? spawnHook(baseContext) : baseContext;
-			const output = new OutputAccumulator({ tempFilePrefix: config.tempFilePrefix });
+			const output = new OutputAccumulator({
+				tempFilePrefix: config.tempFilePrefix,
+				outputDirectory: options?.outputDirectory?.(),
+			});
 			let acceptingOutput = true;
 			let updateTimer: NodeJS.Timeout | undefined;
 			let updateDirty = false;
@@ -465,8 +482,9 @@ export function createShellToolDefinition(
 				if (
 					!snapshot.truncation.truncated &&
 					!snapshot.fullOutputPath &&
-					options?.persistOutputAboveChars !== undefined &&
-					snapshot.content.length + reserveChars > options.persistOutputAboveChars
+					(options?.retainOutput?.(command) ||
+						(options?.persistOutputAboveChars !== undefined &&
+							snapshot.content.length + reserveChars > options.persistOutputAboveChars))
 				) {
 					try {
 						const preserved = output.snapshot({ persistFullOutput: true });

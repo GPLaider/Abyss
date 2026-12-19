@@ -15,6 +15,7 @@ import {
 	runSudoPromptDialog,
 	type SudoPromptOverride,
 } from "./abyss-sudoprompt.ts";
+import { finalVerification } from "./abyss-verification.ts";
 import { AbyssControls, InteractiveMode } from "./ui/index.ts";
 
 export { cleanSuggestion } from "./abyss-prediction.ts";
@@ -25,6 +26,7 @@ export async function createInteractiveHost(
 	predictor?: string | null,
 	yolo = false,
 	sudoPromptOverride?: SudoPromptOverride,
+	writeRoot?: string,
 ) {
 	const choices = catalog();
 	const id = predictor === null ? undefined : (predictor ?? choices.explicitPrediction);
@@ -48,6 +50,7 @@ export async function createInteractiveHost(
 			(name, args, signal, repeatable) => controls.approve(name, args, signal, repeatable),
 			event,
 			activeSudoPromptOverride,
+			writeRoot,
 		);
 	const first = await create(manager, selected);
 	if (model && first.session.model && savedModel(manager, choices) !== selected)
@@ -80,6 +83,7 @@ export async function createInteractiveHost(
 	};
 	const host = new AgentSessionRuntime(first.session, first.services, replace);
 	controls.revoke = () => revokeFileGrants(host.session);
+	controls.verification = (session) => finalVerification(session.messages);
 
 	async function rebindCurrentSession(ref?: string) {
 		const prior = host.session;
@@ -160,8 +164,16 @@ export async function interactive(
 	predictor?: string | null,
 	yolo = false,
 	sudoPromptOverride?: SudoPromptOverride,
+	writeRoot?: string,
 ) {
-	const { controls, host, dispose } = await createInteractiveHost(manager, model, predictor, yolo, sudoPromptOverride);
+	const { controls, host, dispose } = await createInteractiveHost(
+		manager,
+		model,
+		predictor,
+		yolo,
+		sudoPromptOverride,
+		writeRoot,
+	);
 	try {
 		const ui = new InteractiveMode(
 			host,
