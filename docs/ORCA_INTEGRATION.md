@@ -1,4 +1,4 @@
-# Abyss Phase 0–6 · Orca 연동 계약
+# Abyss Phase 0–7 · Orca 연동 계약
 
 “Orca orchestrates. Abyss executes.” Orca는 workspace 생성·배치·worker dispatch·표시를 소유한다. Abyss는 지정된 작업 디렉터리에서 단일 세션의 모델, 도구 실행, 정책, 기록을 소유한다. 아래 **검증**은 공개 Orca 스냅샷의 구현, **제안**은 Abyss에서 검토할 wire 계약이다. 상류 pin과 비교는 [업스트림 분석](UPSTREAM_ANALYSIS.md)을 참조한다.
 
@@ -127,3 +127,23 @@ abyss --models
 - 구독자가 있고 대기 중인 턴이 없을 때 Orca가 공급자 세션 ID로 `_abyss/predict` 요청을 보낸다. 표준 ACP 필수 메서드가 아니다. [어댑터](../apps/cli/src/abyss-acp.ts)는 성공한 현재 턴당 최대 한 번 `{ id, text }` 또는 `null`을 반환한다. 기록만 불러온 경우와 모의 모델에서는 생성하지 않는다.
 - [제안 모델과 전송 범위](ARCHITECTURE.md#실행과-개인정보)는 터미널과 같다. 사용자 정의 프로필은 `predictionModel`을 설정해야 한다. 수락하지 않아도 별도 모델 호출에 요금이 발생할 수 있다. 새 요청·설정 변경·재연결·닫기·취소 시 진행 중인 생성을 중단한다. 구독 해제 시 늦은 결과를 버리며 이미 시작한 호출에는 비용이 발생할 수 있다. 생성 제한은 4.5초, 호스트 대기는 6초다. 미지원이나 실패 시 완료된 답변은 유지한다.
 - [입력기 검증](../integrations/orca/verify-suggestions.mjs)은 패치를 적용하고 의존성이 준비된 소스에서 `node integrations/orca/verify-suggestions.mjs "$ORCA_ROOT"`로 실행한다. 모의 연결을 사용하며 [ACP 회귀 테스트](../apps/cli/test/abyss-acp.test.ts)는 별도 프로세스와 로컬 모의 서버를 쓴다. 설치된 앱에서 사용하려면 Orca 패치와 Abyss 실행 파일 양쪽에 변경이 반영돼야 한다. 기존 앱의 해시가 그대로라면 자동 재패치가 실행되지 않는다.
+
+## Phase 7 · 작업 폴더와 검증 결과
+
+[Abyss 어댑터](../apps/cli/src/abyss-acp.ts)는 `session/new`와 `session/load`의 `params._meta["abyss/writeRoot"]`를 선택적으로 받는다. 예를 들어 `"_meta": {"abyss/writeRoot":"src"}`는 세션 작업 폴더 안의 기존 `src`로 쓰기를 제한한다. 생략하면 [기존 제한](ARCHITECTURE.md#쓰기-범위와-승인)을 따른다. 경로가 잘못되거나 기존 범위와 겹치지 않으면 `-32602`로 거절한다. 호스트가 메타데이터를 보내지 않아도 `abyss acp --write-root src` 또는 `ABYSS_WRITE_ROOT`로 지정할 수 있다. Orca가 과제 문구에서 이 설정을 자동으로 만들지는 않는다.
+
+실시간 이벤트와 재생 모두 `tool_call_update`에서 셸 종료 실패를 `failed`로 표시한다. 테스트를 식별한 경우에만 `bash`의 `rawOutput`에 실행기, 종료 상태·코드, 실행 시각, 재사용 여부, 확인한 시드와 집계를 보낸다. 원문 로그와 로컬 경로는 추가하지 않는다. 기존 `rawInput`에는 실행 인자가 포함된다. 재사용된 결과는 이전 실행의 상태를 보여 주며 새 실행 횟수에 더하지 않는다. 별도 권한을 부여하지도 않는다.
+
+최종 응답의 수치가 관측값과 충돌하면 `[검증 메모]`를 별도 `agent_message_chunk`로 보낸다. 기존 답변, `stopReason`, 사용량에는 영향을 주지 않는다. [모의 ACP 클라이언트](../apps/cli/test/abyss-acp.test.ts)는 범위가 다른 세션 재개 거절, 실패한 명령의 요약과 메모 재생을 확인한다. 설치된 Orca의 표시 방식은 검증 범위에 포함하지 않는다.
+
+## 무패치(Zero-Patch) Orca 연동 · `qoder-cn` 심(Shim)
+
+Orca의 플러그인 명세에서 `contributes.agentHarnesses`가 아직 예약 상태로 닫혀 있기 때문에, `Orca.app`을 직접 패치·재서명하지 않고 공식 자동 업데이트를 그대로 유지하면서 Abyss를 붙이려는 사용자를 위해 [qoderclicn 심](../integrations/orca/bin/qoderclicn)과 [설치 스크립트](../integrations/orca/install-qoder-shim.sh)를 제공한다.
+
+- **대상**: 실제 Qoder CLI China(`qoderclicn`)를 사용하지 않는 macOS / Linux 사용자.
+- **동작**: Orca 내장 `qoder-cn` 슬롯은 최소 버전 게이트와 특수 방언이 없는 표준 ACP 슬롯이며, `install-qoder-shim.sh`는 `~/.local/bin/qoderclicn`에 심을 배치한다.
+  - `qoderclicn --acp` → `abyss acp` (Qoder 전용 플래그 정리 후 실행, `~/.abyss` 설정·모델·`/sudoprompt` 유지)
+  - `qoderclicn --list-models` → `abyss --models`의 실제 모델 목록 출력
+  - `qoderclicn` (TUI 탭) → `abyss -i`
+- **안전 장치**: 설치·제거 스크립트 모두 `abyss-orca-qoder-shim` 마커를 검사해 기존 실제 `qoderclicn` 바이너리를 덮어쓰거나 삭제하지 않는다(`--force` 명시 시에만 예외).
+- **제약**: Orca UI에서는 `Qoder CLI China` 이름으로 표시되며, 앱 패치 전용 기능인 네이티브 `_abyss/predict` 인라인 제안과 `Abyss` 전용 아이콘은 포함되지 않는다.

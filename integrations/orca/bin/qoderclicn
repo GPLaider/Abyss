@@ -1,0 +1,124 @@
+#!/bin/sh
+# abyss-orca-qoder-shim
+# Zero-patch Orca ACP/TUI shim: maps Orca's built-in `qoder-cn` (`qoderclicn`) slot to `abyss`.
+set -eu
+
+SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+
+if [ -n "${ABYSS_BIN:-}" ]; then
+  ABYSS="$ABYSS_BIN"
+elif command -v abyss >/dev/null 2>&1; then
+  ABYSS="$(command -v abyss)"
+elif [ -x "$SCRIPT_DIR/abyss" ]; then
+  ABYSS="$SCRIPT_DIR/abyss"
+else
+  echo "abyss-orca-qoder-shim: 'abyss' binary not found in PATH (or set ABYSS_BIN)." >&2
+  exit 127
+fi
+
+if [ -n "${NODE_BIN:-}" ]; then
+  NODE="$NODE_BIN"
+elif command -v node >/dev/null 2>&1; then
+  NODE="$(command -v node)"
+else
+  echo "abyss-orca-qoder-shim: 'node' binary not found in PATH (or set NODE_BIN)." >&2
+  exit 127
+fi
+
+mode="tui"
+for arg in "$@"; do
+  case "$arg" in
+    --acp|acp) mode="acp"; break ;;
+    --list-models) mode="list-models"; break ;;
+    --version|-v) mode="version"; break ;;
+  esac
+done
+
+case "$mode" in
+  version)
+    exec "$ABYSS" --version
+    ;;
+  list-models)
+    exec "$NODE" -e '
+      const { execFileSync } = require("node:child_process");
+      const raw = execFileSync(process.argv[1], ["--models"], { encoding: "utf8" });
+      const data = JSON.parse(raw);
+      const all = Array.isArray(data.models) ? data.models : [];
+      const real = all.filter((m) => m !== "faux/faux-1");
+      const list = real.length > 0 ? real : all;
+      const ordered = [];
+      if (data.defaultModel && list.includes(data.defaultModel)) ordered.push(data.defaultModel);
+      for (const m of list) if (!ordered.includes(m)) ordered.push(m);
+      for (const m of ordered) console.log(m);
+    ' "$ABYSS"
+    ;;
+  acp)
+    acp_home=""
+    acp_write_root=""
+    while [ "$#" -gt 0 ]; do
+      case "$1" in
+        --home)
+          shift
+          [ "$#" -gt 0 ] && acp_home="$1"
+          ;;
+        --write-root)
+          shift
+          [ "$#" -gt 0 ] && acp_write_root="$1"
+          ;;
+        --append-system-prompt-file|--model|-m|--permission-mode)
+          shift
+          ;;
+        *)
+          ;;
+      esac
+      [ "$#" -gt 0 ] && shift
+    done
+    set -- acp
+    [ -n "$acp_home" ] && set -- "$@" --home "$acp_home"
+    [ -n "$acp_write_root" ] && set -- "$@" --write-root "$acp_write_root"
+    exec "$ABYSS" "$@"
+    ;;
+  tui)
+    if [ "$#" -eq 0 ]; then
+      exec "$ABYSS" -i
+    fi
+    exec "$NODE" -e '
+      const { spawnSync } = require("node:child_process");
+      const abyss = process.argv[1];
+      const argv = process.argv.slice(2);
+      const out = [];
+      let interactive = true;
+      for (let i = 0; i < argv.length; i++) {
+        const a = argv[i];
+        if (a === "--append-system-prompt-file") { i++; continue; }
+        if (a === "-r" || a === "--resume") {
+          if (i + 1 < argv.length) { out.push("--resume", argv[++i]); }
+          continue;
+        }
+        if (a === "-m" || a === "--model") {
+          if (i + 1 < argv.length) { out.push("--model", argv[++i]); }
+          continue;
+        }
+        if (a === "-i" || a === "--prompt-interactive") {
+          interactive = true;
+          if (i + 1 < argv.length && !argv[i + 1].startsWith("-")) { out.push(argv[++i]); }
+          continue;
+        }
+        if (a === "-p" || a === "--print") {
+          interactive = false;
+          if (i + 1 < argv.length && !argv[i + 1].startsWith("-")) { out.push(argv[++i]); }
+          continue;
+        }
+        if (a === "-y" || a === "--yolo" || a === "--dangerously-skip-permissions") {
+          out.push("--yolo");
+          continue;
+        }
+        if (a === "-c" || a === "--continue") { continue; }
+        out.push(a);
+      }
+      const finalArgs = interactive ? ["-i", ...out] : out;
+      const res = spawnSync(abyss, finalArgs, { stdio: "inherit" });
+      process.exit(res.status ?? (res.signal ? 128 : 0));
+    ' "$ABYSS" "$@"
+    ;;
+esac

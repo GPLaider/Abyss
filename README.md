@@ -138,12 +138,28 @@ You can configure providers interactively via `/connect` or manage `$ABYSS_HOME/
 
 ---
 
-## Experimental: Unofficial macOS Orca Integration (`integrations/orca/`)
+## Orca Integration (`integrations/orca/`)
+
+Orca does not yet expose an external `contributes.agentHarnesses` plugin API, so Abyss provides two integration paths:
+
+### Option A: Zero-Patch Shim (Recommended — macOS & Linux, Preserves Official Auto-Updates)
+
+If you do **not** use Qoder CLI China, you can bind Orca's built-in `qoder-cn` (`qoderclicn`) vanilla ACP slot directly to `abyss` without touching `Orca.app`:
+
+```bash
+./integrations/orca/install-qoder-shim.sh
+```
+
+- Keeps official signed Orca intact so **automatic updates work normally**.
+- In Orca's `+ New Tab` picker, select **Qoder CLI China** — it runs `abyss acp` for native chat, `abyss --models` for model discovery, and `abyss -i` for terminal tabs (all using your `~/.abyss` keys, default model, and `/sudoprompt`).
+- Refuses to overwrite an existing real `qoderclicn` binary. Remove anytime with `./integrations/orca/install-qoder-shim.sh --uninstall`.
+
+### Option B: Unofficial Native App Patch (Experimental — macOS Apple Silicon Only)
 
 > [!WARNING]
 > **Unofficial & Experimental (macOS Apple Silicon only).**
 >
-> Files under [`integrations/orca/`](integrations/orca/) contain an unofficial local patch (`abyss.patch`), ad-hoc re-signing repackager (`repackage.cjs`), and Homebrew Python (`/opt/homebrew/bin/python3`) LaunchAgent (`install-reapply.py` / `reapply.py`) targeting a specific Orca macOS build (`v1.4.313`). They modify `/Applications/Orca.app` locally and are **not** endorsed by or affiliated with Orca. Use at your own risk; see [`docs/ORCA_INTEGRATION.md`](docs/ORCA_INTEGRATION.md) for details.
+> [`integrations/orca/abyss.patch`](integrations/orca/abyss.patch), [`repackage.cjs`](integrations/orca/repackage.cjs), and [`install-reapply.py`](integrations/orca/install-reapply.py) / [`reapply.py`](integrations/orca/reapply.py) register a dedicated `Abyss` entry directly inside `/Applications/Orca.app` via ad-hoc re-signing. Because modifying `/Applications/Orca.app` breaks official auto-updates and requires re-patching on Orca releases, prefer **Option A** unless you specifically need the native `Abyss` label/icon and inline prompt suggestions. Use at your own risk; see [`docs/ORCA_INTEGRATION.md`](docs/ORCA_INTEGRATION.md) for details.
 
 ---
 
