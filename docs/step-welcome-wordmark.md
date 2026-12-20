@@ -1,6 +1,6 @@
 # STEP CODE 欢迎字标（上游历史设计）
 
-> Abyss 当前使用[鲸鱼与 ABYSS 字标](../apps/cli/src/abyss-brand.ts)。以下内容记录原版 Step 的设计和素材，供兼容性测试参考。
+> Abyss 当前使用[鲸鱼与 ABYSS 字标](../apps/cli/src/shared/abyss-brand.ts)。以下内容记录原版 Step 的设计和素材，供兼容性测试参考。
 
 宽终端的欢迎区采用左侧独立 `STEP CODE` 字标、右侧骑车鹈鹕的构图，无旗框和牵引线。
 当前试稿为切角装甲字加立体倒角光照：以 `█` 定义粗笔画，`▀▄` 在端点切去半格，不再绘制双线轮廓、外围投影或阴影带。

@@ -4,7 +4,6 @@ import { isAbsolute } from "node:path";
 import { parseArgs } from "node:util";
 import { type SessionManager, VERSION } from "@abyss/coding-agent";
 import { contentText } from "@abyss/providers";
-import { abyssBanner, BRAND_COLUMNS, whale } from "./abyss-brand.ts";
 import { catalog, refreshCatalog } from "./abyss-catalog.ts";
 import { createAbyssSession, createAbyssTurn, withNewSession, withSavedSession } from "./abyss-runtime.ts";
 import {
@@ -16,6 +15,7 @@ import {
 } from "./abyss-sudoprompt.ts";
 import { sessionUsage } from "./abyss-usage.ts";
 import { finalVerification } from "./abyss-verification.ts";
+import { abyssBanner, BRAND_COLUMNS, whale } from "./shared/abyss-brand.ts";
 
 const usage = `사용법
   abyss [--yolo] [--write-root 폴더] [--model 공급자/모델] [--sudoprompt 파일] [--sudoprompt-mode append|replace] [--usage] [--resume 세션ID] 질문

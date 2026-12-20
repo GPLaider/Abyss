@@ -10,7 +10,7 @@ import {
 	WHALE_FRAME_MS,
 	WHALE_FRAMES,
 	whale,
-} from "../../../abyss-brand.ts";
+} from "../../../shared/abyss-brand.ts";
 import { alignMarkWithBody, paintStepLogoColor } from "./step-logo.ts";
 import { welcomeFrame } from "./welcome-frame.ts";
 

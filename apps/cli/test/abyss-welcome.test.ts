@@ -1,6 +1,6 @@
 import { stripTerminalSequences, visibleWidth } from "@abyss/pi-tui";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { WHALE_FRAMES, WHALE_FRAME_MS, WHALE_ROWS, BRAND_COLUMNS, abyssBanner, whale } from "../src/abyss-brand.ts";
+import { WHALE_FRAMES, WHALE_FRAME_MS, WHALE_ROWS, BRAND_COLUMNS, abyssBanner, whale } from "../src/shared/abyss-brand.ts";
 import { AbyssWelcomeComponent } from "../src/ui/view/chrome/abyss-welcome.ts";
 import { initTheme } from "../../../packages/coding-agent/src/theme/theme.ts";
 
