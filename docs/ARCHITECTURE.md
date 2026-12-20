@@ -115,7 +115,7 @@ node apps/cli/dist/abyss.js -i
 ./integrations/orca/bin/abyss -i --no-predict --resume "$SESSION_ID"
 ```
 
-- [카탈로그](../apps/cli/src/abyss-catalog.ts)는 OpenCode의 OpenGateway 프로필에 맞춘 정적 프리셋이다. `https://apis.opengateway.ai/v1`에서 OpenAI Chat Completions 형식을 사용한다. 연결 프리셋에서 `opengateway/deepseek/deepseek-v4.1-flash-eco`를 선택하면 제안은 `opengateway/deepseek/deepseek-v4.1-flash-ultrafast`가 기본이다. `opengateway/amazon/ergo-1.0-ultrafast`도 선택할 수 있다. 목록과 한도는 OpenCode 설정에서 확인한 값이며 서버 가용성이나 실제 요금은 미검증이다. 이후 모델 변경은 자동 동기화되지 않는다.
+- [카탈로그](../apps/cli/src/abyss-catalog.ts)는 OpenCode의 OpenGateway 프로필에 맞춘 정적 프리셋이다. `https://apis.opengateway.ai/v1`에서 OpenAI Chat Completions 형식을 사용한다. 연결 프리셋에서 `opengateway/deepseek/deepseek-v4.1-flash-eco`를 선택하면 제안은 `opengateway/deepseek/deepseek-v4.1-flash-ultrafast`가 기본이다. `opengateway/amazon/ergo-1.0-ultrafast`도 선택할 수 있다. DeepSeek v4.1 Flash 두 모델은 [프리셋](../apps/cli/src/abyss-presets.ts)에 `reasoning: true`로 등록해 추론 모델로 다룬다. 어댑터는 이 모델들에 별도 thinking 형식을 보내지 않고 자동완성 요청에만 `disablePredictionThinking`으로 `thinking: { type: "disabled" }`를 붙인다. 독립 검토 호출에는 이 설정을 적용하지 않는다. `amazon/ergo-1.0-ultrafast`에는 추론 설정이 없다. 목록과 한도는 OpenCode 설정에서 확인한 값이며 서버 가용성이나 실제 요금은 미검증이다. 이후 모델 변경은 자동 동기화되지 않는다.
 - 인증 시 `~/.config/opencode/opengateway.key`를 참조한다. 로컬 사용자가 소유하고 그룹·기타 권한이 없는 일반 파일만 허용한다. 파일 자체가 심볼릭 링크이면 거부한다. 키를 Abyss 설정에 복사하지 않는다. 목록 조회에는 키가 필요 없다. 전송 시 리디렉션을 차단한다. 이 파일 연결은 POSIX용이다.
 - `providers.json`의 예전 `defaultModel`은 호환을 위해 문법만 검증하며 선택에는 사용하지 않는다. 새 세션에 실모델을 쓰려면 `--model`, 대화형 `/model` 또는 ACP 모델 선택을 사용한다. `/model`로 저장한 선택은 이후 새 세션에도 적용되며 추가 비용이 발생할 수 있다. 모의 모델에서는 예측 모델을 지정해도 제안 요청을 보내지 않는다. 재개 시 저장된 모델이 기본 설정보다 우선한다. 제안은 `--predict profile/id`, `predictionModel`, 프리셋 순이다. `--no-predict`로 제안만 끈다. 별도 Chat Completions 모델에서 비추론 요청이 필요하면 모델 설정에 `"disablePredictionThinking": true`를 지정한다.
 - [공통 입력 제안](../apps/cli/src/abyss-prediction.ts)은 CLI와 [Orca 채팅](ORCA_INTEGRATION.md#네이티브-채팅의-다음-입력-제안)에서 턴 완료 후 사용자와 어시스턴트의 최근 텍스트 최대 네 건을 각각 끝에서 800 UTF-16 코드 단위까지 제안 모델에 전달한다. 도구 결과와 추론 블록은 제외한다. 대화에 포함된 민감한 텍스트는 전달될 수 있다. 다른 공급자를 지정하면 그 공급자에게도 전송된다. 제안 요청은 도구 없이 최대 80 출력 토큰, 타임아웃 4.5초다. 실서비스 지연 시간은 측정하지 않았다.
@@ -128,7 +128,7 @@ node apps/cli/dist/abyss.js -i
 
 - 대화형 CLI의 기본값은 Ask다. `read`, `ls`, `find`, `grep`은 추가 확인 없이 실행한다. 쓰기·셸·독립 검토는 승인창에서 확인한다. 기본 선택은 거절이며 Esc로도 거절한다. 파일 작업의 반복 허용 범위는 아래와 같다. Esc는 진행 중인 턴을 취소한다. 비대화형 실행은 승인이 필요한 도구를 기본 거절한다.
 - `abyss --yolo` 또는 대화형 `/yolo`의 확인창에서 승인하면 이후 도구 호출의 사용자 확인을 생략한다. Phase 7부터는 이 모드에서도 [쓰기 범위](#쓰기-범위와-승인)를 지킨다. 도구 출력은 모델에 전달될 수 있다. `/ask`로 다시 확인하도록 바꾸며 세션을 재개해도 YOLO는 자동 복원되지 않는다. `/session`은 세션 ID, `/help`는 조작법을 표시한다.
-- ACP에서는 Orca가 도구 이름과 인자를 받아 승인 여부를 결정한다. CLI 전용 명령을 ACP 텍스트로 보내도 정책은 바뀌지 않는다. 검토 도구는 별도 셸 권한이 없는 텍스트 요청이다. [모의 제공자 회귀 테스트](../apps/cli/test/abyss-providers.test.ts)는 임시 폴더에서 기본 쓰기 거절과 명시적 YOLO의 생성·편집·읽기·셸 실행을 확인한다.
+- ACP에서는 Orca가 도구 이름과 인자를 받아 승인 여부를 결정한다. 다만 `read`, `ls`, `find`, `grep`은 [어댑터](../apps/cli/src/abyss-acp.ts)의 자체 승인 목록에 있어 `session/request_permission` 없이 실행한다. 사람이 없는 세션이 60초 승인 대기로 멈추지 않게 하기 위해서다. 세션의 로컬 차단 결정은 그 앞에서 그대로 적용되고, 쓰기·셸·검토 도구와 모의 모델에만 붙는 `count_turns`는 지금처럼 승인을 요청한다. CLI 전용 명령을 ACP 텍스트로 보내도 정책은 바뀌지 않는다. 검토 도구는 별도 셸 권한이 없는 텍스트 요청이다. [모의 제공자 회귀 테스트](../apps/cli/test/abyss-providers.test.ts)는 임시 폴더에서 기본 쓰기 거절과 명시적 YOLO의 생성·편집·읽기·셸 실행을 확인한다. [모의 ACP 클라이언트](../apps/cli/test/abyss-acp.test.ts)는 읽기 도구가 승인 요청 없이 완료되고 쓰기 도구는 승인을 요구하는지 확인한다.
 
 
 ### 대화형 화면과 단축키
@@ -170,6 +170,7 @@ ACP 동시 요청과 파일 잠금 충돌은 `-32603 session_busy`로 응답한�
 - 대화형 사용량은 `agent_settled`에서 확정한다. 한 턴의 재시도는 같은 기록에 포함한다. 압축은 모델 요청이 발생한 경우에만 `purpose: "compaction"`으로 따로 기록한다. 단일 턴 보고서와 ACP 턴 결과에는 보조 요청을 더하지 않는다. `--usage --resume` 합계는 보조 요청까지 포함하며 `auxiliary.compaction`에서 따로 확인할 수 있다. 1시간 캐시 쓰기 수량은 요청 완료 관찰자에서 직접 읽는다. 미보고 값은 0으로 추정하지 않는다.
 - 새 대화형 세션은 저장한 파일에 잠금을 잡고 같은 관리자를 사용한다. 비대화형 재개 시 명시한 `--model`도 초기화 성공 직후 세션에 기록한다. 이후 실패하거나 취소하더라도 이 선택은 남는다. 전역 기본 모델은 바꾸지 않는다.
 - 실제 모델의 코딩 모드에서는 세션 작업 폴더 바로 아래 일반 파일인 `AGENTS.md`만 자동으로 읽는다. 상위·하위 폴더, 심볼릭 링크와 전역 지침은 제외한다. 64 KiB를 넘으면 오류를 표시한다. 이 파일은 모델에 전달되므로 비밀 정보를 담지 않는다. 도구 없는 채팅, 자동완성, 독립 검토는 이 파일을 자동으로 읽지 않는다.
+- 같은 조건에서 작업 폴더의 `.agents/skills/` 아래 기술 문서만 프로젝트 기술로 읽는다. `.agents`와 `.agents/skills`가 심볼릭 링크가 아닌 실제 디렉터리여야 한다. 전역 `~/.agents/skills`, 상위 폴더, 설치된 패키지와 프로젝트 시작 훅은 이 호스트에 로드하지 않는다. 기술 이름과 설명은 시스템 프롬프트 목록에 들어가고 본문은 모델이 필요할 때 읽는다. [모의 모델 검사](../apps/cli/test/abyss-recovery.test.ts)는 작업 폴더 기술만 보이고 전역 기술과 채팅 모드에는 보이지 않는지 확인한다.
 
 ### 모델과 승인
 
@@ -186,7 +187,7 @@ ACP 동시 요청과 파일 잠금 충돌은 `-32603 session_busy`로 응답한�
 기본 쓰기 범위는 세션의 작업 폴더다. 작업이 저장소 일부에 한정되면 해당 폴더를 미리 만들고 `abyss -i --write-root packages/coding-agent`처럼 지정한다. 현재 작업 디렉터리와 읽을 수 있는 파일은 그대로다. [CLI](../apps/cli/src/abyss.ts), 환경변수 `ABYSS_WRITE_ROOT`, [ACP의 선택적 설정](ORCA_INTEGRATION.md#phase-7--작업-폴더와-검증-결과), [세션의 기존 제한](../apps/cli/src/abyss-approval.ts)을 모두 만족하는 가장 좁은 폴더가 적용된다. 상대 경로의 기준은 세션 작업 폴더다. 서로 겹치지 않는 폴더나 누락된 폴더, 심볼릭 링크는 거절한다. 좁힌 범위는 세션에 상대 경로로 기록한다. 재개 후 범위를 넓히려면 새 세션을 시작한다. 자연어로 쓴 작업 범위는 자동으로 해석하지 않는다.
 
 - [파일 도구](../packages/coding-agent/src/core/tools/workspace-writes.ts)는 승인 전과 실제 접근 시에 경로를 검사한다. 대상은 링크가 없는 일반 파일이어야 한다. 한 파일의 겹치지 않는 변경은 기존 `edit.edits[]`로 한 번에 요청할 수 있다.
-- 모델의 `bash`와 대화형 셸은 macOS의 `sandbox-exec` 또는 Linux의 `bwrap`으로 쓰기 위치를 제한한다. 적용할 수 없으면 셸 실행을 거절한다. 명령별 임시 폴더를 쓰기 범위 안에 만들고 `TMPDIR`, `TMP`, `TEMP`에 지정한 뒤 종료 시 정리한다. 고정된 외부 경로나 홈 캐시에 쓰는 프로그램은 실패할 수 있다.
+- 모델의 `bash`와 대화형 셸은 macOS의 `sandbox-exec` 또는 Linux의 `bwrap`으로 쓰기 위치를 제한한다. 실행기는 프로세스당 한 번 실제 샌드박스 실행으로 확인하므로, 이미 샌드박스 안이거나 사용자 이름스페이스가 없는 호스트는 적용할 수 없다는 문구로 거절한다. 적용할 수 없으면 셸 실행을 거절한다. 명령별 임시 폴더를 쓰기 범위 안에 만들고 `TMPDIR`, `TMP`, `TEMP`에 지정한 뒤 종료 시 정리한다. 고정된 외부 경로나 홈 캐시에 쓰는 프로그램은 실패할 수 있다.
 - 이 제한은 파일 읽기, 네트워크, 외부 서비스, 다른 프로세스와의 통신을 차단하지 않는다. 신뢰할 수 없는 코드를 위한 완전한 격리를 제공하지 않는다. 세션·설정·결과 파일은 호스트가 별도로 관리한다. 승인은 그대로 적용되며 캐시 조회도 셸 호출의 기존 승인 경로를 통과한다.
 
 ### 테스트 한 번에서 여러 결과 보기

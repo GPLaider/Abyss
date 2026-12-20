@@ -29,8 +29,16 @@
   - Starts cleanly on the offline faux provider (`faux/faux-1`) until you explicitly choose a model.
   - Enforces HTTPS outside loopback, blocks HTTP redirects (`redirect: "error"`), protects key files with `0700`/`0600` + `O_NOFOLLOW`, and excludes raw prompts/headers from usage ledgers.
 - **Fail-Closed Tool Permissions & Usage Ledger**
-  - Read-only workspace tools (`read`, `ls`, `find`, `grep`) run without friction; `write`, `edit`, `bash`, and `spawn_subagent` require explicit approval in `Ask` mode (with optional 10-minute scoped file-grant repeats) or `Shift+Tab` / `/yolo` after explicit risk acknowledgment.
+  - Read-only workspace tools (`read`, `ls`, `find`, `grep`) run without friction in the TUI and over ACP — the ACP host approves them itself so an unattended Orca session never stalls on the 60-second permission timeout. `write`, `edit`, `bash`, and `spawn_subagent` require explicit approval in `Ask` mode (with optional 10-minute scoped file-grant repeats), a `session/request_permission` round trip on ACP, or `Shift+Tab` / `/yolo` after explicit risk acknowledgment.
+  - **Write-root scoping**: `abyss --write-root <dir>`, `ABYSS_WRITE_ROOT`, or ACP `_meta["abyss/writeRoot"]` narrows file writes and shell calls to one existing folder inside the workspace. Writes are confined with `sandbox-exec` on macOS and `bwrap` on Linux; the launcher is probed with a real confined run, and a shell call is refused with an explicit message when this host cannot apply it (for example inside an existing sandbox); `/yolo` does not widen the root.
   - Tracks per-attempt token usage and estimated USD cost (`--usage`, `--usage --resume <session-id>`).
+- **Evidence-Aware Runs**
+  - `bash` test commands take a `testOutput` (`summary` / `failures` / `full`) field, so one run can be re-read instead of repeated; a result is reused only while command, seed, options, limits, and pre-run workspace state still match. `"rerun": true` forces a fresh run, and a reused result keeps its original run time plus `reused: true`.
+  - Supported runners (Node test, Vitest, pytest, unittest) report runner, exit status, seed, and pass counts in `bash` `rawOutput`; failed runs keep a regression record under `$ABYSS_HOME/tool-output/<session>/regressions/`.
+  - When a final answer's numbers contradict the observed tool results, Abyss appends a `[검증 메모]` note over stderr, a terminal notice, or a separate ACP `agent_message_chunk`. The answer itself, its `stopReason`, and the usage report are never rewritten, and no extra model call is made.
+- **Workspace-Local Guidance Without Global Leakage**
+  - Coding modes (real model, CLI and ACP Agent mode) read only the workspace root `AGENTS.md` and skills discovered under `<workspace>/.agents/skills/`. `AGENTS.md` must be a regular file read without following symlinks, and `.agents` / `.agents/skills` must be real directories. Global `~/.agents/skills`, parent folders, installed packages, and startup hooks stay out of the prompt.
+  - Chat mode, prompt suggestions, and the review tool load neither file.
 - **ACP v1 Stdio Host (`abyss acp`)**
   - Exposes the same session runtime, tool gate, and `/sudoprompt` configuration over JSON-RPC 2.0 NDJSON for ACP-compatible hosts.
 
@@ -88,6 +96,9 @@ pnpm --silent abyss --model faux/faux-1 "hello"
 
 # Run with a custom system prompt file (replace or append)
 pnpm --silent abyss --model deepseek/deepseek-chat --sudoprompt ./my-prompt.md --sudoprompt-mode replace "Audit src/auth.ts"
+
+# Confine file writes and shell calls to one existing folder of the workspace
+pnpm --silent abyss --model deepseek/deepseek-chat --write-root src "Add the missing boundary test"
 
 # Print per-turn usage JSON to stderr, or inspect saved session usage
 pnpm --silent abyss --model faux/faux-1 --usage "hello"
@@ -152,7 +163,9 @@ If you do **not** use Qoder CLI China, you can bind Orca's built-in `qoder-cn` (
 
 - Keeps official signed Orca intact so **automatic updates work normally**.
 - In Orca's `+ New Tab` picker, select **Qoder CLI China** — it runs `abyss acp` for native chat, `abyss --models` for model discovery, and `abyss -i` for terminal tabs (all using your `~/.abyss` keys, default model, and `/sudoprompt`).
-- Refuses to overwrite an existing real `qoderclicn` binary. Remove anytime with `./integrations/orca/install-qoder-shim.sh --uninstall`.
+- The shim resolves the binary from `ABYSS_BIN`, then `abyss` on `PATH`, then an `abyss` next to the shim (`NODE_BIN` overrides Node), passes Orca's `--home` / `--write-root` through to `abyss acp`, and translates the TUI tab's `-m`, `-r`, `-p`, and `-y` flags. `--bin-dir <dir>` or `ABYSS_SHIM_DIR` moves the install target.
+- Refuses to overwrite an existing real `qoderclicn` binary, or another `qoderclicn` earlier on `PATH`, unless `--force` is passed. Remove anytime with `./integrations/orca/install-qoder-shim.sh --uninstall`.
+- Orca's write-root metadata is not sent automatically; set `ABYSS_WRITE_ROOT` or pass `--write-root` to narrow writes.
 
 ### Option B: Unofficial Native App Patch (Experimental — macOS Apple Silicon Only)
 
@@ -165,6 +178,7 @@ If you do **not** use Qoder CLI China, you can bind Orca's built-in `qoder-cn` (
 
 ## Documentation
 
+- [Abyss Changelog](docs/abyss-changelog.md) — changes unique to this fork; upstream Step Code history stays in [CHANGELOG.md](CHANGELOG.md)
 - [Architecture & Runtime Contracts](docs/ARCHITECTURE.md)
 - [ACP & Unofficial Orca Integration Notes](docs/ORCA_INTEGRATION.md)
 - [Development Guide](docs/development.md)

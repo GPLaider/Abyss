@@ -8,6 +8,7 @@ Inherits the [root rules](../AGENTS.md). This directory maintains repository-wid
 - `step-configuration.md`, `step-unified-config-and-mcp.md`: configuration, directories, trust, and MCP startup / write contracts.
 - `command-permissions.md`: command analysis and product approvals. `orchestration-lifecycle.md`, `goal-lifecycle.md`: orchestration and goal lifecycles.
 - `feedback-report.md`: what a user feedback report carries, its bounds and redaction, and the host integration contract.
+- `abyss-changelog.md`: versions, dates, and changes unique to the Abyss fork. Upstream Step Code history stays in `../CHANGELOG.md` and `../packages/coding-agent/CHANGELOG.md`; do not merge fork entries into those files.
 - `tui-rendering-pipeline.md`, `step-goal-ui.md`: CLI UI and terminal rendering integration.
 - `open-source-status.md`, `THIRD_PARTY_PROVENANCE.md`: public-source boundaries and third-party provenance.
 - Other topic / research documents must state their scope in the title and text; they do not automatically define current implementation rules.

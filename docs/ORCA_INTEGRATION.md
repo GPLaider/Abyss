@@ -118,7 +118,7 @@ abyss --models
 
 [ACP 어댑터](../apps/cli/src/abyss-acp.ts)는 클라이언트가 제안한 최고 버전과 서버의 최고 버전 1 중 낮은 값을 응답한다. 양의 안전한 정수만 허용한다. [모의 클라이언트](../apps/cli/test/abyss-acp.test.ts)에서 버전 2 제안에 1을 응답하고 0, 소수, 문자열은 거절하는지 확인한다.
 
-도구의 전체 인자는 승인 요청, 실행 알림, 세션 재생의 `rawInput`에 포함된다. 파일 본문과 셸 명령도 호스트에 전달될 수 있다. 사용량 기록에서 원문을 제외하는 규칙과 구분해야 한다. 신뢰하는 호스트에만 연결하고 표준 입출력 전체를 진단 로그로 남기지 않는다. 대화형 터미널의 반복 승인은 ACP에 적용되지 않는다. 모델 선택과 권한 옵션의 표시 이름은 한국어이며 기계가 사용하는 ID는 유지한다.
+도구의 전체 인자는 승인 요청, 실행 알림, 세션 재생의 `rawInput`에 포함된다. 파일 본문과 셸 명령도 호스트에 전달될 수 있다. 사용량 기록에서 원문을 제외하는 규칙과 구분해야 한다. 신뢰하는 호스트에만 연결하고 표준 입출력 전체를 진단 로그로 남기지 않는다. 대화형 터미널의 반복 승인은 ACP에 적용되지 않는다. 대신 ACP는 `read`, `ls`, `find`, `grep`을 승인 요청 없이 실행해 호스트가 응답하지 않는 세션이 60초 승인 대기로 멈추지 않게 하고, 쓰기·셸·검토 도구만 `session/request_permission`으로 남긴다. 로컬 차단 결정이 승인보다 먼저 적용되므로 이 생략은 쓰기 범위를 넓히지 않는다. 모델 선택과 권한 옵션의 표시 이름은 한국어이며 기계가 사용하는 ID는 유지한다.
 
 ### 네이티브 채팅의 다음 입력 제안
 
@@ -141,9 +141,11 @@ abyss --models
 Orca의 플러그인 명세에서 `contributes.agentHarnesses`가 아직 예약 상태로 닫혀 있기 때문에, `Orca.app`을 직접 패치·재서명하지 않고 공식 자동 업데이트를 그대로 유지하면서 Abyss를 붙이려는 사용자를 위해 [qoderclicn 심](../integrations/orca/bin/qoderclicn)과 [설치 스크립트](../integrations/orca/install-qoder-shim.sh)를 제공한다.
 
 - **대상**: 실제 Qoder CLI China(`qoderclicn`)를 사용하지 않는 macOS / Linux 사용자.
-- **동작**: Orca 내장 `qoder-cn` 슬롯은 최소 버전 게이트와 특수 방언이 없는 표준 ACP 슬롯이며, `install-qoder-shim.sh`는 `~/.local/bin/qoderclicn`에 심을 배치한다.
-  - `qoderclicn --acp` → `abyss acp` (Qoder 전용 플래그 정리 후 실행, `~/.abyss` 설정·모델·`/sudoprompt` 유지)
-  - `qoderclicn --list-models` → `abyss --models`의 실제 모델 목록 출력
-  - `qoderclicn` (TUI 탭) → `abyss -i`
-- **안전 장치**: 설치·제거 스크립트 모두 `abyss-orca-qoder-shim` 마커를 검사해 기존 실제 `qoderclicn` 바이너리를 덮어쓰거나 삭제하지 않는다(`--force` 명시 시에만 예외).
-- **제약**: Orca UI에서는 `Qoder CLI China` 이름으로 표시되며, 앱 패치 전용 기능인 네이티브 `_abyss/predict` 인라인 제안과 `Abyss` 전용 아이콘은 포함되지 않는다.
+- **설치**: [install-qoder-shim.sh](../integrations/orca/install-qoder-shim.sh)는 기본값으로 `~/.local/bin/qoderclicn`에 심을 배치하고 실행 권한을 준다. `--bin-dir <dir>` 또는 `ABYSS_SHIM_DIR`로 위치를 바꿀 수 있고, `abyss`가 PATH에 없으면 경고만 하고 계속 진행한다.
+- **동작**: Orca 내장 `qoder-cn` 슬롯은 최소 버전 게이트와 특수 방언이 없는 표준 ACP 슬롯이며, [심](../integrations/orca/bin/qoderclicn)은 첫 번째 실행 인자로 분기한다. 사용할 실행 파일은 `ABYSS_BIN`, PATH의 `abyss`, 심과 같은 폴더의 `abyss` 순으로 찾고 Node는 `NODE_BIN`과 PATH에서 찾는다. 어느 쪽이든 없으면 코드 127로 끝난다.
+  - `qoderclicn --acp` → `abyss acp`. Orca가 넘기는 `--home`과 `--write-root` 값만 전달하고 `--append-system-prompt-file`, `--model`, `-m`, `--permission-mode`는 버린다. `~/.abyss` 설정·모델·`/sudoprompt`는 그대로 유지한다.
+  - `qoderclicn --list-models` → `abyss --models`의 JSON을 Node로 읽어 모델 ID를 한 줄에 하나씩 출력한다. 실제 모델이 하나라도 있으면 `faux/faux-1`을 빼고 기본 모델을 먼저 쓴다.
+  - `qoderclicn --version` → `abyss --version`
+  - `qoderclicn` (TUI 탭) → 인자가 없으면 `abyss -i`. 인자가 있으면 `-m/--model`, `-r/--resume`, `-i`, `-p/--print`, `-y/--yolo`와 `--dangerously-skip-permissions`를 대응하는 Abyss 인자로 옮기고 `--append-system-prompt-file`, `-c/--continue`는 버린 뒤 실행한다. `-p`로 실행한 호출은 대화형으로 바꾸지 않는다.
+- **안전 장치**: 설치 스크립트와 심은 `abyss-orca-qoder-shim` 마커로 자기가 만든 파일인지 확인한다. 실제 Qoder CLI가 있는 경로나 PATH 앞쪽의 다른 `qoderclicn`은 `--force` 없이는 덮어쓰지 않고, `--uninstall`도 Abyss 심이 아니면 거부한다(`--force`로만 강제).
+- **제약**: Orca UI에서는 `Qoder CLI China` 이름으로 표시되며, 앱 패치 전용 기능인 네이티브 `_abyss/predict` 인라인 제안과 `Abyss` 전용 아이콘은 포함되지 않는다. 쓰기 범위 메타데이터도 자동으로 전달되지 않으므로, 범위를 좁히려면 `ABYSS_WRITE_ROOT`를 설정하거나 실행 인자에 `--write-root`를 넣는다. [ACP 어댑터](../apps/cli/src/abyss-acp.ts)는 `read`, `ls`, `find`, `grep`을 승인 요청 없이 실행하고 쓰기·셸 도구만 Orca에 묻는다. 실제 Orca 앱에서 이 심이 호출되는지는 설치 환경의 PATH에 달려 있으며 자동 검증 범위 밖이다.
