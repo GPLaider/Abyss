@@ -10,8 +10,8 @@
 //            startup-ui.ts, the picker/selector helpers). The composition root / state-holder.
 //   runtime— apps/<app>/src/ui/runtime/** (redraw, interrupt, input-dispatch, session-events,
 //            approval, the runInteractiveRuntime root). Orchestration, no drawing.
-//   view   — apps/<app>/src/ui/components/**, ui/view/**, ui/dialogs/** — components & how
-//            things look. May be constructed by runtime (runtime->view is allowed).
+//   view   — apps/<app>/src/ui/view/** (viewDirs also accepts components/ and dialogs/) —
+//            components & how things look. May be constructed by runtime (runtime->view is allowed).
 //   state  — apps/<app>/src/ui/state/** — interface-state holders (introduced in S4-3).
 //
 // Allowed downward edges: host->runtime, host->view, host->state, runtime->view, runtime->state,
@@ -19,8 +19,9 @@
 //   A  view    -> runtime   (view must not reach up into orchestration)
 //   B  runtime -> host      (runtime must not reverse-import the ui root / state-holder;
 //                            it depends on RuntimeContext defined *within* runtime instead)
-//   C  runtime -> shell     (main/args/bootstrap/modes/bun — redundant with rule 2 of the
-//                            coarse check, encoded here too so this gate stands alone)
+//   C  runtime -> shell     (modules directly under apps/<app>/src/ such as abyss.ts or
+//                            abyss-acp.ts — redundant with rule 2 of the coarse check, encoded
+//                            here too so this gate stands alone)
 //   D  state   -> runtime and state -> host and state -> view (state is a leaf)
 //
 // No new dependency (no eslint-plugin-boundaries / dependency-cruiser); same node+typescript
@@ -36,7 +37,11 @@ import ts from "typescript";
 
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(scriptDirectory, "..");
-const shellGroups = new Set(["main", "args", "bootstrap", "modes", "bun"]);
+// An app entry module sits directly under apps/<app>/src/ (`abyss.ts`, `abyss-acp.ts`,
+// `index.ts`, `version.ts`, ...). Nested paths stay in the shared group.
+function isAppEntrySegments(segments) {
+	return segments.length === 1 && segments[0] !== "";
+}
 const viewDirs = new Set(["components", "view", "dialogs"]);
 
 // --- pure classification -------------------------------------------------------------
@@ -45,10 +50,6 @@ const viewDirs = new Set(["components", "view", "dialogs"]);
 function appSegmentsAfterSrc(repoRelPath) {
 	const match = repoRelPath.replace(/\\/g, "/").match(/^apps\/[^/]+\/src\/(.+)$/);
 	return match ? match[1].split("/") : null;
-}
-
-function firstSegmentBase(segments) {
-	return (segments[0] ?? "").replace(/\.tsx?$/, "");
 }
 
 // Classify a file's segments-after-src into a top-level app group and, for ui files, a ui-layer.
@@ -63,7 +64,7 @@ function classify(segments) {
 		// A bare file directly under ui/ (interactive-mode.ts, index.ts, startup-ui.ts, ...)
 		return { group: "ui", uiLayer: "host" };
 	}
-	if (shellGroups.has(firstSegmentBase(segments))) return { group: "shell", uiLayer: null };
+	if (isAppEntrySegments(segments)) return { group: "shell", uiLayer: null };
 	return { group: "shared", uiLayer: null };
 }
 
@@ -188,28 +189,28 @@ function runSelfTest() {
 
 	// clean — allowed downward / lateral edges
 	expectClean("apps/cli/src/ui/interactive-mode.ts", "./runtime/redraw.ts"); // host -> runtime
-	expectClean("apps/cli/src/ui/interactive-mode.ts", "./components/footer.ts"); // host -> view
-	expectClean("apps/cli/src/ui/runtime/session-events.ts", "../components/tool-execution.ts"); // runtime -> view (legal)
+	expectClean("apps/cli/src/ui/interactive-mode.ts", "./view/chrome/footer.ts"); // host -> view
+	expectClean("apps/cli/src/ui/runtime/session-events.ts", "../view/transcript/tool-execution.ts"); // runtime -> view (legal)
 	expectClean("apps/cli/src/ui/runtime/session-events.ts", "./redraw.ts"); // runtime -> runtime
 	expectClean("apps/cli/src/ui/runtime/session-events.ts", "./context.ts"); // runtime -> runtime (RuntimeContext)
 	expectClean("apps/cli/src/ui/runtime/interrupt.ts", "../state/interface-state.ts"); // runtime -> state
-	expectClean("apps/cli/src/ui/components/footer.ts", "./step-message.ts"); // view -> view
-	expectClean("apps/cli/src/ui/components/footer.ts", "../state/interface-state.ts"); // view -> state
+	expectClean("apps/cli/src/ui/view/chrome/footer.ts", "./welcome-frame.ts"); // view -> view
+	expectClean("apps/cli/src/ui/view/chrome/footer.ts", "../../state/interface-state.ts"); // view -> state
 	expectClean("apps/cli/src/ui/runtime/redraw.ts", "@abyss/pi-tui"); // runtime -> package
 	expectClean("apps/cli/src/ui/runtime/index.ts", "#ui/state"); // resolves to ui/state (host-ish door), allowed
 
 	// rule A — view importing runtime
-	expectViolation("apps/cli/src/ui/components/tool-execution.ts", "../runtime/redraw.ts");
-	expectViolation("apps/cli/src/ui/components/footer.ts", "#ui/runtime/session-events");
+	expectViolation("apps/cli/src/ui/view/transcript/tool-execution.ts", "../../runtime/redraw.ts");
+	expectViolation("apps/cli/src/ui/view/chrome/footer.ts", "#ui/runtime/session-events");
 	// rule B — runtime importing the ui host root
 	expectViolation("apps/cli/src/ui/runtime/session-events.ts", "../interactive-mode.ts");
 	expectViolation("apps/cli/src/ui/runtime/input-dispatch.ts", "#ui/interactive-mode");
-	// rule C — runtime importing the shell
-	expectViolation("apps/cli/src/ui/runtime/index.ts", "#bootstrap/boot");
-	expectViolation("apps/cli/src/ui/runtime/interrupt.ts", "#modes/print");
+	// rule C — runtime importing an app entry module
+	expectViolation("apps/cli/src/ui/runtime/index.ts", "#abyss-runtime");
+	expectViolation("apps/cli/src/ui/runtime/interrupt.ts", "#abyss-acp");
 	// rule D — state reaching up
 	expectViolation("apps/cli/src/ui/state/interface-state.ts", "../runtime/redraw.ts");
-	expectViolation("apps/cli/src/ui/state/interface-state.ts", "../components/footer.ts");
+	expectViolation("apps/cli/src/ui/state/interface-state.ts", "../view/chrome/footer.ts");
 
 	if (failures.length > 0) {
 		console.error("ui-layer self-test FAILED:");

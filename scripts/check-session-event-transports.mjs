@@ -230,11 +230,11 @@ function runSelfTest() {
 	expectClean(rpcMode, `const projected = ${PROJECTION_CALL}(event, { includeLiveEvents }); if (projected) output(projected);`);
 	expectClean(printMode, `const projected = ${PROJECTION_CALL}(event, { includeLiveEvents });`);
 	// clean — prose in a comment does not count.
-	expectClean("apps/cli/src/modes/json.ts", `// each line is a ${PROJECTION_CALL} result; never calls ${POLICY_REFERENCES[0]}`);
+	expectClean("apps/cli/src/abyss.ts", `// each line is a ${PROJECTION_CALL} result; never calls ${POLICY_REFERENCES[0]}`);
 
 	// violation — rule 1: a new transport, or a module that is not one.
 	expectViolation(
-		"apps/cli/src/modes/stdio.ts",
+		"apps/cli/src/abyss-acp.ts",
 		`session.subscribe((event) => write(JSON.stringify(${PROJECTION_CALL}(event))));`,
 	);
 	expectViolation("packages/coding-agent/src/step/stdio-host.ts", `const line = ${PROJECTION_CALL}(event);`);
@@ -253,7 +253,7 @@ function runSelfTest() {
 	// violation — rule 2: the old call-site filter comes back.
 	expectViolation(rpcMode, `if (!live && ${POLICY_REFERENCES[0]}(event)) return; output(event);`);
 	expectViolation(
-		"apps/cli/src/modes/json.ts",
+		"apps/cli/src/abyss.ts",
 		`if (${POLICY_REFERENCES[1]}(event) === "ephemeral") return;`,
 	);
 	// clean — a property of the same name is not a reference to the policy.

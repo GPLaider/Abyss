@@ -5,14 +5,17 @@
 // Enforces the "依赖只许自上而下" rule between the three layers, keyed off the app-internal
 // absolute import prefix "#" (apps/cli/package.json maps "#*" -> "./src/*.ts", so "#ui/index"
 // means apps/<app>/src/ui/index.ts). Rules:
-//   1  app shell/shared may reach the UI only through the single door "#ui/index" (or "#ui");
+//   1  app entry/shared modules may reach the UI only through the single door "#ui/index" (or "#ui");
 //      importing any deeper "#ui/..." internal is forbidden.
-//   2  the UI (apps/<app>/src/ui/**) must not reverse-import the shell (main/args/bootstrap/modes/bun).
+//   2  the UI (apps/<app>/src/ui/**) must not reverse-import an app entry module
+//      (a module directly under apps/<app>/src/, such as abyss.ts or abyss-acp.ts).
 //   3  capability packages (packages/**) must not import an app package (@abyss/<app>).
 //   4  extensions (packages/extensions/*/src/**) must not import an app package.
 //
-// apps/cli currently has no ui/ or shell subdirs, so the real scan finds nothing to flag yet —
-// the rules are in place for steps 3/4. The --self-test exercises every rule with synthetic
+// This fork's app has a single entry surface: apps/cli/src/abyss*.ts plus index.ts, version.ts
+// and observability.ts. There are no args/bootstrap/modes subdirectories, so entry modules are
+// identified by depth rather than by a name allowlist. The --self-test exercises every rule
+// with synthetic
 // (importer, specifier) pairs (no fixture files: an app-internal fixture would have to live under
 // apps/<app>/src and would then be compiled/linted by the real gate).
 //
@@ -26,7 +29,11 @@ import ts from "typescript";
 
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(scriptDirectory, "..");
-const shellGroups = new Set(["main", "args", "bootstrap", "modes", "bun"]);
+// An app entry module sits directly under apps/<app>/src/ (`abyss.ts`, `abyss-acp.ts`,
+// `index.ts`, `version.ts`, ...). Nested paths stay in the shared group.
+function isAppEntrySegments(segments) {
+	return segments.length === 1 && segments[0] !== "";
+}
 
 // --- pure classification -------------------------------------------------------------
 
@@ -36,17 +43,13 @@ function appSegmentsAfterSrc(repoRelPath) {
 	return match ? match[1].split("/") : null;
 }
 
-function firstSegmentBase(segments) {
-	return (segments[0] ?? "").replace(/\.tsx?$/, "");
-}
-
 function groupOfSegments(segments) {
 	if (segments[0] === "ui") {
 		const rest = segments.slice(1).map((s) => s.replace(/\.tsx?$/, ""));
 		const isDoor = rest.length === 0 || (rest.length === 1 && (rest[0] === "index" || rest[0] === ""));
 		return { group: "ui", isDoor };
 	}
-	if (shellGroups.has(firstSegmentBase(segments))) return { group: "shell", isDoor: false };
+	if (isAppEntrySegments(segments)) return { group: "shell", isDoor: false };
 	return { group: "shared", isDoor: false };
 }
 
@@ -181,20 +184,20 @@ function runSelfTest() {
 	};
 
 	// clean
-	expectClean("apps/cli/src/main.ts", "#version");
-	expectClean("apps/cli/src/index.ts", "#main");
-	expectClean("apps/cli/src/bootstrap/boot.ts", "#ui/index");
-	expectClean("apps/cli/src/ui/view/transcript.ts", "#ui/state");
-	expectClean("apps/cli/src/ui/runtime/loop.ts", "./redraw.ts");
-	expectClean("apps/cli/src/bootstrap/boot.ts", "@abyss/coding-agent");
+	expectClean("apps/cli/src/abyss.ts", "#version");
+	expectClean("apps/cli/src/abyss-acp.ts", "#abyss-runtime");
+	expectClean("apps/cli/src/abyss.ts", "#ui/index");
+	expectClean("apps/cli/src/ui/view/transcript/step-message.ts", "#ui/view/dialogs/step-dialog.ts");
+	expectClean("apps/cli/src/ui/runtime/redraw.ts", "./context.ts");
+	expectClean("apps/cli/src/abyss.ts", "@abyss/coding-agent");
 	expectClean("packages/coding-agent/src/x.ts", "@abyss/providers");
 
-	// rule 1 — shell/shared reaching into UI internals
-	expectViolation("apps/cli/src/bootstrap/boot.ts", "#ui/runtime/loop");
-	expectViolation("apps/cli/src/main.ts", "#ui/view/transcript");
-	// rule 2 — UI reverse-importing the shell
-	expectViolation("apps/cli/src/ui/view/x.ts", "#bootstrap/boot");
-	expectViolation("apps/cli/src/ui/runtime/loop.ts", "#modes/print");
+	// rule 1 — app entry/shared reaching into UI internals
+	expectViolation("apps/cli/src/abyss.ts", "#ui/runtime/redraw");
+	expectViolation("apps/cli/src/abyss-interactive.ts", "#ui/view/transcript/step-message.ts");
+	// rule 2 — UI reverse-importing an app entry module
+	expectViolation("apps/cli/src/ui/view/index.ts", "#abyss");
+	expectViolation("apps/cli/src/ui/runtime/index.ts", "#abyss-acp");
 	// rule 3 — capability package importing an app
 	expectViolation("packages/coding-agent/src/x.ts", "@abyss/cli");
 	expectViolation("packages/tui/src/x.ts", "@abyss/cli/runtime");
