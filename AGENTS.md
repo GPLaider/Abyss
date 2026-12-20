@@ -24,13 +24,13 @@ The current source layout is:
 
 ```text
 apps/
-  cli/                         Process entry points and interactive host
-    src/args/                  Arguments and mode selection
-    src/bootstrap/             Startup composition
-    src/commands/              Top-level commands
-    src/modes/                 Mode routing
-    src/bun/                   Standalone binary entry
+  cli/                         Process entry and interactive host; this fork ships only the Abyss entry
+    src/abyss.ts               abyss bin: argv, one-shot turn, --models, --usage, --sudoprompt
+    src/abyss-acp.ts           abyss acp: ACP v1 stdio host
+    src/abyss-*.ts             Runtime, catalog, profiles, picker, prediction, usage, approval, verification
+    src/shared/                Brand art shared by the entry and the view (whale frames, palette, banner)
     src/ui/                    UI host, runtime, and views
+    test/abyss*.test.ts        Abyss CLI and ACP regressions
 packages/
   agent-core/                  Generic Agent runtime
     src/harness/               Sessions, context, compaction, and generic tools
@@ -75,7 +75,7 @@ Dependencies flow from product entry points toward foundational capabilities. Fo
 | Model runtime | [providers](packages/providers/AGENTS.md) | Providers, API dialects, model catalogs, credentials, and vendor adapters | telemetry |
 | Agent runtime | [agent-core](packages/agent-core/AGENTS.md) | The single Agent Loop, generic harness, session and context semantics | providers, telemetry |
 | Coding product | [coding-agent](packages/coding-agent/AGENTS.md) | Coding sessions, tool policies, extensions, orchestration, Step integrations, and themes | agent-core, providers, config, tui |
-| Application host | [apps/cli](apps/cli/AGENTS.md) | argv, startup composition, mode routing, process lifecycle, and interactive UI | coding-agent, agent-core, providers, config, tui, lark-adapter |
+| Application host | [apps/cli](apps/cli/AGENTS.md) | Abyss entry and ACP host, model and prompt configuration, process lifecycle, and interactive UI | coding-agent, agent-core, providers, config, tui, lark-adapter |
 
 - Register new workspaces in `pnpm-workspace.yaml`, root `package.json`, and `scripts/workspace-registry.json`. Use the `@abyss/*` scope for new internal packages.
 - Use public package entry points for cross-package calls. Do not depend on another package's `dist/` layout or bypass boundaries with deep source imports.
@@ -101,8 +101,8 @@ Dependencies flow from product entry points toward foundational capabilities. Fo
 - Generic context, session, and tool primitives: `packages/agent-core/src/harness/`. Coding-product adapters: `packages/coding-agent/src/core/`.
 - Built-in product features and orchestration: `packages/coding-agent/src/features/`. Extension loading, registration, and hooks: `packages/coding-agent/src/core/extensions/`.
 - Step login, unified configuration, MCP, plugins, permissions, and feedback: `packages/coding-agent/src/step/`. Plugin manifests: `plugins/`.
-- CLI commands and startup: `apps/cli/src/commands/`, `args/`, `bootstrap/`, and `modes/`. Product UI: `apps/cli/src/ui/`.
-- Shell / bootstrap / modes enter UI only through `#ui` or `#ui/index`, never deep `#ui/...` imports. UI must not import the shell.
+- Abyss CLI entry and host: `apps/cli/src/abyss.ts`, `apps/cli/src/abyss-acp.ts`, and the `abyss-*.ts` modules beside them. Product UI: `apps/cli/src/ui/`.
+- App modules outside `ui/` (`abyss*.ts`, `index.ts`, `version.ts`, `observability.ts`) enter UI only through `#ui` or `#ui/index`, never deep `#ui/...` imports. UI must not import them; a module both sides need belongs in `apps/cli/src/shared/`.
 - UI dependencies flow host → runtime → view. Runtime receives host capabilities through its own `RuntimeContext`; view must not import runtime. If used, `ui/state/` is a leaf and must not depend on host, runtime, or view.
 - Use existing actions and keybinding tables. Do not hardcode key matching in product logic.
 - Provide complete TypeScript types for public interfaces. Prefer `unknown` with validation over unnecessary `any`; verify external APIs against installed dependency types.
@@ -119,13 +119,13 @@ Dependencies flow from product entry points toward foundational capabilities. Fo
 
 - Use Node.js `>=22.19.0` and the pnpm version in the root manifest. Install with `pnpm install --ignore-scripts`; reproduce the locked environment with `pnpm install --frozen-lockfile --ignore-scripts`.
 - Pin direct external dependencies to exact versions. Update the lockfile with dependency changes; do not update dependencies for documentation tasks or bypass lockfile commit checks.
-- Run source through root `pnpm step` or `./step-test.sh`. `./step-test.sh --no-env` removes listed provider environment credentials, but local user resources still require care.
+- Run source through root `pnpm abyss`; the built binary is `node apps/cli/dist/abyss.js`. Both read the real home for keys, configuration, and sessions — isolate them explicitly for manual checks.
 - After code changes, run root `pnpm run check`, inspect the full output, and fix errors. It includes Biome autofixes, type checks, and boundary checks; it does not run tests.
 - Select tests for changed behavior using the [testing policy](docs/testing.md). Run Vitest from the owning package with `pnpm exec vitest --run <test-path>`; tui uses `node --test test/<name>.test.ts`.
 - Use `./test.sh` for repository tests and follow the pre-submission requirements in [CONTRIBUTING.md](CONTRIBUTING.md). It isolates user resources and credentials and builds offline if outputs are missing. Do not run a full Vitest suite that may activate real providers directly.
 - Unit and regression tests use faux providers, fixtures, mocks, and temporary directories. They must not read real accounts or consume paid model requests.
 - For documentation-only changes, verify relative links, directories, and commands and run `git diff --check`; follow the repository-wide pre-submission checks in `CONTRIBUTING.md`. Build only when a selected check needs artifacts; do not introduce real model calls for documentation validation.
-- When changing Agent Loop, sessions, tool permissions, providers, themes, or cross-process contracts, update the relevant `docs/`, package documentation, and affected `AGENTS.md` files.
+- When changing Agent Loop, sessions, tool permissions, providers, themes, or cross-process contracts, update the relevant `docs/`, package documentation, and affected `AGENTS.md` files. Record fork-only behavior in [docs/abyss-changelog.md](docs/abyss-changelog.md); never merge those entries into the upstream changelogs (`CHANGELOG.md`, `packages/coding-agent/CHANGELOG.md`).
 
 ## 6. Task execution and Git collaboration
 

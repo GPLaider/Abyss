@@ -8,8 +8,14 @@ there is no built-in runtime diagnostics flag.
 
 ## Usage
 
-Run these commands from the repository root with `step` on your path, or replace
-`step` with `pnpm step` when running from source.
+**Scope note.** This example is loaded through an extension host, and the
+commands below use the extension-loading CLI surface (`-e`, `--print`,
+`--mode json`, `--no-session`). The Abyss entry points (`abyss`, `abyss acp`)
+deliberately load no extensions and expose none of those flags, so the commands
+below do not run under them; build a host on `@abyss/coding-agent`'s
+`ResourceLoader` or use an entry that provides `--extension`.
+
+Run these commands from the repository root.
 
 ```sh
 step -e ./packages/coding-agent/examples/extensions/runtime-info.ts

@@ -5,19 +5,19 @@ See [AGENTS.md](https://github.com/stepfun-ai/step-harness/blob/main/AGENTS.md) 
 ## Setup
 
 ```bash
-git clone https://github.com/stepfun-ai/step-harness
-cd step-harness
-npm install
-npm run build
+git clone https://github.com/GPLaider/Abyss
+cd Abyss
+pnpm install --ignore-scripts
+pnpm run build:offline
 ```
 
-Run from source with a Node version that satisfies the root `package.json` engines requirement (currently Node 22.19.0 or later):
+Run from source with a Node version that satisfies the root `package.json` engines requirement (currently Node 22.19.0 or later), from the repository root:
 
 ```bash
-NODE_OPTIONS=--no-node-snapshot /path/to/step-harness/step-test.sh
+pnpm --silent abyss --model faux/faux-1 "hello"
 ```
 
-The script can be run from any directory. Step keeps the caller's current working directory. It uses tsx and the repository's absolute tsconfig path, so source execution does not depend on built workspace packages. Workflow and subagent children preserve the parent's preload/loader options and inherit its environment, including `TSX_TSCONFIG_PATH` and the preload/loader hooks from `NODE_OPTIONS`. Debugger options, memory limits and parent-only execution modes are not forwarded to Electron children.
+The `abyss` script runs `tsx` with the repository's absolute tsconfig path, so source execution does not depend on built workspace packages, and `pnpm` runs it from the repository root — the session workspace is the process working directory. Workflow and subagent children preserve the parent's preload/loader options and inherit its environment, including `TSX_TSCONFIG_PATH` and the preload/loader hooks from `NODE_OPTIONS`. Debugger options, memory limits and parent-only execution modes are not forwarded to Electron children.
 
 ### Workflow runtime
 

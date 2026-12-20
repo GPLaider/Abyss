@@ -1,6 +1,7 @@
 /**
- * Opt-in, local runtime diagnostics. Load with:
- *   step -e ./packages/coding-agent/examples/extensions/runtime-info.ts
+ * Opt-in, local runtime diagnostics. Load it in a host that supports extension
+ * loading, for example `--extension ./packages/coding-agent/examples/extensions/runtime-info.ts`.
+ * The Abyss CLI (`abyss`, `abyss acp`) loads no extensions and cannot run it.
  * Then use /runtime-info, or add --runtime-info for automatic reports.
  * See docs/runtime-info.md for the observation limits and output schema.
  */
