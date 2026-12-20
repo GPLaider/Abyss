@@ -1,5 +1,4 @@
 import {
-	existsSync,
 	mkdirSync,
 	mkdtempSync,
 	readFileSync,
@@ -15,8 +14,9 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { inputSnapshot, testCommand, testCounts } from "../src/core/tools/test-command.ts";
 import { wrapToolDefinition } from "../src/core/tools/tool-definition-wrapper.ts";
 import { WorkspaceExecution } from "../src/core/tools/workspace-execution.ts";
+import { shellWriteScopeAvailable, workspaceTempPrefix } from "../src/core/tools/workspace-writes.ts";
 
-const supported = process.platform === "darwin" || (process.platform === "linux" && existsSync("/usr/bin/bwrap"));
+const supported = shellWriteScopeAvailable();
 let home: string;
 let cwd: string;
 let execution: WorkspaceExecution;
@@ -291,4 +291,13 @@ it.runIf(supported)("retains large shell logs and execution state while returnin
 it.skipIf(process.platform === "win32")("does not follow links when identifying inputs", async () => {
 	symlinkSync(home, join(cwd, "loop"));
 	expect(await inputSnapshot(cwd)).toBeUndefined();
+});
+
+it("ignores the scoped Bash tool's own temporary directories", async () => {
+	const before = await inputSnapshot(cwd);
+	mkdirSync(join(cwd, `${workspaceTempPrefix}live`));
+	writeFileSync(join(cwd, `${workspaceTempPrefix}live`, "scratch"), "x");
+	expect(await inputSnapshot(cwd)).toBe(before);
+	writeFileSync(join(cwd, "input.txt"), "one");
+	expect(await inputSnapshot(cwd)).not.toBe(before);
 });

@@ -50,6 +50,11 @@ the short-lived cache has `details.verification.reused === true`. Its
 explicit view request to reuse their output. Canceled and timed-out commands
 never populate the cache.
 
+Each scoped shell call runs with a fresh `.abyss-tmp-*` directory inside the
+write root as `TMPDIR`, removed when the call settles. The input snapshot skips
+those directories, so a scratch directory that another session is still using
+does not by itself invalidate this session's reuse.
+
 ## Command results
 
 Command outcomes remain separate from this output-processing status. A retained

@@ -1,12 +1,13 @@
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
+import { shellWriteScopeAvailable } from "./support/shell-write-scope.ts";
 
 function mockClient(home: string, source = false) {
 	// Resolve workspace packages through the same source aliases as the development CLI.
@@ -287,7 +288,7 @@ it("rejects invalid protocol versions and negotiates v1 with newer clients",asyn
  }
 });
 
-it.runIf(process.platform === "darwin" || (process.platform === "linux" && existsSync("/usr/bin/bwrap")))(
+it.runIf(shellWriteScopeAvailable())(
 	"keeps the ACP write boundary and replays failed tests with a bounded summary",
 	async () => {
 		const home = realpathSync(mkdtempSync(join(tmpdir(), "abyss-acp-scope-")));

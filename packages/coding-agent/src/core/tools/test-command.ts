@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { lstat, opendir } from "node:fs/promises";
 import { join } from "node:path";
 import { stripAnsi } from "../../utils/ansi.ts";
+import { workspaceTempPrefix } from "./workspace-writes.ts";
 
 export interface TestCommand {
 	runner: "node" | "vitest" | "pytest" | "unittest";
@@ -161,6 +162,9 @@ export async function inputSnapshot(cwd: string, signal?: AbortSignal) {
 			const names = [];
 			for await (const entry of await opendir(path)) {
 				signal?.throwIfAborted();
+				// The scoped Bash tool owns these directories inside the write root. They are
+				// tool scratch space, not inputs, so they neither count nor invalidate a run.
+				if (entry.isDirectory() && entry.name.startsWith(workspaceTempPrefix)) continue;
 				if (!entry.isFile() && !entry.isDirectory()) return;
 				if (++entries > 8192) return;
 				names.push(entry.name);

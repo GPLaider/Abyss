@@ -689,7 +689,7 @@ const { session } = await createAgentSession({
 
 `createAgentSession({ cwd, workspaceWriteRoot: "." })` opts into a write boundary for the built-in file and Bash tools, including interactive `session.executeBash()`. Use a pre-existing directory within `cwd` to narrow it. Omitting this option keeps the default SDK behavior. The host owns scope persistence across sessions and should supply a private `agentDir` outside the workspace.
 
-The file tools reject linked targets. Bash requires macOS `sandbox-exec` or Linux `bwrap` and fails closed when enforcement is unavailable. PowerShell is unavailable in this mode. This option does not restrict network access, reads, or arbitrary code in extensions and custom tools. Keep such code trusted. See [workspace result retention](tool-output-retention.md#workspace-scoped-sessions) for test execution and output controls.
+The file tools reject linked targets. Bash requires macOS `sandbox-exec` or Linux `bwrap` and fails closed when enforcement is unavailable — the launcher is probed once per process with a real confined run, so a host that cannot nest `sandbox-exec` or has no user namespaces gets that explicit refusal instead of a failing command. PowerShell is unavailable in this mode. This option does not restrict network access, reads, or arbitrary code in extensions and custom tools. Keep such code trusted. See [workspace result retention](tool-output-retention.md#workspace-scoped-sessions) for test execution and output controls.
 
 #### Tools with Custom cwd
 

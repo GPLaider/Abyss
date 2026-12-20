@@ -15,6 +15,9 @@ packages/ai/src/providers/.model-generation-*/
 # Environment
 .env
 
+# Scratch directories the scoped Bash tool creates inside a write root.
+.abyss-tmp-*/
+
 # Editor files
 .vscode/
 .zed/

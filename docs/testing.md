@@ -44,6 +44,7 @@ Documentation-only work does not introduce dependency changes, provider-data ref
 - Each test owns the ports, directories, external namespaces, timers, listeners, and child processes it acquires. Use isolated fixtures and unique temporary paths rather than shared predictable names or fixed ports.
 - Settle resources in teardown even after assertion failure, timeout, or retry. Abort or kill owned work, wait for exit, remove listeners and timers, release locks, and clean only verified owned paths.
 - Keep IPC paths within platform limits and distinguish host sandbox restrictions from product failures. A host limitation requires recorded evidence; it is not a reason to remove an assertion or bypass a product permission check.
+- Write-scope shell cases need a usable `sandbox-exec` (macOS) or `bwrap` with user namespaces (Linux). Gate them on the same availability probe the tool uses (`shellWriteScopeAvailable()` in coding-agent, `test/support/shell-write-scope.ts` in apps/cli) instead of the platform name, and report the skip: on a host that already runs inside a sandbox the probe fails and the shell refuses to run. A CI container without bubblewrap skips these cases by design.
 - Tests must work in the suite's supported parallel execution. A case passing alone but failing alongside others needs investigation into shared state, resource ownership, synchronization, and timeout budgets.
 - Results apply to the platforms actually tested. macOS or Linux success does not demonstrate Windows behavior for shells, path handling, native helpers, or installers.
 

@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { it, expect } from "vitest";
+import { shellWriteScopeAvailable } from "./support/shell-write-scope.ts";
 
 const price = { version: "fixture", input: 2, output: 4, cacheRead: 1, cacheWrite: 3, cacheWrite1h: 5 };
 const model = { id: "chat/one", contextWindow: 32000, maxTokens: 1024, usdPerMillion: price };
@@ -331,7 +332,9 @@ it("requires approval by default and executes read, write, edit and shell in exp
 		expect((await run("--yolo")).stdout.trim()).toBe("done");
 		expect(readFileSync(join(home, "note.txt"), "utf8")).toBe("second");
 		expect(observations[2]).toContain("second");
-		expect(observations[3]).toContain("shell-ok");
+		if (shellWriteScopeAvailable()) expect(observations[3]).toContain("shell-ok");
+		// Without a usable sandbox the tool refuses the shell call instead of running it.
+		else expect(observations[3]).toContain("쓰기 범위를 강제할 수 없습니다");
 	} finally {
 		server.close();
 		rmSync(home, { recursive: true, force: true });

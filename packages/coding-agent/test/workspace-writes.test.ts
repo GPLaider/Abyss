@@ -14,7 +14,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { createEditTool } from "../src/core/tools/edit.ts";
-import { WorkspaceWrites } from "../src/core/tools/workspace-writes.ts";
+import { shellWriteScopeAvailable, WorkspaceWrites } from "../src/core/tools/workspace-writes.ts";
 import { createWriteTool } from "../src/core/tools/write.ts";
 
 let base: string;
@@ -83,7 +83,7 @@ it.skipIf(process.platform === "win32")(
 	},
 );
 
-const supported = process.platform === "darwin" || (process.platform === "linux" && existsSync("/usr/bin/bwrap"));
+const supported = shellWriteScopeAvailable();
 it.runIf(supported)("confines shell descendants and removes its own temporary files", async () => {
 	const runner = writes.shell(base);
 	const chunks: Buffer[] = [];

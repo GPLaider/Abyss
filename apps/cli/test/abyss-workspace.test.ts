@@ -14,13 +14,14 @@ import { SessionManager } from "@abyss/coding-agent";
 import { contentText } from "@abyss/providers";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { workspaceWriteRoot } from "../src/abyss-approval.ts";
+import { shellWriteScopeAvailable } from "./support/shell-write-scope.ts";
 import { catalog } from "../src/abyss-catalog.ts";
 import { createAbyssTurn, withNewSession, withSavedSession } from "../src/abyss-runtime.ts";
 import { finalVerification, testObservation, verifyReport } from "../src/abyss-verification.ts";
 
 let home: string;
 let cwd: string;
-const supported = process.platform === "darwin" || (process.platform === "linux" && existsSync("/usr/bin/bwrap"));
+const supported = shellWriteScopeAvailable();
 let nextId = 0;
 function response(content: string, args?: Record<string, unknown>) {
 	const tool = {

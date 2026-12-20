@@ -1,11 +1,16 @@
+import { spawnSync } from "node:child_process";
 import { constants, existsSync, lstatSync, realpathSync, type Stats } from "node:fs";
 import { access, mkdir, mkdtemp, open, rm } from "node:fs/promises";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
+import { childEnvironment } from "@abyss/agent-core";
 import { getShellConfig, getShellEnv, type ShellConfig } from "../../utils/shell.ts";
 import { type BashOperations, createLocalShellOperations } from "./bash.ts";
 import type { EditOperations } from "./edit.ts";
 import { resolveToCwd } from "./path-utils.ts";
 import type { WriteOperations } from "./write.ts";
+
+/** Prefix of the per-call temp directory the scoped Bash tool creates inside its write root. */
+export const workspaceTempPrefix = ".abyss-tmp-";
 
 const macProfile = [
 	"(version 1)",
@@ -14,41 +19,83 @@ const macProfile = [
 	'(allow file-write* (subpath (param "WRITE_ROOT")) (literal "/dev/null"))',
 ].join("\n");
 
+const writeScopeUnavailable =
+	"이 환경에서 셸 쓰기 범위를 강제할 수 없습니다. macOS sandbox-exec 또는 Linux bubblewrap을 실제로 실행할 수 있어야 하며, 이미 샌드박스 안에서 실행 중이면 중첩할 수 없습니다.";
+
+function macSandboxLauncher() {
+	const probe = spawnSync("/usr/bin/sandbox-exec", ["-p", "(version 1)(allow default)", "/usr/bin/true"], {
+		stdio: "ignore",
+		env: childEnvironment(),
+	});
+	return probe.status === 0 ? "/usr/bin/sandbox-exec" : undefined;
+}
+
+function linuxBubblewrapLauncher() {
+	const launcher = ["/usr/bin/bwrap", "/bin/bwrap"].find((path) => existsSync(path));
+	if (!launcher) return undefined;
+	// User namespaces can be unavailable inside a container, so probe an actual confined run.
+	const probe = spawnSync(launcher, ["--ro-bind", "/", "/", "--", "/bin/true"], {
+		stdio: "ignore",
+		env: childEnvironment(),
+	});
+	return probe.status === 0 ? launcher : undefined;
+}
+
+let launcherProbed = false;
+let scopeLauncher: string | undefined;
+
+// The probe spawns a process, so it runs once per host and the result is kept.
+function writeScopeLauncher(): string | undefined {
+	if (!launcherProbed) {
+		scopeLauncher =
+			process.platform === "darwin"
+				? macSandboxLauncher()
+				: process.platform === "linux"
+					? linuxBubblewrapLauncher()
+					: undefined;
+		launcherProbed = true;
+	}
+	return scopeLauncher;
+}
+
+/**
+ * Whether this host can apply the write-scope sandbox right now. The launcher can exist but
+ * still be unusable — `sandbox-exec` nested inside an existing sandbox, bubblewrap without
+ * user namespaces — which would otherwise turn every shell call into an opaque non-zero exit.
+ */
+export function shellWriteScopeAvailable(): boolean {
+	return writeScopeLauncher() !== undefined;
+}
+
 function confinedShell(root: string, cwd: string): ShellConfig {
+	const launcher = writeScopeLauncher();
+	if (!launcher) throw new Error(writeScopeUnavailable);
 	const { shell, args } = getShellConfig();
 	if (process.platform === "darwin") {
-		return { shell: "/usr/bin/sandbox-exec", args: ["-D", `WRITE_ROOT=${root}`, "-p", macProfile, shell, ...args] };
+		return { shell: launcher, args: ["-D", `WRITE_ROOT=${root}`, "-p", macProfile, shell, ...args] };
 	}
-	if (process.platform === "linux") {
-		const launcher = ["/usr/bin/bwrap", "/bin/bwrap"].find((path) => existsSync(path));
-		if (launcher) {
-			return {
-				shell: launcher,
-				args: [
-					"--die-with-parent",
-					"--ro-bind",
-					"/",
-					"/",
-					"--dev",
-					"/dev",
-					"--ro-bind",
-					"/proc",
-					"/proc",
-					"--bind",
-					root,
-					root,
-					"--chdir",
-					cwd,
-					"--",
-					shell,
-					...args,
-				],
-			};
-		}
-	}
-	throw new Error(
-		"이 환경에서 셸 쓰기 범위를 강제할 수 없습니다. macOS sandbox-exec 또는 Linux bubblewrap이 필요합니다.",
-	);
+	return {
+		shell: launcher,
+		args: [
+			"--die-with-parent",
+			"--ro-bind",
+			"/",
+			"/",
+			"--dev",
+			"/dev",
+			"--ro-bind",
+			"/proc",
+			"/proc",
+			"--bind",
+			root,
+			root,
+			"--chdir",
+			cwd,
+			"--",
+			shell,
+			...args,
+		],
+	};
 }
 
 function within(root: string, path: string) {
@@ -168,7 +215,7 @@ export class WorkspaceWrites {
 				options.signal?.throwIfAborted();
 				this.checkRoot();
 				if (realpathSync(cwd) !== this.physicalCwd) rejected();
-				const tmp = await mkdtemp(join(this.root, ".abyss-tmp-"));
+				const tmp = await mkdtemp(join(this.root, workspaceTempPrefix));
 				const created = lstatSync(tmp);
 				try {
 					const env: NodeJS.ProcessEnv = {
@@ -181,9 +228,15 @@ export class WorkspaceWrites {
 					delete env.ENV;
 					return await local.exec(command, this.physicalCwd, { ...options, env });
 				} finally {
-					this.checkRoot();
-					const entry = lstatSync(tmp, { throwIfNoEntry: false });
-					if (entry && sameFile(entry, created)) await rm(tmp, { recursive: true, force: true });
+					// Remove the tool-owned temp directory before the root check so a failing check
+					// cannot skip cleanup. The same-inode guard keeps the removal safe when the root
+					// moved, and the check still reports the changed root afterwards.
+					try {
+						const entry = lstatSync(tmp, { throwIfNoEntry: false });
+						if (entry && sameFile(entry, created)) await rm(tmp, { recursive: true, force: true });
+					} finally {
+						this.checkRoot();
+					}
 				}
 			},
 		};
