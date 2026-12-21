@@ -2,7 +2,7 @@
 
 import { isAbsolute } from "node:path";
 import { parseArgs } from "node:util";
-import { type SessionManager, VERSION } from "@abyss/coding-agent";
+import { type SessionManager, STEPCODE_VERSION } from "@abyss/coding-agent";
 import { contentText } from "@abyss/providers";
 import { catalog, refreshCatalog } from "./abyss-catalog.ts";
 import { createAbyssSession, createAbyssTurn, withNewSession, withSavedSession } from "./abyss-runtime.ts";
@@ -116,7 +116,7 @@ async function main() {
 		allowPositionals: true,
 	});
 	if (values.version) {
-		console.log(`abyss ${VERSION}`);
+		console.log(`abyss ${STEPCODE_VERSION.value}`);
 		return;
 	}
 	if (values["no-predict"] && values.predict !== undefined) throw new Error(usage);

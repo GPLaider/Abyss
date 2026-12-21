@@ -37,6 +37,41 @@ function unconfiguredEnv() {
 	return env;
 }
 
+test(
+	"binary builds pass the product version or normalized tag to the runtime and archive",
+	{ skip: commandAvailable("bash", "--version") ? false : "bash unavailable" },
+	async (t) => {
+		const root = await mkdtemp(join(tmpdir(), "abyss-build-identity-"));
+		t.after(() => rm(root, { recursive: true, force: true }));
+		const script = fileURLToPath(new URL("./build-binaries.sh", import.meta.url));
+		const product = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
+		// Stop at the compiler boundary before packaging any native assets.
+		await writeFile(
+			join(root, "bun"),
+			'#!/bin/sh\nprintf "%s\\n" "$ABYSS_BUILD_VERSION" "$STEPCODE_BUILD_VERSION" "$@"\nexit 77\n',
+			{ mode: 0o755 },
+		);
+		for (const [platform, tag, expected] of [
+			["darwin-arm64", "", product.version],
+			["windows-x64", "refs/tags/v9.8.7", "9.8.7"],
+		]) {
+			const result = spawnSync(
+				"bash",
+				[script, "--skip-install", "--skip-deps", "--skip-build", "--platform", platform, "--out", join(root, "out")],
+				{
+					encoding: "utf8",
+					env: { PATH: `${root}:${process.env.PATH}`, HOME: root, ABYSS_BUILD_VERSION: tag },
+				},
+			);
+			assert.equal(result.status, 77, result.stderr);
+			const lines = result.stdout.split("\n");
+			const build = lines.indexOf("build");
+			assert.deepEqual(lines.slice(build - 2, build), [expected, expected]);
+			assert.ok(lines.includes("--env=STEPCODE_BUILD_*"));
+		}
+	},
+);
+
 test("install templates embed the base-URL placeholder exactly once (the definition)", async () => {
 	for (const scriptPath of [ps1Path, shPath]) {
 		const source = await readFile(scriptPath, "utf8");

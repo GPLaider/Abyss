@@ -40,7 +40,7 @@ ARCHIVE_PREFIX="abyss"
 
 # Release CI supplies these values from the tag; local/source builds use the
 # fallback version and a dev channel.
-ABYSS_BUILD_VERSION="${ABYSS_BUILD_VERSION:-0.1.0}"
+ABYSS_BUILD_VERSION="${ABYSS_BUILD_VERSION:-$(node -p "require('./package.json').version")}"
 ABYSS_BUILD_CHANNEL="${ABYSS_BUILD_CHANNEL:-dev}"
 ABYSS_BUILD_COMMIT="${ABYSS_BUILD_COMMIT:-}"
 
@@ -110,6 +110,10 @@ export ABYSS_BUILD_CHANNEL
 if [[ -n "$ABYSS_BUILD_COMMIT" ]]; then
     export ABYSS_BUILD_COMMIT
 fi
+# The shared version and build identity resolvers read STEPCODE_BUILD_*.
+export STEPCODE_BUILD_VERSION="$ABYSS_BUILD_VERSION"
+export STEPCODE_BUILD_CHANNEL="$ABYSS_BUILD_CHANNEL"
+export STEPCODE_BUILD_COMMIT="$ABYSS_BUILD_COMMIT"
 
 # Validate platform if specified
 if [[ -n "$PLATFORM" ]]; then
@@ -248,9 +252,9 @@ for platform in "${PLATFORMS[@]}"; do
     # Disable cwd bunfig.toml autoload so project preload scripts cannot crash the
     # standalone binary before abyss starts.
     if [[ "$platform" == windows-* ]]; then
-        bun build --compile --no-compile-autoload-bunfig '--env=ABYSS_BUILD_*' --target="$bun_target" ../../apps/cli/dist/abyss.js ./src/utils/image-resize-worker.ts ./src/step/usage/activity-worker.ts ./src/core/session-index/session-index-worker.ts --outfile "$OUTPUT_DIR/$platform/abyss.exe"
+        bun build --compile --no-compile-autoload-bunfig '--env=STEPCODE_BUILD_*' --target="$bun_target" ../../apps/cli/dist/abyss.js ./src/utils/image-resize-worker.ts ./src/step/usage/activity-worker.ts ./src/core/session-index/session-index-worker.ts --outfile "$OUTPUT_DIR/$platform/abyss.exe"
     else
-        bun build --compile --no-compile-autoload-bunfig '--env=ABYSS_BUILD_*' --target="$bun_target" ../../apps/cli/dist/abyss.js ./src/utils/image-resize-worker.ts ./src/step/usage/activity-worker.ts ./src/core/session-index/session-index-worker.ts --outfile "$OUTPUT_DIR/$platform/abyss"
+        bun build --compile --no-compile-autoload-bunfig '--env=STEPCODE_BUILD_*' --target="$bun_target" ../../apps/cli/dist/abyss.js ./src/utils/image-resize-worker.ts ./src/step/usage/activity-worker.ts ./src/core/session-index/session-index-worker.ts --outfile "$OUTPUT_DIR/$platform/abyss"
     fi
 done
 

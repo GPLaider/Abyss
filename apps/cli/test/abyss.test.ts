@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
+import product from "../../../package.json" with { type: "json" };
 
 it("runs a fake tool turn and resumes only the requested workspace session across processes", () => {
 	const home = mkdtempSync(join(tmpdir(), "abyss-cli-"));
@@ -16,6 +17,9 @@ it("runs a fake tool turn and resumes only the requested workspace session acros
 			timeout: 15000,
 		});
 	try {
+		const version = run(home, "--version");
+		expect(version.status, version.stderr).toBe(0);
+		expect(version.stdout.trim()).toBe(`abyss ${product.version}`);
 		const help = run(home, "--help");
 		expect(help.status, help.stderr).toBe(0);
 		expect(help.stdout).toContain("ABYSS");

@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
+import product from "../../../package.json" with { type: "json" };
 import { shellWriteScopeAvailable } from "./support/shell-write-scope.ts";
 
 function mockClient(home: string, source = false) {
@@ -44,7 +45,11 @@ function mockClient(home: string, source = false) {
 		request(1, "initialize", { protocolVersion: 1, clientCapabilities: {} });
 		expect(await next()).toMatchObject({
 			id: 1,
-			result: { protocolVersion: 1, agentCapabilities: { loadSession: true } },
+			result: {
+				protocolVersion: 1,
+				agentInfo: { name: "abyss", version: product.version },
+				agentCapabilities: { loadSession: true },
+			},
 		});
 	};
 	const prompt = (id: number, sessionId: string, text = "hello") =>

@@ -2,6 +2,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import product from "../../../package.json" with { type: "json" };
 import { readFeedbackUsername, resolveFeedbackContext } from "../src/step/feedback/context.ts";
 
 const roots: string[] = [];
@@ -23,10 +24,9 @@ describe("feedback context identity boundaries", () => {
 	});
 
 	it("names the build a report came from, including when the version is a fallback", async () => {
-		// A source build reports the fallback version; without `versionSource` a
-		// reader would take "0.1.0" for a release.
+		// Source builds share the product version with a release. The source and channel distinguish them.
 		const context = await resolveFeedbackContext({ storageRootDir: await makeRoot(), env: {} });
-		expect(context.version).toBe("0.1.0");
+		expect(context.version).toBe(product.version);
 		expect(context.versionSource).toBe("fallback");
 		expect(context.channel).toBe("dev");
 		expect(context.runtime?.node).toBe(process.versions.node);

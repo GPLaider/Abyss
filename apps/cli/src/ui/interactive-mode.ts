@@ -97,6 +97,7 @@ import {
 	type SessionEntry,
 	SessionImportFileNotFoundError,
 	SessionManager,
+	STEPCODE_VERSION,
 	type StepLoginHost,
 	sessionEntryToContextMessages,
 	setRegisteredThemes,
@@ -719,7 +720,7 @@ export class InteractiveMode {
 			await this.rebindCurrentSession({ renderBeforeBind: true });
 			await this.themeController.applyFromSettings();
 		});
-		this.version = VERSION;
+		this.version = abyss ? STEPCODE_VERSION.value : VERSION;
 		this.renderer = createInteractiveTui({
 			tuiMode,
 			showHardwareCursor: this.settingsManager.getShowHardwareCursor(),

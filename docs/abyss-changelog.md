@@ -1,11 +1,15 @@
 # Abyss 변경 기록
 
-이 파일은 **Abyss 고유의 변경만** 기록한다. 상류 Step Code에서 들어온 변경은 루트 [CHANGELOG.md](../CHANGELOG.md)와 [coding-agent CHANGELOG.md](../packages/coding-agent/CHANGELOG.md)에 남아 있으며, 이 파일로 합치거나 옮기지 않는다. 버전 번호와 날짜는 저장소 태그(`v0.1.0`, `v0.1.1`)와 [package.json](../package.json)의 `version`을 기준으로 한다. 각 항목 뒤의 문서 링크는 현재 동작 계약을 설명하는 절이다.
+이 파일은 **Abyss 고유의 변경만** 기록한다. 상류 Step Code에서 들어온 변경은 루트 [CHANGELOG.md](../CHANGELOG.md)와 [coding-agent CHANGELOG.md](../packages/coding-agent/CHANGELOG.md)에 남아 있으며, 이 파일로 합치거나 옮기지 않는다. 버전 번호와 날짜는 저장소 릴리스 태그와 [package.json](../package.json)의 `version`을 기준으로 한다. 각 항목 뒤의 문서 링크는 현재 동작 계약을 설명하는 절이다.
 
 ## Unreleased
 
+## 0.1.2 — 2026-12-21
+
 ### Fixed
 
+- `abyss --version`, 터미널 시작 화면, ACP 초기화 응답의 `agentInfo.version`이 모두 [제품 버전](../packages/coding-agent/src/step/version.ts)을 표시한다. 별도 지정 없이 실행할 때도 루트 패키지 버전과 일치한다.
+- [바이너리 빌드](../scripts/build-binaries.sh)는 기본값으로 루트 패키지 버전을 사용한다. `ABYSS_BUILD_VERSION`에 태그를 지정하면 태그에서 추출한 버전을 실행 파일과 패키지 정보에 함께 전달한다.
 - 쓰기 범위 셸 샌드박스 적용 가능 여부를 프로세스당 한 번 실제 샌드박스 실행으로 확인한다. 이미 샌드박스 안이거나 사용자 이름스페이스가 없는 호스트는 명확한 거절 문구로 셸 호출을 중단하며, 명령마다 `sandbox-exec`/`bwrap` 오류 종료 코드만 돌려주지 않는다. 같은 탐지로 관련 테스트를 플랫폼 이름 대신 사용 가능 여부로 건너뛰어 호스트 제한을 제품 실패로 보고하지 않는다. [SDK 쓰기 범위](../packages/coding-agent/docs/sdk.md#workspace-write-scope), [테스트 정책](testing.md#concurrent-resources-and-teardown)
 - 쓰기 범위 셸 호출이 쓰기 루트 안에 만드는 `.abyss-tmp-*` 스크래치 폴더를 테스트 입력 스냅숏에서 제외하고 `.gitignore`에 추가했다. 다른 세션이 실행 중이어서 남아 있는 스크래치 폴더가 이 세션의 결과 재사용을 무효화하지 않는다. 정리 단계도 루트 검사보다 먼저 실행해 검사 실패가 임시 폴더 정리를 건너뛰지 않는다. [도구 출력 보관](../packages/coding-agent/docs/tool-output-retention.md#workspace-scoped-sessions)
 

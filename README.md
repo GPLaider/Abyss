@@ -64,7 +64,10 @@ Or run the built CLI directly:
 ```bash
 node apps/cli/dist/abyss.js -i
 node apps/cli/dist/abyss.js --help
+node apps/cli/dist/abyss.js --version
 ```
+
+The CLI, welcome screen, and ACP `agentInfo.version` share the Abyss product version. Local builds default to the [root package version](package.json). The [binary build script](scripts/build-binaries.sh) accepts a release tag through `ABYSS_BUILD_VERSION`.
 
 ---
 

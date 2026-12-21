@@ -2,7 +2,7 @@ import { realpathSync, statSync } from "node:fs";
 import { isAbsolute } from "node:path";
 import { createInterface } from "node:readline";
 import { isDeepStrictEqual } from "node:util";
-import { type AgentSession, isToolCommandFailure, type SessionManager, VERSION } from "@abyss/coding-agent";
+import { type AgentSession, isToolCommandFailure, type SessionManager, STEPCODE_VERSION } from "@abyss/coding-agent";
 import { contentText } from "@abyss/providers";
 import { workspaceWriteRoot } from "./abyss-approval.ts";
 import { type Catalog, catalog } from "./abyss-catalog.ts";
@@ -376,7 +376,7 @@ class AcpHost {
 			this.initialized = true;
 			return {
 				protocolVersion: version,
-				agentInfo: { name: "abyss", version: VERSION },
+				agentInfo: { name: "abyss", version: STEPCODE_VERSION.value },
 				agentCapabilities: { loadSession: true, sessionCapabilities: { close: {} } },
 				authMethods: [],
 			};
