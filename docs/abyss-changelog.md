@@ -4,6 +4,13 @@
 
 ## Unreleased
 
+## 0.1.3 — 2026-12-25
+
+### Added
+
+- **Persistent 모드** `abyss --persistent`, `/persistent [on|off|status]`, ACP `persistent` 모드로 목표 완료와 검증까지 지속 수행한다. 24시간 갱신 예산, UTC 단계별 시간 리마인더, 압축 후 복구, 캐시 안정적인 요청 투영을 적용하고 세션을 재시작하지 않고 hot-rebind한다. 대화형 TUI에는 `/persistent` 명령과 인자 자동완성, `∞ Persistent` 푸터 배지, 시작 카드 안내가 추가되고, 채팅 모드에서는 적용하지 않는다.
+- OpenGateway 프리셋에 추론 모델 `deepseek/deepseek-v4.1-flash-santa`를 추가했다. 1M 컨텍스트와 128K 출력을 지원하고 자동완성 요청에서만 추론을 꺼 별도 검토 호출에는 적용하지 않는다. [실행과 개인정보](ARCHITECTURE.md#실행과-개인정보)
+
 ## 0.1.2 — 2026-12-21
 
 ### Fixed
