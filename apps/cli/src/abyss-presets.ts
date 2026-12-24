@@ -22,6 +22,13 @@ export const gateway: Profile = {
 			disablePredictionThinking: true,
 		},
 		{ id: "amazon/ergo-1.0-ultrafast", contextWindow: 1000000, maxTokens: 65536 },
+		{
+			id: "deepseek/deepseek-v4.1-flash-santa",
+			contextWindow: 1000000,
+			maxTokens: 131072,
+			reasoning: true,
+			disablePredictionThinking: true,
+		},
 	],
 };
 
