@@ -25,6 +25,7 @@ import lockfile from "proper-lockfile";
 import { type Approval, fileGrant, workspaceWriteRoot } from "./abyss-approval.ts";
 import { abyssHome, type Catalog, catalog, fakeId, selectedProvider } from "./abyss-catalog.ts";
 import { defaultResponseGuidance } from "./abyss-guidelines.ts";
+import { attachPersistentReminders, isPersistentEnabled, PERSISTENT_INSTRUCTIONS } from "./abyss-persistent.ts";
 import { loadSudoPrompt, type SudoPromptOverride } from "./abyss-sudoprompt.ts";
 import { observeTurn } from "./abyss-usage.ts";
 import { attachReportChecks } from "./abyss-verification.ts";
@@ -218,6 +219,7 @@ export async function createAbyssTurn(
 	const cwd = sessionManager.getCwd();
 	const id = override ?? savedModel(sessionManager, choices);
 	const sudoPrompt = loadSudoPrompt(agentDir, sudoPromptOverride);
+	const persistent = mode !== "chat" && isPersistentEnabled(sessionManager);
 	const { modelRuntime, model, selected, reset } = await prepareModel(
 		choices,
 		id,
@@ -282,7 +284,10 @@ export async function createAbyssTurn(
 			return sudoPrompt.active && sudoPrompt.mode === "replace" ? sudoPrompt.text : undefined;
 		}
 		override getAppendSystemPrompt() {
-			return sudoPrompt.active && sudoPrompt.mode === "append" ? [sudoPrompt.text] : [];
+			const appends: string[] = [];
+			if (sudoPrompt.active && sudoPrompt.mode === "append") appends.push(sudoPrompt.text);
+			if (persistent) appends.push(PERSISTENT_INSTRUCTIONS);
+			return appends;
 		}
 	}
 	const resourceLoader: DefaultResourceLoader = new WorkspaceLoader({
@@ -329,6 +334,7 @@ export async function createAbyssTurn(
 		customTools,
 	});
 	const { session } = result;
+	if (mode !== "chat") attachPersistentReminders(session, sessionManager);
 	if (loadInstructions) attachReportChecks(session);
 	if (mode === "standalone" && override && savedModel(sessionManager, choices) !== id) {
 		sessionManager.appendModelChange(model.provider, model.id);

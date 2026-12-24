@@ -5,6 +5,7 @@ import { parseArgs } from "node:util";
 import { type SessionManager, STEPCODE_VERSION } from "@abyss/coding-agent";
 import { contentText } from "@abyss/providers";
 import { catalog, refreshCatalog } from "./abyss-catalog.ts";
+import { setPersistentEnabled } from "./abyss-persistent.ts";
 import { createAbyssSession, createAbyssTurn, withNewSession, withSavedSession } from "./abyss-runtime.ts";
 import {
 	describeSudoPrompt,
@@ -18,15 +19,15 @@ import { finalVerification } from "./abyss-verification.ts";
 import { abyssBanner, BRAND_COLUMNS, whale } from "./shared/abyss-brand.ts";
 
 const usage = `사용법
-  abyss [--yolo] [--write-root 폴더] [--model 공급자/모델] [--sudoprompt 파일] [--sudoprompt-mode append|replace] [--usage] [--resume 세션ID] 질문
-  abyss -i [--yolo] [--write-root 폴더] [--model 공급자/모델] [--sudoprompt 파일] [--sudoprompt-mode append|replace] [--predict 공급자/모델 | --no-predict] [--resume 세션ID] [질문]
+  abyss [--persistent] [--yolo] [--write-root 폴더] [--model 공급자/모델] [--sudoprompt 파일] [--sudoprompt-mode append|replace] [--usage] [--resume 세션ID] 질문
+  abyss -i [--persistent] [--yolo] [--write-root 폴더] [--model 공급자/모델] [--sudoprompt 파일] [--sudoprompt-mode append|replace] [--predict 공급자/모델 | --no-predict] [--resume 세션ID] [질문]
   abyss --usage --resume 세션ID
   abyss --models [--refresh 공급자]
   abyss --sudoprompt-reset
-  abyss acp [--home 절대경로] [--write-root 폴더]
+  abyss acp [--home 절대경로] [--write-root 폴더] [--persistent]
 
 Tab 제안 수락 · Enter 전송 또는 추가 지시 · Esc 중단 · /exit 종료
-/model 모델 선택 · /connect 공급자·API 키 연결 · /sudoprompt 시스템 프롬프트 편집 · /hotkeys 단축키
+/model 모델 선택 · /connect 공급자·API 키 연결 · /sudoprompt 시스템 프롬프트 편집 · /persistent Persistent 모드 전환 · /hotkeys 단축키
 --yolo 또는 /yolo 사용 시 확인 없이 셸 명령과 파일 변경을 실행합니다.
 --write-root 폴더 또는 ABYSS_WRITE_ROOT로 파일·셸 쓰기를 작업 폴더의 기존 하위 폴더로 제한합니다.
 기본 쓰기 범위는 현재 작업 폴더입니다. /ask로 승인 요청을 복원하세요.
@@ -81,11 +82,15 @@ async function runTurn(
 async function main() {
 	if (
 		process.argv[2] === "acp" &&
-		(process.argv.length === 3 || ["--home", "--write-root"].includes(process.argv[3]))
+		(process.argv.length === 3 || ["--home", "--write-root", "--persistent"].includes(process.argv[3]))
 	) {
 		const { values } = parseArgs({
 			args: process.argv.slice(3),
-			options: { home: { type: "string" }, "write-root": { type: "string" } },
+			options: {
+				home: { type: "string" },
+				"write-root": { type: "string" },
+				persistent: { type: "boolean" },
+			},
 		});
 		const choices = catalog();
 		if (values.home !== undefined) {
@@ -93,7 +98,7 @@ async function main() {
 			process.env.ABYSS_HOME = values.home;
 		}
 		const { runAcp } = await import("./abyss-acp.ts");
-		return runAcp(choices, values["write-root"]);
+		return runAcp(choices, values["write-root"], !!values.persistent);
 	}
 	const { values, positionals } = parseArgs({
 		options: {
@@ -109,6 +114,7 @@ async function main() {
 			"sudoprompt-mode": { type: "string" },
 			"sudoprompt-reset": { type: "boolean" },
 			usage: { type: "boolean" },
+			persistent: { type: "boolean" },
 			resume: { type: "string" },
 			version: { type: "boolean", short: "v" },
 			help: { type: "boolean", short: "h" },
@@ -142,6 +148,7 @@ async function main() {
 		values["no-predict"] ||
 		values.interactive ||
 		values.predict !== undefined ||
+		(values.persistent && !positionals.length) ||
 		(!positionals.length &&
 			!values.models &&
 			!values.usage &&
@@ -168,8 +175,9 @@ async function main() {
 				throw new Error("대화형 모드는 터미널에서 대화 옵션과 함께 실행하세요.");
 			const { interactive } = await import("./abyss-interactive.ts");
 			const cwd = process.cwd();
-			const run = (manager: SessionManager) =>
-				interactive(
+			const run = (manager: SessionManager) => {
+				if (values.persistent) setPersistentEnabled(manager, true);
+				return interactive(
 					manager,
 					positionals.join(" "),
 					values.model,
@@ -178,6 +186,7 @@ async function main() {
 					sudoPromptOverride,
 					values["write-root"],
 				);
+			};
 			if (values.resume !== undefined) return withSavedSession(cwd, values.resume, run);
 			return withNewSession(cwd, run);
 		}
@@ -200,8 +209,18 @@ async function main() {
 	}
 	if (!prompt.trim()) throw new Error(usage);
 	const cwd = process.cwd();
-	const run = (manager: SessionManager) =>
-		runTurn(manager, prompt, values.model, !!values.usage, !!values.yolo, sudoPromptOverride, values["write-root"]);
+	const run = (manager: SessionManager) => {
+		if (values.persistent) setPersistentEnabled(manager, true);
+		return runTurn(
+			manager,
+			prompt,
+			values.model,
+			!!values.usage,
+			!!values.yolo,
+			sudoPromptOverride,
+			values["write-root"],
+		);
+	};
 	if (values.resume === undefined) return run(createAbyssSession(cwd));
 	return withSavedSession(cwd, values.resume, run);
 }

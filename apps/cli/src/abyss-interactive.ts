@@ -6,6 +6,12 @@ import {
 } from "@abyss/coding-agent";
 import lockfile from "proper-lockfile";
 import { catalog, saveQuickModel } from "./abyss-catalog.ts";
+import {
+	describePersistent,
+	isPersistentEnabled,
+	readPersistentState,
+	setPersistentEnabled,
+} from "./abyss-persistent.ts";
 import { pickModel } from "./abyss-picker.ts";
 import { predictNext } from "./abyss-prediction.ts";
 import { createAbyssTurn, revokeFileGrants, savedModel } from "./abyss-runtime.ts";
@@ -84,6 +90,31 @@ export async function createInteractiveHost(
 	const host = new AgentSessionRuntime(first.session, first.services, replace);
 	controls.revoke = () => revokeFileGrants(host.session);
 	controls.verification = (session) => finalVerification(session.messages);
+	controls.persistent = {
+		enabled: () => isPersistentEnabled(host.session.sessionManager),
+		status: () => describePersistent(readPersistentState(host.session.sessionManager)),
+		async toggle(query) {
+			const arg = query?.trim().toLowerCase() ?? "";
+			if (arg === "status")
+				return `Persistent 모드 · ${describePersistent(readPersistentState(host.session.sessionManager))}`;
+			if (arg !== "" && arg !== "on" && arg !== "off") return "사용법: /persistent [on|off|status]";
+			const prior = host.session;
+			const current = prior.sessionManager;
+			const file = current.getSessionFile();
+			if (!file || !prior.isIdle)
+				throw new Error("저장된 대화가 대기 중일 때만 Persistent 모드를 변경할 수 있습니다.");
+			const currentEnabled = isPersistentEnabled(current);
+			const target = arg === "" ? !currentEnabled : arg === "on";
+			if (target === currentEnabled)
+				return target ? "Persistent 모드는 이미 켜져 있습니다." : "Persistent 모드는 이미 꺼져 있습니다.";
+			setPersistentEnabled(current, target);
+			const ok = await rebindCurrentSession();
+			if (!ok) throw new Error("Persistent 모드 변경을 적용하지 못했습니다.");
+			return target
+				? "Persistent 모드를 켰습니다. 목표 완료·검증까지 지속 수행하며 24시간 예산과 단계별 시간 리마인더를 활성화합니다."
+				: "Persistent 모드를 껐습니다. 이전 작업 예산과 마감 시한이 해제됩니다.";
+		},
+	};
 
 	async function rebindCurrentSession(ref?: string) {
 		const prior = host.session;

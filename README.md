@@ -21,6 +21,9 @@
   - Opens an inline multi-line editor pre-filled with the default template (`Ctrl+G` launches `$VISUAL`/`$EDITOR`), or jump straight to your external editor via `/sudoprompt external`.
   - Supports both **`append`** (add instructions on top of Abyss's coding harness prompt) and **`replace`** (override the base system prompt directly).
   - Persists privately in `$ABYSS_HOME/sudoprompt.md` (`0600`) and works identically across interactive TUI, one-shot CLI (`--sudoprompt <file>`), and ACP (`abyss acp`).
+- **Persistent Mode (`--persistent`, `/persistent`, ACP `persistent` mode)**
+  - Keeps working toward a completed, verified result across turns and compactions with a renewable 24-hour budget, UTC step-clock reminders, and a cache-stable context projection.
+  - Toggle it from the TUI with `/persistent [on|off|status]` (footer `∞ Persistent` badge, autocomplete, and welcome card included); the session hot-rebinds without restarting.
 - **OpenCode-Style Provider & Model Picker (`/model`, `/connect`)**
   - Connect **DeepSeek**, **OpenAI**, **Anthropic**, **OpenRouter**, **xAI**, **OpenGateway**, or any **Local (Ollama / vLLM / LM Studio)** / **Custom HTTPS endpoint** right from the TUI—no hand-editing JSON required.
   - Type arbitrary model IDs directly on any connected provider (`✎ 모델 ID 직접 입력…`).

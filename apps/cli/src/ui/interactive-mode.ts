@@ -796,6 +796,7 @@ export class InteractiveMode {
 			// Same condition that redirects the binding in setupKeyHandlers, so the
 			// footer never advertises a cycle this session does not have.
 			permissionLabel: abyss ? () => abyss.permissionLabel() : undefined,
+			persistentActive: abyss ? () => abyss.isPersistent() : undefined,
 			permissionCycleKey: () =>
 				options.tuiStyle === "step" && (abyss || this.session.extensionRunner.getCommand("permissions"))
 					? keyText("app.thinking.cycle")
@@ -879,6 +880,7 @@ export class InteractiveMode {
 		if (this.abyss)
 			slashCommands.push(
 				{ name: "sudoprompt", description: "시스템 프롬프트 편집 · 모드 전환 · 초기화" },
+				{ name: "persistent", description: "Persistent 모드 켜기/끄기 · 상태 확인" },
 				{ name: "connect", description: "공급자 연결 · API 키 · 커스텀 엔드포인트 추가" },
 				{ name: "ask", description: "파일 변경과 셸 명령 승인 요청" },
 				{ name: "yolo", description: "확인 없이 실행하는 모드로 전환" },
@@ -894,6 +896,19 @@ export class InteractiveMode {
 					{ value: "append", description: "기본 프롬프트에 추가 모드로 전환" },
 					{ value: "show", description: "현재 활성 시스템 프롬프트 보기" },
 					{ value: "reset", description: "기본 시스템 프롬프트로 초기화" },
+				];
+				return subs
+					.filter((item) => item.value.includes(prefix.toLowerCase()))
+					.map((item) => ({ value: item.value, label: item.value, description: item.description }));
+			};
+		}
+		const persistentCommand = slashCommands.find((command) => command.name === "persistent");
+		if (persistentCommand) {
+			persistentCommand.getArgumentCompletions = (prefix: string): AutocompleteItem[] | null => {
+				const subs = [
+					{ value: "on", description: "Persistent 모드 켜기 (24시간 예산 · 자동 리마인더)" },
+					{ value: "off", description: "Persistent 모드 끄기" },
+					{ value: "status", description: "현재 Persistent 모드 상태 보기" },
 				];
 				return subs
 					.filter((item) => item.value.includes(prefix.toLowerCase()))

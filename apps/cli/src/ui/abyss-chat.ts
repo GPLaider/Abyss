@@ -67,6 +67,12 @@ export interface AbyssSudoPrompt {
 	): Promise<{ message?: string; preview?: string } | undefined>;
 }
 
+export interface AbyssPersistent {
+	enabled(): boolean;
+	status(): string;
+	toggle(query?: string): Promise<string>;
+}
+
 interface Surface {
 	selectApproval?(title: string, choices: string[], signal?: AbortSignal): Promise<string | undefined>;
 	confirm(title: string, text: string, signal?: AbortSignal): Promise<boolean>;
@@ -114,6 +120,7 @@ export class AbyssControls {
 	private surface?: Surface;
 	models?: AbyssModels;
 	sudoPrompt?: AbyssSudoPrompt;
+	persistent?: AbyssPersistent;
 	revoke?: () => void;
 	verification?: (session: AgentSession) => string | undefined;
 	private yolo: boolean;
@@ -199,6 +206,29 @@ export class AbyssControls {
 		return this.yolo ? "YOLO" : "Ask";
 	}
 
+	isPersistent(): boolean {
+		return this.persistent?.enabled() ?? false;
+	}
+
+	private async handlePersistent(query: string | undefined, session: AgentSession) {
+		if (!this.surface || !this.persistent || this.dialog) return;
+		if (query?.trim().toLowerCase() === "status") {
+			this.surface.notice(`Persistent 모드 · ${this.persistent.status()}`);
+			return;
+		}
+		if (!session.isIdle) {
+			this.surface.notice("현재 작업을 마치거나 중단한 후 Persistent 모드를 변경하세요.");
+			return;
+		}
+		const ui = this.surface;
+		try {
+			ui.notice(await this.persistent.toggle(query));
+		} catch (error) {
+			ui.notice(error instanceof Error ? error.message : String(error));
+		}
+		ui.redraw();
+	}
+
 	bind(editor: AbyssEditor, host: AgentSessionRuntimeHost, ui: Surface) {
 		this.surface = ui;
 		const cancel = () => {
@@ -210,9 +240,14 @@ export class AbyssControls {
 		editor.onSubmit = (value) => {
 			const cmd = value.trim();
 			if (cmd === "/ask" || cmd === "/yolo") return this.mode(cmd === "/yolo", host.session);
+			if (cmd === "/persistent" || cmd.startsWith("/persistent ")) {
+				const query = cmd === "/persistent" ? undefined : cmd.slice("/persistent".length);
+				void this.handlePersistent(query, host.session);
+				return;
+			}
 			if (cmd === "/help") {
 				ui.notice(
-					"Tab 제안 수락 · Enter 전송 또는 작업 중 지시 · Esc 중단 · Shift+Tab 권한 전환 · /sudoprompt 시스템 프롬프트 편집 · /model 모델 선택 · /connect 공급자·API 키 연결 · /ask 승인 요청 · /yolo 자동 승인 · /hotkeys 단축키 · /session 세션 정보 · /exit 종료",
+					"Tab 제안 수락 · Enter 전송 또는 작업 중 지시 · Esc 중단 · Shift+Tab 권한 전환 · /sudoprompt 시스템 프롬프트 편집 · /persistent Persistent 모드 전환 · /model 모델 선택 · /connect 공급자·API 키 연결 · /ask 승인 요청 · /yolo 자동 승인 · /hotkeys 단축키 · /session 세션 정보 · /exit 종료",
 				);
 				return;
 			}

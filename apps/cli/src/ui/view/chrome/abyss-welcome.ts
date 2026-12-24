@@ -191,6 +191,7 @@ export class AbyssWelcomeComponent implements Component {
 		const welcomeTips = info.abyssShortcuts
 			? [
 					{ command: "/sudoprompt", description: "시스템 프롬프트 편집 · replace/append 모드 전환" },
+					{ command: "/persistent", description: "지속 수행 모드 전환 (24시간 예산 · 자동 리마인더)" },
 					{ command: "/connect", description: "공급자 연결 · API 키 · 로컬/커스텀 엔드포인트" },
 					{ command: "/hotkeys", description: "작업 중 지시, 메시지 예약, 편집 단축키 보기" },
 					{ command: "/help", description: "자동완성과 권한 설정 방법 보기" },

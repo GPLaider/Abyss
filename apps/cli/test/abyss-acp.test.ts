@@ -10,12 +10,18 @@ import { expect, it } from "vitest";
 import product from "../../../package.json" with { type: "json" };
 import { shellWriteScopeAvailable } from "./support/shell-write-scope.ts";
 
-function mockClient(home: string, source = false) {
+function mockClient(home: string, source = false, extraArgs: string[] = []) {
 	// Resolve workspace packages through the same source aliases as the development CLI.
 	const config = fileURLToPath(new URL("../../../tsconfig.json", import.meta.url));
 	const args = source
-		? ["--import", import.meta.resolve("tsx"), fileURLToPath(new URL("../src/abyss.ts", import.meta.url)), "acp"]
-		: [fileURLToPath(new URL("../dist/abyss.js", import.meta.url)), "acp"];
+		? [
+				"--import",
+				import.meta.resolve("tsx"),
+				fileURLToPath(new URL("../src/abyss.ts", import.meta.url)),
+				"acp",
+				...extraArgs,
+			]
+		: [fileURLToPath(new URL("../dist/abyss.js", import.meta.url)), "acp", ...extraArgs];
 	const child = spawn(process.execPath, args, {
 		cwd: home,
 		env: {
@@ -242,6 +248,67 @@ it("persists the tool-free chat choice across ACP restarts and rejects unknown m
 		expect(frame.result.stopReason).toBe("end_turn");
 		expect(updates.every((u) => u.sessionUpdate === "agent_message_chunk")).toBe(true);
 		expect(updates.map((u) => u.content.text).join("")).toBe("Fake chat: hi");
+		await client.close();
+	} finally {
+		if (client.child.exitCode === null) client.child.kill();
+		rmSync(home, { recursive: true, force: true });
+	}
+}, 30000);
+
+it("supports persistent mode via config options, session _meta, and the --persistent flag", async () => {
+	const home = realpathSync(mkdtempSync(join(tmpdir(), "abyss-persistent-acp-")));
+	const open = { cwd: home, mcpServers: [] };
+	let client = mockClient(home);
+	try {
+		await client.start();
+		client.request(2, "session/new", open);
+		const created = (await client.next()).result;
+		const { sessionId } = created;
+		expect(created.configOptions).toContainEqual(
+			expect.objectContaining({
+				id: "mode",
+				currentValue: "agent",
+				options: expect.arrayContaining([expect.objectContaining({ value: "persistent" })]),
+			}),
+		);
+		client.request(3, "session/set_config_option", { sessionId, configId: "mode", value: "persistent" });
+		const modes = (await client.next()).result.configOptions;
+		expect(modes).toContainEqual(expect.objectContaining({ id: "mode", currentValue: "persistent" }));
+		client.prompt(4, sessionId, "persist");
+		client.answer(await client.permission(sessionId), "allow");
+		const turn = await client.until(4);
+		expect(turn.frame.result.stopReason).toBe("end_turn");
+		expect(turn.updates.map((u) => u.content?.text ?? "").join("")).toBe("Fake turn 1: persist");
+		await client.close();
+
+		client = mockClient(home);
+		await client.start();
+		client.request(5, "session/load", { ...open, sessionId });
+		expect((await client.until(5)).frame.result.configOptions).toEqual(modes);
+		await client.close();
+
+		client = mockClient(home);
+		await client.start();
+		client.request(6, "session/new", { ...open, _meta: { "abyss/persistent": true } });
+		const metaCreated = (await client.next()).result;
+		expect(metaCreated.configOptions).toContainEqual(
+			expect.objectContaining({ id: "mode", currentValue: "persistent" }),
+		);
+		await client.close();
+
+		client = mockClient(home);
+		await client.start();
+		client.request(7, "session/new", { ...open, _meta: { "abyss/persistent": "yes" } });
+		expect(await client.next()).toMatchObject({ id: 7, error: { code: -32602 } });
+		await client.close();
+
+		client = mockClient(home, false, ["--persistent"]);
+		await client.start();
+		client.request(8, "session/new", open);
+		const flagged = (await client.next()).result;
+		expect(flagged.configOptions).toContainEqual(
+			expect.objectContaining({ id: "mode", currentValue: "persistent" }),
+		);
 		await client.close();
 	} finally {
 		if (client.child.exitCode === null) client.child.kill();

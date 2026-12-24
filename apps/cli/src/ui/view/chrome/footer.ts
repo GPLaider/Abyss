@@ -70,6 +70,7 @@ export class FooterComponent implements Component {
 	private readonly presentation: FooterPresentation;
 	private readonly permissionLabel?: () => "Ask" | "YOLO";
 	private readonly permissionCycleKey: () => string | undefined;
+	private readonly persistentActive?: () => boolean;
 
 	constructor(
 		session: AgentSession,
@@ -83,6 +84,7 @@ export class FooterComponent implements Component {
 			 */
 			permissionCycleKey?: () => string | undefined;
 			permissionLabel?: () => "Ask" | "YOLO";
+			persistentActive?: () => boolean;
 		} = {},
 	) {
 		this.session = session;
@@ -90,6 +92,7 @@ export class FooterComponent implements Component {
 		this.presentation = options.presentation ?? "native";
 		this.permissionLabel = options.permissionLabel;
 		this.permissionCycleKey = options.permissionCycleKey ?? (() => undefined);
+		this.persistentActive = options.persistentActive;
 	}
 
 	setSession(session: AgentSession): void {
@@ -359,6 +362,7 @@ export class FooterComponent implements Component {
 		const segments: string[] = [
 			displayMode.paint(`⏵ ${displayMode.label}`) + (cycleHint ? muted(` (${cycleHint})`) : ""),
 		];
+		if (!this.bashMode && this.persistentActive?.()) segments.push(accent("∞ Persistent"));
 		const progress = extensionStatuses.get("abyss-progress");
 		if (progress) segments.push(muted(sanitizeStatusText(progress)));
 		// Keep session mode ahead of model/path details so it survives compact-layout truncation.

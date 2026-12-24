@@ -6,6 +6,7 @@ import { type AgentSession, isToolCommandFailure, type SessionManager, STEPCODE_
 import { contentText } from "@abyss/providers";
 import { workspaceWriteRoot } from "./abyss-approval.ts";
 import { type Catalog, catalog } from "./abyss-catalog.ts";
+import { isPersistentEnabled, setPersistentEnabled } from "./abyss-persistent.ts";
 import { predictionTarget, predictNext } from "./abyss-prediction.ts";
 import {
 	createAbyssSession,
@@ -18,7 +19,7 @@ import { finalVerification, testObservation } from "./abyss-verification.ts";
 
 type Id = string | number;
 type Params = Record<string, unknown>;
-type Mode = "agent" | "chat";
+type Mode = "agent" | "persistent" | "chat";
 type Attached = { cwd: string; current: string; mode: Mode; predictionLeaf?: string };
 
 // Read-only workspace inspection tools run without prompting over ACP so unattended
@@ -31,8 +32,10 @@ function modeOf(manager: SessionManager): Mode {
 		.getBranch()
 		.reverse()
 		.find((e) => e.type === "custom" && e.customType === "abyss.mode");
-	if (!entry) return "agent";
-	requireParam(entry.type === "custom" && (entry.data === "agent" || entry.data === "chat"));
+	if (!entry) return isPersistentEnabled(manager) ? "persistent" : "agent";
+	requireParam(
+		entry.type === "custom" && (entry.data === "agent" || entry.data === "persistent" || entry.data === "chat"),
+	);
 	return entry.data;
 }
 function reviewText(result: unknown) {
@@ -67,6 +70,7 @@ function configOptions(choices: Catalog, model: string, mode: Mode = "agent") {
 			currentValue: mode,
 			options: [
 				{ value: "agent", name: "에이전트" },
+				{ value: "persistent", name: "Persistent(지속)" },
 				{ value: "chat", name: "채팅(도구 없음)" },
 			],
 		},
@@ -132,9 +136,11 @@ function textChunk(role: "user" | "agent", text: string) {
 class AcpHost {
 	private readonly choices: Catalog;
 	private readonly writeRoot?: string;
-	constructor(choices: Catalog, writeRoot?: string) {
+	private readonly defaultPersistent: boolean;
+	constructor(choices: Catalog, writeRoot?: string, defaultPersistent = false) {
 		this.choices = choices;
 		this.writeRoot = writeRoot;
+		this.defaultPersistent = defaultPersistent;
 	}
 	private initialized = false;
 	private readonly sessions = new Map<string, Attached>();
@@ -216,7 +222,16 @@ class AcpHost {
 		const selected = this.choices.models.get(model);
 		if (selected && !isDeepStrictEqual(selected, catalog(this.choices.home).models.get(model)))
 			throw new RpcError(-32602, "공급자 설정이 변경되었습니다. 다시 연결하세요.");
-		const { session, finish } = await createAbyssTurn(manager, text, this.choices, undefined, 500, modeOf(manager));
+		const mode = modeOf(manager);
+		if (mode === "persistent" && !isPersistentEnabled(manager)) setPersistentEnabled(manager, true);
+		const { session, finish } = await createAbyssTurn(
+			manager,
+			text,
+			this.choices,
+			undefined,
+			500,
+			mode === "chat" ? "chat" : "agent",
+		);
 		let stopReason = "cancelled";
 		let denied = false;
 		const before = session.agent.beforeToolCall;
@@ -397,6 +412,8 @@ class AcpHost {
 			const cwd = realpathSync(params.cwd);
 			const writeRoot = object(params._meta) ? params._meta["abyss/writeRoot"] : undefined;
 			requireParam(writeRoot === undefined || typeof writeRoot === "string");
+			const metaPersistent = object(params._meta) ? params._meta["abyss/persistent"] : undefined;
+			requireParam(metaPersistent === undefined || typeof metaPersistent === "boolean");
 			const bindRoot = (manager: SessionManager) => {
 				try {
 					workspaceWriteRoot(manager, this.writeRoot, writeRoot);
@@ -412,9 +429,14 @@ class AcpHost {
 				const slash = current.indexOf("/");
 				manager.appendModelChange(current.slice(0, slash), current.slice(slash + 1));
 				manager.persistNewSessionHeader();
+				const initialMode: Mode = (metaPersistent ?? this.defaultPersistent) ? "persistent" : "agent";
+				if (initialMode === "persistent") {
+					manager.appendCustomEntry("abyss.mode", "persistent");
+					setPersistentEnabled(manager, true);
+				}
 				const sessionId = manager.getSessionId();
-				this.sessions.set(sessionId, { cwd, current, mode: "agent" });
-				return { sessionId, configOptions: configOptions(this.choices, current) };
+				this.sessions.set(sessionId, { cwd, current, mode: initialMode });
+				return { sessionId, configOptions: configOptions(this.choices, current, initialMode) };
 			}
 			const id = params.sessionId;
 			requireParam(typeof id === "string" && id);
@@ -472,11 +494,12 @@ class AcpHost {
 			}
 			const current = params.value;
 			if (params.configId === "mode") {
-				requireParam(current === "agent" || current === "chat");
+				requireParam(current === "agent" || current === "persistent" || current === "chat");
 				this.loading.add(id);
 				try {
 					await withSavedSession(cwd, id, async (manager) => {
 						if (modeOf(manager) !== current) manager.appendCustomEntry("abyss.mode", current);
+						setPersistentEnabled(manager, current === "persistent");
 					});
 					attached.mode = current;
 					return { configOptions: configOptions(this.choices, attached.current, current) };
@@ -573,8 +596,8 @@ class AcpHost {
 	}
 }
 
-export async function runAcp(choices: Catalog, writeRoot?: string) {
-	const host = new AcpHost(choices, writeRoot);
+export async function runAcp(choices: Catalog, writeRoot?: string, defaultPersistent = false) {
+	const host = new AcpHost(choices, writeRoot, defaultPersistent);
 	const input = createInterface({ input: process.stdin, crlfDelay: Infinity });
 	const pending = new Set<Promise<void>>();
 	const close = () => {
