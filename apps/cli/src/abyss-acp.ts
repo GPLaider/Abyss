@@ -21,6 +21,21 @@ type Id = string | number;
 type Params = Record<string, unknown>;
 type Mode = "agent" | "persistent" | "chat";
 type Attached = { cwd: string; current: string; mode: Mode; predictionLeaf?: string };
+type ActiveTurn = {
+	controller: AbortController;
+	done: Promise<unknown>;
+	ready: Promise<boolean>;
+	resolveReady: (ready: boolean) => void;
+	session?: AgentSession;
+};
+
+function deferred<T>() {
+	let settle: (value: T) => void = () => {};
+	const promise = new Promise<T>((resolve) => {
+		settle = resolve;
+	});
+	return { promise, resolve: (value: T) => settle(value) };
+}
 
 // Read-only workspace inspection tools run without prompting over ACP so unattended
 // sessions do not stall on permission timeouts. Mutating/exec tools and faux test tools
@@ -145,7 +160,7 @@ class AcpHost {
 	private initialized = false;
 	private readonly sessions = new Map<string, Attached>();
 	private readonly loading = new Set<string>();
-	private readonly active = new Map<string, { controller: AbortController; done: Promise<unknown> }>();
+	private readonly active = new Map<string, ActiveTurn>();
 	private readonly predictions = new Map<string, { controller: AbortController; done: Promise<string> }>();
 	private readonly permissions = new Map<Id, (allowed: boolean) => void>();
 	private sequence = 0;
@@ -214,7 +229,7 @@ class AcpHost {
 		}
 	}
 
-	private async prompt(manager: SessionManager, text: string, signal: AbortSignal) {
+	private async prompt(manager: SessionManager, text: string, signal: AbortSignal, turn: ActiveTurn) {
 		const sessionId = manager.getSessionId();
 		// Pin the catalog for this connection, but honor revocation before each dispatch.
 		const model = savedModel(manager, this.choices);
@@ -232,6 +247,8 @@ class AcpHost {
 			500,
 			mode === "chat" ? "chat" : "agent",
 		);
+		turn.session = session;
+		let stopping: Promise<void> | undefined;
 		let stopReason = "cancelled";
 		let denied = false;
 		const before = session.agent.beforeToolCall;
@@ -251,7 +268,10 @@ class AcpHost {
 			return decision;
 		};
 		const unsubscribe = session.agent.subscribe(async (event) => {
-			if (event.type === "tool_execution_start") {
+			if (event.type === "agent_start") {
+				turn.resolveReady(true);
+				if (signal.aborted) stopping = session.abort();
+			} else if (event.type === "tool_execution_start") {
 				await this.update(sessionId, {
 					sessionUpdate: "tool_call",
 					toolCallId: event.toolCallId,
@@ -274,14 +294,19 @@ class AcpHost {
 				await this.update(sessionId, textChunk("agent", event.assistantMessageEvent.delta));
 			}
 		});
-		let stopping: Promise<void> | undefined;
 		const cancel = () => {
 			stopping = session.abort();
 		};
 		let usage: ReturnType<typeof finish>;
 		signal.addEventListener("abort", cancel, { once: true });
 		try {
-			if (!signal.aborted) await session.prompt(text, { expandPromptTemplates: false });
+			if (!signal.aborted) {
+				try {
+					await session.prompt(text, { expandPromptTemplates: false });
+				} catch (error) {
+					if (!signal.aborted) throw error;
+				}
+			}
 			if (!signal.aborted) {
 				const last = session.messages.at(-1);
 				if (denied) stopReason = "refusal";
@@ -310,6 +335,28 @@ class AcpHost {
 			await this.update(sessionId, { sessionUpdate: "usage_update", used: last.tokens.totalTokens, size });
 		}
 		return { stopReason, _meta: { "abyss/usage": usage } };
+	}
+
+	private async steer(sessionId: string, text: string) {
+		const turn = this.active.get(sessionId);
+		if (!turn || turn.controller.signal.aborted) return { outcome: "promptRequired", queue: "steering" };
+		const ready = await turn.ready;
+		const session = turn.session;
+		if (
+			!ready ||
+			turn.controller.signal.aborted ||
+			this.active.get(sessionId) !== turn ||
+			!session ||
+			!session.isStreaming
+		)
+			return { outcome: "promptRequired", queue: "steering" };
+		try {
+			await session.prompt(text, { expandPromptTemplates: false, streamingBehavior: "steer" });
+		} catch (error) {
+			if (turn.controller.signal.aborted) return { outcome: "promptRequired", queue: "steering" };
+			throw error;
+		}
+		return { outcome: "injected", queue: "steering" };
 	}
 
 	private async replay(manager: SessionManager) {
@@ -394,6 +441,7 @@ class AcpHost {
 				agentInfo: { name: "abyss", version: STEPCODE_VERSION.value },
 				agentCapabilities: { loadSession: true, sessionCapabilities: { close: {} } },
 				authMethods: [],
+				_meta: { steering: { supported: true } },
 			};
 		}
 		if (!this.initialized) throw new RpcError(-32600, "Initialize first");
@@ -459,6 +507,7 @@ class AcpHost {
 		}
 		if (
 			method !== "_abyss/predict" &&
+			method !== "_session/steering" &&
 			method !== "session/prompt" &&
 			method !== "session/set_config_option" &&
 			method !== "session/close"
@@ -470,6 +519,7 @@ class AcpHost {
 		if (!attached) throw new RpcError(-32602, "연결된 세션이 없습니다.");
 		const { cwd } = attached;
 		if (method === "_abyss/predict") return this.predict(id, attached);
+		if (method === "_session/steering") return this.steer(id, promptText(params.prompt));
 		delete attached.predictionLeaf;
 		const pending = this.predictions.get(id);
 		pending?.controller.abort();
@@ -531,23 +581,37 @@ class AcpHost {
 		const text = promptText(params.prompt);
 		// Reserve before any asynchronous setup, including opening the session file.
 		const controller = new AbortController();
+		const gate = deferred<boolean>();
+		controller.signal.addEventListener("abort", () => gate.resolve(false), { once: true });
+		const turn: ActiveTurn = {
+			controller,
+			done: Promise.resolve(),
+			ready: gate.promise,
+			resolveReady: gate.resolve,
+		};
 		const run = () =>
 			withSavedSession(cwd, id, async (manager) => {
 				if (modeOf(manager) !== attached.mode)
 					throw new RpcError(-32603, "모드가 변경되었습니다. 세션을 다시 여세요.");
 				if (savedModel(manager, this.choices) !== attached.current)
 					throw new RpcError(-32603, "모델이 변경되었습니다. 세션을 다시 여세요.");
-				const result = await this.prompt(manager, text, controller.signal);
+				const result = await this.prompt(manager, text, controller.signal, turn);
 				const leaf = manager.getLeafId();
 				if (result.stopReason === "end_turn" && leaf && !controller.signal.aborted) attached.predictionLeaf = leaf;
 				return result;
 			});
-		const done = pending ? Promise.allSettled([pending.done]).then(run) : run();
-		this.active.set(id, { controller, done });
+		const done = (pending ? Promise.allSettled([pending.done]).then(run) : run()).finally(() => gate.resolve(false));
+		// `session/close` waits on `done` without handling a rejection.
+		turn.done = done.catch(() => undefined);
+		this.active.set(id, turn);
 		try {
 			const response = await done;
 			return controller.signal.aborted ? { ...response, stopReason: "cancelled" } : response;
+		} catch (error) {
+			if (controller.signal.aborted) return { stopReason: "cancelled" };
+			throw error;
 		} finally {
+			gate.resolve(false);
 			this.active.delete(id);
 		}
 	}

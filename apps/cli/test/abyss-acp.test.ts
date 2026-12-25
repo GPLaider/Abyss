@@ -55,11 +55,14 @@ function mockClient(home: string, source = false, extraArgs: string[] = []) {
 				protocolVersion: 1,
 				agentInfo: { name: "abyss", version: product.version },
 				agentCapabilities: { loadSession: true },
+				_meta: { steering: { supported: true } },
 			},
 		});
 	};
 	const prompt = (id: number, sessionId: string, text = "hello") =>
 		request(id, "session/prompt", { sessionId, prompt: [{ type: "text", text }] });
+	const steer = (id: number, sessionId: string, text = "steer") =>
+		request(id, "_session/steering", { sessionId, prompt: [{ type: "text", text }] });
 	const permission = async (sessionId: string) => {
 		const tool = await next();
 		expect(tool).toMatchObject({
@@ -89,7 +92,7 @@ function mockClient(home: string, source = false, extraArgs: string[] = []) {
 		child.stdin.end();
 		expect(await exited, errors).toEqual([0, null]);
 	}
-	return { send, request, next, start, prompt, permission, answer, cancel, until, close, child };
+	return { send, request, next, start, prompt, steer, permission, answer, cancel, until, close, child };
 }
 
 it("negotiates ACP, gates tools, streams, cancels and reloads the saved branch after restart", async () => {
@@ -539,6 +542,233 @@ it("offers one suggestion per successful online chat turn and cancels obsolete w
 		rmSync(home, { recursive: true, force: true });
 	}
 }, 15000);
+
+it("advertises native steering support in initialize", async () => {
+	const home = realpathSync(mkdtempSync(join(tmpdir(), "abyss-steer-init-")));
+	const c = mockClient(home, true);
+	try {
+		c.request(1, "initialize", { protocolVersion: 1, clientCapabilities: {} });
+		expect(await c.next()).toMatchObject({
+			id: 1,
+			result: { _meta: { steering: { supported: true } } },
+		});
+		await c.close();
+	} finally {
+		if (c.child.exitCode === null) c.child.kill();
+		rmSync(home, { recursive: true, force: true });
+	}
+});
+
+it("returns promptRequired for steering when no turn is active and rejects invalid requests", async () => {
+	const home = realpathSync(mkdtempSync(join(tmpdir(), "abyss-steer-idle-")));
+	const c = mockClient(home, true);
+	try {
+		await c.start();
+		c.request(2, "session/new", { cwd: home, mcpServers: [] });
+		const { sessionId } = (await c.next()).result;
+		c.steer(3, sessionId);
+		expect((await c.next()).result).toEqual({ outcome: "promptRequired", queue: "steering" });
+		c.steer(4, "missing-session");
+		expect(await c.next()).toMatchObject({ id: 4, error: { code: -32602 } });
+		c.request(5, "_session/steering", { sessionId, prompt: [{ type: "text", text: "   " }] });
+		expect(await c.next()).toMatchObject({ id: 5, error: { code: -32602 } });
+		await c.close();
+	} finally {
+		if (c.child.exitCode === null) c.child.kill();
+		rmSync(home, { recursive: true, force: true });
+	}
+});
+
+it("injects steering into the live HTTP turn, streams the steered reply, and persists both user messages", async () => {
+	const home = realpathSync(mkdtempSync(join(tmpdir(), "abyss-steer-live-")));
+	const requests: unknown[] = [];
+	let releaseFirst!: () => void;
+	const release = new Promise<void>((resolve) => {
+		releaseFirst = resolve;
+	});
+	let markFirst!: () => void;
+	const firstStarted = new Promise<void>((resolve) => {
+		markFirst = resolve;
+	});
+	let markSecond!: () => void;
+	const secondStarted = new Promise<void>((resolve) => {
+		markSecond = resolve;
+	});
+	const server = createServer((req, res) => {
+		let body = "";
+		req.on("data", (chunk) => {
+			body += chunk;
+		});
+		req.on("end", () => {
+			requests.push(JSON.parse(body));
+			if (requests.length === 1) {
+				res.writeHead(200, { "Content-Type": "text/event-stream" });
+				res.write(
+					`data: ${JSON.stringify({ id: "r1", model: "demo", choices: [{ index: 0, delta: { role: "assistant", content: "first " }, finish_reason: null }] })}\n\n`,
+				);
+				markFirst();
+				void release.then(() => {
+					res.end(
+						`data: ${JSON.stringify({ id: "r1", model: "demo", choices: [{ index: 0, delta: {}, finish_reason: "stop" }], usage: { prompt_tokens: 20, completion_tokens: 5 } })}\n\ndata: [DONE]\n\n`,
+					);
+				});
+				return;
+			}
+			markSecond();
+			res.writeHead(200, { "Content-Type": "text/event-stream" });
+			res.end(
+				`data: ${JSON.stringify({ id: "r2", model: "demo", choices: [{ index: 0, delta: { role: "assistant", content: "steered reply" }, finish_reason: "stop" }], usage: { prompt_tokens: 30, completion_tokens: 4 } })}\n\ndata: [DONE]\n\n`,
+			);
+		});
+	});
+	server.listen(0, "127.0.0.1");
+	await once(server, "listening");
+	const address = server.address();
+	if (!address || typeof address === "string") throw new Error();
+	writeFileSync(
+		join(home, "providers.json"),
+		JSON.stringify({
+			profiles: [
+				{
+					enabled: true,
+					id: "local",
+					api: "openai-completions",
+					baseUrl: `http://127.0.0.1:${address.port}`,
+					models: [{ id: "demo", contextWindow: 32000, maxTokens: 1024 }],
+				},
+			],
+		}),
+	);
+	const c = mockClient(home, true);
+	let reload: ReturnType<typeof mockClient> | undefined;
+	try {
+		await c.start();
+		c.request(2, "session/new", { cwd: home, mcpServers: [] });
+		const { sessionId } = (await c.next()).result;
+		c.request(3, "session/set_config_option", { sessionId, configId: "model", value: "local/demo" });
+		expect((await c.next()).result).toBeDefined();
+		c.prompt(4, sessionId, "initial task");
+		await firstStarted;
+		c.steer(5, sessionId, "steer direction");
+		const steered = await c.until(5);
+		expect(steered.frame.result).toEqual({ outcome: "injected", queue: "steering" });
+		releaseFirst();
+		await secondStarted;
+		const live = await c.until(4);
+		expect(live.frame.result.stopReason).toBe("end_turn");
+		const updates = [...steered.updates, ...live.updates];
+		expect(updates.some((u) => u.sessionUpdate === "user_message_chunk")).toBe(false);
+		expect(
+			updates
+				.filter((u) => u.sessionUpdate === "agent_message_chunk")
+				.map((u) => u.content.text)
+				.join(""),
+		).toBe("first steered reply");
+		expect(JSON.stringify(requests[1])).toContain("initial task");
+		expect(JSON.stringify(requests[1])).toContain("steer direction");
+		await c.close();
+
+		reload = mockClient(home, true);
+		await reload.start();
+		reload.request(6, "session/load", { cwd: home, mcpServers: [], sessionId });
+		const replay = await reload.until(6);
+		expect(
+			replay.updates
+				.filter((u) => u.sessionUpdate === "user_message_chunk")
+				.map((u) => u.content.text),
+		).toEqual(["initial task", "steer direction"]);
+		await reload.close();
+	} finally {
+		if (c.child.exitCode === null) c.child.kill();
+		if (reload && reload.child.exitCode === null) reload.child.kill();
+		server.closeAllConnections();
+		server.close();
+		rmSync(home, { recursive: true, force: true });
+	}
+}, 30000);
+
+it("settles a cancelled streaming HTTP turn cleanly and allows immediate prompt and steering", async () => {
+	const home = realpathSync(mkdtempSync(join(tmpdir(), "abyss-cancel-stream-")));
+	let calls = 0;
+	let markFirst!: () => void;
+	const firstStarted = new Promise<void>((resolve) => {
+		markFirst = resolve;
+	});
+	const server = createServer((req, res) => {
+		req.on("data", () => {});
+		req.on("end", () => {
+			calls++;
+			if (calls === 1) {
+				res.writeHead(200, { "Content-Type": "text/event-stream" });
+				res.write(
+					`data: ${JSON.stringify({ id: "r1", model: "demo", choices: [{ index: 0, delta: { role: "assistant", content: "partial " }, finish_reason: null }] })}\n\n`,
+				);
+				markFirst();
+				return;
+			}
+			res.writeHead(200, { "Content-Type": "text/event-stream" });
+			res.end(
+				`data: ${JSON.stringify({ id: "r2", model: "demo", choices: [{ index: 0, delta: { role: "assistant", content: "after cancel" }, finish_reason: "stop" }], usage: { prompt_tokens: 12, completion_tokens: 3 } })}\n\ndata: [DONE]\n\n`,
+			);
+		});
+	});
+	server.listen(0, "127.0.0.1");
+	await once(server, "listening");
+	const address = server.address();
+	if (!address || typeof address === "string") throw new Error();
+	writeFileSync(
+		join(home, "providers.json"),
+		JSON.stringify({
+			profiles: [
+				{
+					enabled: true,
+					id: "local",
+					api: "openai-completions",
+					baseUrl: `http://127.0.0.1:${address.port}`,
+					models: [{ id: "demo", contextWindow: 32000, maxTokens: 1024 }],
+				},
+			],
+		}),
+	);
+	const c = mockClient(home, true);
+	try {
+		await c.start();
+		c.request(2, "session/new", { cwd: home, mcpServers: [] });
+		const { sessionId } = (await c.next()).result;
+		c.request(3, "session/set_config_option", { sessionId, configId: "model", value: "local/demo" });
+		expect((await c.next()).result).toBeDefined();
+		c.prompt(4, sessionId, "stream until cancelled");
+		await firstStarted;
+		expect(await c.next()).toMatchObject({
+			method: "session/update",
+			params: {
+				sessionId,
+				update: { sessionUpdate: "agent_message_chunk", content: { text: "partial " } },
+			},
+		});
+		c.cancel(sessionId);
+		const cancelled = await c.until(4);
+		expect(cancelled.frame.error).toBeUndefined();
+		expect(cancelled.frame.result).toMatchObject({ stopReason: "cancelled" });
+		c.steer(5, sessionId, "ignored");
+		expect((await c.next()).result).toEqual({ outcome: "promptRequired", queue: "steering" });
+		c.prompt(6, sessionId, "follow up");
+		const follow = await c.until(6);
+		expect(follow.frame.result).toMatchObject({ stopReason: "end_turn" });
+		expect(
+			follow.updates
+				.filter((u) => u.sessionUpdate === "agent_message_chunk")
+				.map((u) => u.content.text)
+				.join(""),
+		).toBe("after cancel");
+		await c.close();
+	} finally {
+		if (c.child.exitCode === null) c.child.kill();
+		server.closeAllConnections();
+		server.close();
+		rmSync(home, { recursive: true, force: true });
+	}
+}, 30000);
 
 it("auto-approves read-only inspection tools over ACP while still gating write tools", async () => {
 	const home = realpathSync(mkdtempSync(join(tmpdir(), "abyss-acp-readonly-")));
