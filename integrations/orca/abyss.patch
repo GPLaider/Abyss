@@ -1,4 +1,5 @@
 diff --git a/src/main/acp/launch/acp-launch-registry.ts b/src/main/acp/launch/acp-launch-registry.ts
+index 1f542afd..3e4bc9ec 100644
 --- a/src/main/acp/launch/acp-launch-registry.ts
 +++ b/src/main/acp/launch/acp-launch-registry.ts
 @@ -1,4 +1,5 @@
@@ -7,9 +8,9 @@ diff --git a/src/main/acp/launch/acp-launch-registry.ts b/src/main/acp/launch/ac
  import { GROK_ACP_DIALECT } from '../acp-dialects/grok-dialect'
  import { OMP_ACP_DIALECT } from '../acp-dialects/omp-dialect'
  import { OPENCODE_REACTIVE_ACP_DIALECT } from '../acp-dialects/opencode-dialect'
-@@ -219,7 +220,46 @@
-   DEVIN_LAUNCH_SPEC,
+@@ -231,7 +232,46 @@ export const ACP_LAUNCH_SPECS: readonly AcpLaunchSpec[] = [
    CODEBUDDY_LAUNCH_SPEC,
+   MUSE_LAUNCH_SPEC,
    DSH_LAUNCH_SPEC,
 -  QODER_CN_LAUNCH_SPEC
 +  QODER_CN_LAUNCH_SPEC,
@@ -53,304 +54,11 @@ diff --git a/src/main/acp/launch/acp-launch-registry.ts b/src/main/acp/launch/ac
 +    }
 +  }
  ]
-
+ 
  export function acpLaunchSpecFor(agent: string): AcpLaunchSpec | null {
-diff --git a/src/renderer/src/lib/agent-catalog/agent-catalog-entries-primary.ts b/src/renderer/src/lib/agent-catalog/agent-catalog-entries-primary.ts
---- a/src/renderer/src/lib/agent-catalog/agent-catalog-entries-primary.ts
-+++ b/src/renderer/src/lib/agent-catalog/agent-catalog-entries-primary.ts
-@@ -1,4 +1,5 @@
- import { getCatalogPlatform } from './agent-catalog-platform'
-+import abyssIcon from '../../../../shared/agent-icons/abyss.svg?url'
- import openClaudeLogoUrl from '../../../../../resources/openclaude-logo.png?url'
- import {
-   getTuiAgentLaunchCommand,
-@@ -47,6 +48,13 @@
-       label: translate('auto.lib.agent.catalog.706b0fe68b', 'GitHub Copilot'),
-       cmd: 'copilot',
-       homepageUrl: 'https://docs.github.com/en/copilot/how-tos/set-up/install-copilot-cli'
-+    },
-+    {
-+      id: 'abyss',
-+      label: 'Abyss',
-+      cmd: 'abyss',
-+      iconUrl: abyssIcon,
-+      homepageUrl: ''
-     },
-     {
-       id: 'opencode2',
-diff --git a/src/shared/agent-launch/catalog/tui-agent-config.ts b/src/shared/agent-launch/catalog/tui-agent-config.ts
---- a/src/shared/agent-launch/catalog/tui-agent-config.ts
-+++ b/src/shared/agent-launch/catalog/tui-agent-config.ts
-@@ -144,6 +144,12 @@
-     // Why: Pi decodes CSI-u; Esc+CR submits after tool subprocesses reset live KKP state (#9703).
-     windowsShiftEnterEncoding: 'csi-u'
-   },
-+  abyss: {
-+    detectCmd: 'abyss',
-+    launchCmd: 'abyss -i',
-+    promptInjectionMode: 'argv',
-+    argvPromptSeparator: '--'
-+  },
-   omp: {
-     detectCmd: 'omp',
-     promptInjectionMode: 'argv',
-diff --git a/src/shared/agent-launch/catalog/tui-agent-display-names.ts b/src/shared/agent-launch/catalog/tui-agent-display-names.ts
---- a/src/shared/agent-launch/catalog/tui-agent-display-names.ts
-+++ b/src/shared/agent-launch/catalog/tui-agent-display-names.ts
-@@ -20,6 +20,7 @@
-   'mimo-code': 'MiMo Code',
-   'minimax-code': 'MiniMax Code',
-   pi: 'Pi',
-+  abyss: 'Abyss',
-   omp: 'OMP',
-   'prime-agent': 'Prime Agent',
-   qoder: 'Qoder CLI',
-diff --git a/src/shared/agent-launch/catalog/tui-agent-selection.ts b/src/shared/agent-launch/catalog/tui-agent-selection.ts
---- a/src/shared/agent-launch/catalog/tui-agent-selection.ts
-+++ b/src/shared/agent-launch/catalog/tui-agent-selection.ts
-@@ -68,7 +68,8 @@
-   'devin',
-   'openclaw',
-   'codebuddy',
--  'jcode'
-+  'jcode',
-+  'abyss'
- ] as const satisfies readonly TuiAgent[]
-
- // Fresh installs show Agent Teams; the migration separately preserves legacy hidden defaults.
-diff --git a/src/shared/agent-launch/catalog/tui-agent.ts b/src/shared/agent-launch/catalog/tui-agent.ts
---- a/src/shared/agent-launch/catalog/tui-agent.ts
-+++ b/src/shared/agent-launch/catalog/tui-agent.ts
-@@ -45,4 +45,5 @@
-   | 'prime-agent' // Prime Agent (Prime Intellect)
-   | 'dsh' // DeepSeek Harness (`dsh`, launched through its `dsh-tui` terminal profile)
-   | 'reasonix' // Reasonix (DeepSeek-native, `reasonix` CLI)
-+  | 'abyss'
-   | 'jcode'
-diff --git a/src/shared/agent-launch/permissions/agent-chat-permission-support.ts b/src/shared/agent-launch/permissions/agent-chat-permission-support.ts
---- a/src/shared/agent-launch/permissions/agent-chat-permission-support.ts
-+++ b/src/shared/agent-launch/permissions/agent-chat-permission-support.ts
-@@ -37,6 +37,7 @@
-   'grok',
-   'opencode',
-   'opencode2',
-+  'abyss',
-   'omp',
-   'copilot',
-   'cursor',
-@@ -70,6 +71,7 @@
-   grok: ACP_CHAT_PERMISSION_MODES,
-   opencode: ACP_CHAT_PERMISSION_MODES,
-   opencode2: ACP_CHAT_PERMISSION_MODES,
-+  abyss: ACP_CHAT_PERMISSION_MODES,
-   omp: ACP_CHAT_PERMISSION_MODES,
-   // Copilot ACP exposes native Manual (`off`), Assisted (`auto`), and Allow All (`on`) permissions.
-   copilot: ASK_WHEN_NEEDED_CHAT_PERMISSION_MODES,
-diff --git a/src/shared/agent-status/identity/agent-kind.ts b/src/shared/agent-status/identity/agent-kind.ts
---- a/src/shared/agent-status/identity/agent-kind.ts
-+++ b/src/shared/agent-status/identity/agent-kind.ts
-@@ -17,6 +17,7 @@
-   'mimo-code': 'mimo-code',
-   'minimax-code': 'minimax-code',
-   pi: 'pi',
-+  abyss: 'abyss',
-   omp: 'omp',
-   'prime-agent': 'prime-agent',
-   qoder: 'qoder',
-diff --git a/src/shared/agent-status/presentation/agent-type-icon-agent.ts b/src/shared/agent-status/presentation/agent-type-icon-agent.ts
---- a/src/shared/agent-status/presentation/agent-type-icon-agent.ts
-+++ b/src/shared/agent-status/presentation/agent-type-icon-agent.ts
-@@ -14,6 +14,7 @@
-   'mimo-code': true,
-   'minimax-code': true,
-   pi: true,
-+  abyss: true,
-   omp: true,
-   'prime-agent': true,
-   qoder: true,
-diff --git a/src/shared/agent-status/process/agent-headless-command.ts b/src/shared/agent-status/process/agent-headless-command.ts
---- a/src/shared/agent-status/process/agent-headless-command.ts
-+++ b/src/shared/agent-status/process/agent-headless-command.ts
-@@ -16,6 +16,8 @@
- const HEADLESS_ONE_SHOT_MATCHERS: Partial<
-   Record<TerminalAgent, (tokens: readonly string[]) => boolean>
- > = {
-+  abyss: (tokens) =>
-+    tokens.length > 1 && !tokens.includes('-i') && !tokens.includes('--interactive') && !tokens.includes('--predict'),
-   qoder: isQoderHeadlessCommand,
-   'qoder-cn': isQoderHeadlessCommand,
-   claude: isPrintModeHeadlessOneShotCommand,
-diff --git a/src/shared/bots/bot-agents.ts b/src/shared/bots/bot-agents.ts
---- a/src/shared/bots/bot-agents.ts
-+++ b/src/shared/bots/bot-agents.ts
-@@ -2,7 +2,7 @@
- import type { NativeChatAgent } from '../agent-launch/permissions/agent-chat-permission-support'
-
- /** Native-chat agents a bot cannot run on yet; each waits on a live check of its preamble delivery. */
--export const BOT_HELD_BACK_AGENTS = [] as const
-+export const BOT_HELD_BACK_AGENTS = ['abyss'] as const
-
- /** Bots run in a native chat; every native-chat agent but the held-back ones. */
- export const BOT_AGENTS = [
-diff --git a/src/shared/native-chat/input/commands/native-chat-agent-profiles.ts b/src/shared/native-chat/input/commands/native-chat-agent-profiles.ts
---- a/src/shared/native-chat/input/commands/native-chat-agent-profiles.ts
-+++ b/src/shared/native-chat/input/commands/native-chat-agent-profiles.ts
-@@ -163,7 +163,8 @@
-     expandsSlashCommandsFromText: true
-   },
-   // Orca knows no Qoder CN skill folders yet; live sessions report their own commands.
--  'qoder-cn': null
-+  'qoder-cn': null,
-+  abyss: null
- }
-
- /** Whether `skill` under `source` reaches `profile`'s agent: shared roots unless the profile sets
-diff --git a/src/shared/skills/installation/skills-cli-agent-keys.ts b/src/shared/skills/installation/skills-cli-agent-keys.ts
---- a/src/shared/skills/installation/skills-cli-agent-keys.ts
-+++ b/src/shared/skills/installation/skills-cli-agent-keys.ts
-@@ -16,6 +16,7 @@
-   // Why: the community skills CLI has no MiniMax Code target key yet.
-   'minimax-code': null,
-   pi: 'pi',
-+  abyss: null,
-   omp: null,
-   'prime-agent': null,
-   qoder: 'qoder',
-diff --git a/src/shared/telemetry/schemas/telemetry-property-schemas.ts b/src/shared/telemetry/schemas/telemetry-property-schemas.ts
---- a/src/shared/telemetry/schemas/telemetry-property-schemas.ts
-+++ b/src/shared/telemetry/schemas/telemetry-property-schemas.ts
-@@ -51,6 +51,7 @@
-   'grok',
-   'devin',
-   'ante',
-+  'abyss',
-   'jcode',
-   'trae',
-   'muse',
-diff --git a/src/shared/agent-icons/abyss.svg b/src/shared/agent-icons/abyss.svg
-new file mode 100644
---- /dev/null
-+++ b/src/shared/agent-icons/abyss.svg
-@@ -0,0 +1,11 @@
-+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-+  <defs>
-+    <linearGradient id="sea" x2="0" y2="1">
-+      <stop stop-color="#71d5ff"/><stop offset=".6" stop-color="#327ef6"/><stop offset="1" stop-color="#1843bd"/>
-+    </linearGradient>
-+  </defs>
-+  <path fill="url(#sea)" d="M1 7Q5 6 7 10Q9 6 13 7Q12 12 8 13Q9 19 14 14C24 2 35 12 30 20C25 29 6 28 6 13Q2 12 1 7"/>
-+  <path fill="#ccefff" d="M10 21Q17 25 21 18Q25 21 30 18Q25 29 10 21"/>
-+  <path fill="#2158dc" d="M20 18Q19 25 13 24Q15 19 20 18"/>
-+  <circle fill="#102d6c" cx="24" cy="14" r="2"/><circle fill="white" cx="24.6" cy="13.4" r=".8"/>
-+</svg>
-diff --git a/src/main/runtime/agent-session/installation/structured-agent-runtime-registrations.ts b/src/main/runtime/agent-session/installation/structured-agent-runtime-registrations.ts
---- a/src/main/runtime/agent-session/installation/structured-agent-runtime-registrations.ts
-+++ b/src/main/runtime/agent-session/installation/structured-agent-runtime-registrations.ts
-@@ -204,6 +204,9 @@
-       spec.agent === 'cursor' ? withCursorAcpWorkspaceTrust(rawPart, deps.workspaceTrust) : rawPart
-     return new AcpStructuredSessionAdapter({
-       spec,
-+      ...(spec.agent === 'abyss' && deps.nativeChatPromptSuggestions
-+        ? { abyssSuggestions: { enabled: deps.nativeChatPromptSuggestions, readers: new Set<string>() } }
-+        : {}),
-       textTaskLaunch: {
-         resolveEnvironment: sources.resolveBaseEnvironment,
-         resolveLaunchEnv: sources.resolveAgentLaunchEnv,
-diff --git a/src/main/acp/session/acp-structured-session-adapter-deps.ts b/src/main/acp/session/acp-structured-session-adapter-deps.ts
---- a/src/main/acp/session/acp-structured-session-adapter-deps.ts
-+++ b/src/main/acp/session/acp-structured-session-adapter-deps.ts
-@@ -21,6 +21,7 @@
- export const ACP_OPTION_WRITE_TIMEOUT_MS = 30_000
-
- export type AcpStructuredSessionAdapterDeps = {
-+  abyssSuggestions?: import('./abyss-suggestions').AbyssSuggestions
-   spec: AcpLaunchSpec
-   textTaskLaunch?: AcpLaunchInvocationDeps
-   atRestCommands?: StructuredAgentSessionAtRestCommands
-diff --git a/src/main/acp/session/acp-structured-session-adapter.ts b/src/main/acp/session/acp-structured-session-adapter.ts
---- a/src/main/acp/session/acp-structured-session-adapter.ts
-+++ b/src/main/acp/session/acp-structured-session-adapter.ts
-@@ -16,6 +16,7 @@
- import * as stop from '../turns/acp-structured-stop'
- import { acpSteerCommand, refuseLiveModelCommand } from '../turns/acp-pending-steers'
- import { acpDispatchPrompt } from '../turns/acp-prompt-content'
-+import { clearAbyssSuggestion } from './abyss-suggestions'
- import * as adapterDeps from './acp-structured-session-adapter-deps'
- import { readAcpLiveOptions } from '../options/acp-live-options'
- import * as perm from '../options/acp-deferred-permission-mode'
-@@ -48,6 +49,16 @@
-   private readonly textTasks: AcpTextTasks
-   private readonly sharedServers: ReturnType<typeof sharedPool.resolveAcpSharedServerPool>
-   private readonly dispatchGates = new AcpSessionDispatchGates()
-+  promptSuggestionInterestChanged(sessionId: string, wanted: boolean): void {
-+    const prefs = this.deps.abyssSuggestions
-+    if (!prefs) return
-+    if (wanted) prefs.readers.add(sessionId)
-+    else {
-+      prefs.readers.delete(sessionId)
-+      clearAbyssSuggestion(this.children.sessions.get(sessionId))
-+    }
-+  }
-+
-   constructor(private readonly deps: adapterDeps.AcpStructuredSessionAdapterDeps) {
-     this.atRestCommands = deps.atRestCommands
-     const { reconcileAtRestHistory, forgetAtRestHistory } = deps.spec
-@@ -164,6 +175,7 @@
-       const commit = fallback.admitting(() => {
-         msgOptions.assertAcpConfirmedModel(session, prepared.confirmedModel)
-         assertLiveInputTurn(liveTurnId, session.lane.openTurnId)
-+        clearAbyssSuggestion(session)
-         session.turns.dispatch(
-           {
-             clientMessageId: input.clientMessageId,
-@@ -249,6 +261,7 @@
-
-   setOption = (input: SetOptionInput) => {
-     const s = this.live(input.sessionId)
-+    clearAbyssSuggestion(s)
-     const onSwitch = () => reportAcpModelOptionSwitch(s, this.deps.onEvent)
-     // Bound option writes so they cannot hold the session queue indefinitely.
-     return applyAcpSessionOption(s, input, this.writeBound(s, input.signal), onSwitch).finally(() =>
-diff --git a/src/main/acp/session/start/acp-structured-handshake.ts b/src/main/acp/session/start/acp-structured-handshake.ts
---- a/src/main/acp/session/start/acp-structured-handshake.ts
-+++ b/src/main/acp/session/start/acp-structured-handshake.ts
-@@ -287,7 +287,7 @@
-     withdrawPromptRequests: (clientMessageId) => prompts.withdrawPrompt(clientMessageId),
-     lane: liveLane,
-     agentName,
--    ...acpTurnsDialectDeps(launch, child, started.sessionId, now),
-+    ...acpTurnsDialectDeps(launch, child, started.sessionId, now, deps.abyssSuggestions),
-     now,
-     settle: onSettled,
-     sessionLost: input.onSessionLost,
-diff --git a/src/main/acp/session/start/acp-turns-dialect-deps.ts b/src/main/acp/session/start/acp-turns-dialect-deps.ts
---- a/src/main/acp/session/start/acp-turns-dialect-deps.ts
-+++ b/src/main/acp/session/start/acp-turns-dialect-deps.ts
-@@ -1,3 +1,4 @@
-+import { suggestAbyss, type AbyssSuggestions } from '../abyss-suggestions'
- import type { AcpStructuredChild } from '../children/acp-structured-child'
- import { acpProcessEnvironment } from '../../launch/acp-launch-invocation'
- import type { AcpStructuredLaunch } from '../../launch/acp-structured-launch-resolution'
-@@ -10,7 +11,8 @@
-   launch: AcpStructuredLaunch,
-   child: AcpStructuredChild,
-   sessionId: string,
--  now: () => number
-+  now: () => number,
-+  prefs?: AbyssSuggestions
- ): Pick<
-   AcpStructuredTurnsDeps,
-   'dialect' | 'compactCommand' | 'compactSession' | 'onPromptsDone' | 'onQueueBoundary'
-@@ -21,6 +23,7 @@
-     dialect: spec.dialect,
-     compactCommand: spec.dialect.compactCommand,
-     onPromptsDone: () => {
-+      if (prefs) void suggestAbyss(child, sessionId, prefs)
-       if (child.lane) {
-         askAcpContextReport(child, child.lane, now)
-       }
 diff --git a/src/main/acp/session/abyss-suggestions.ts b/src/main/acp/session/abyss-suggestions.ts
 new file mode 100644
+index 00000000..0ba1007c
 --- /dev/null
 +++ b/src/main/acp/session/abyss-suggestions.ts
 @@ -0,0 +1,44 @@
@@ -398,10 +106,122 @@ new file mode 100644
 +    if (pending.get(child) === ticket) pending.delete(child)
 +  }
 +}
+diff --git a/src/main/acp/session/acp-structured-session-adapter-deps.ts b/src/main/acp/session/acp-structured-session-adapter-deps.ts
+index 2d135ebb..38215367 100644
+--- a/src/main/acp/session/acp-structured-session-adapter-deps.ts
++++ b/src/main/acp/session/acp-structured-session-adapter-deps.ts
+@@ -21,6 +21,7 @@ export const ACP_STOP_GRACE_MS = 4_000
+ export const ACP_OPTION_WRITE_TIMEOUT_MS = 30_000
+ 
+ export type AcpStructuredSessionAdapterDeps = {
++  abyssSuggestions?: import('./abyss-suggestions').AbyssSuggestions
+   spec: AcpLaunchSpec
+   textTaskLaunch?: AcpLaunchInvocationDeps
+   atRestCommands?: StructuredAgentSessionAtRestCommands
+diff --git a/src/main/acp/session/acp-structured-session-adapter.ts b/src/main/acp/session/acp-structured-session-adapter.ts
+index 342ca4be..42b6d456 100644
+--- a/src/main/acp/session/acp-structured-session-adapter.ts
++++ b/src/main/acp/session/acp-structured-session-adapter.ts
+@@ -16,6 +16,7 @@ import * as msgOptions from '../turns/acp-message-execution-options'
+ import * as stop from '../turns/acp-structured-stop'
+ import { acpSteerCommand, refuseLiveModelCommand } from '../turns/acp-pending-steers'
+ import { acpDispatchPrompt } from '../turns/acp-prompt-content'
++import { clearAbyssSuggestion } from './abyss-suggestions'
+ import * as adapterDeps from './acp-structured-session-adapter-deps'
+ import { readAcpLiveOptions } from '../options/acp-live-options'
+ import * as perm from '../options/acp-deferred-permission-mode'
+@@ -48,6 +49,16 @@ export class AcpStructuredSessionAdapter implements SessionAdapter {
+   private readonly textTasks: AcpTextTasks
+   private readonly sharedServers: ReturnType<typeof sharedPool.resolveAcpSharedServerPool>
+   private readonly dispatchGates = new AcpSessionDispatchGates()
++  promptSuggestionInterestChanged(sessionId: string, wanted: boolean): void {
++    const prefs = this.deps.abyssSuggestions
++    if (!prefs) return
++    if (wanted) prefs.readers.add(sessionId)
++    else {
++      prefs.readers.delete(sessionId)
++      clearAbyssSuggestion(this.children.sessions.get(sessionId))
++    }
++  }
++
+   constructor(private readonly deps: adapterDeps.AcpStructuredSessionAdapterDeps) {
+     this.atRestCommands = deps.atRestCommands
+     const { reconcileAtRestHistory, forgetAtRestHistory } = deps.spec
+@@ -164,6 +175,7 @@ export class AcpStructuredSessionAdapter implements SessionAdapter {
+       const commit = fallback.admitting(() => {
+         msgOptions.assertAcpConfirmedModel(session, prepared.confirmedModel)
+         assertLiveInputTurn(liveTurnId, session.lane.openTurnId)
++        clearAbyssSuggestion(session)
+         session.turns.dispatch(
+           {
+             clientMessageId: input.clientMessageId,
+@@ -251,6 +263,7 @@ export class AcpStructuredSessionAdapter implements SessionAdapter {
+ 
+   setOption = (input: SetOptionInput) => {
+     const s = this.live(input.sessionId)
++    clearAbyssSuggestion(s)
+     const onSwitch = () => reportAcpModelOptionSwitch(s, this.deps.onEvent)
+     // Bound option writes so they cannot hold the session queue indefinitely.
+     return applyAcpSessionOption(s, input, this.writeBound(s, input.signal), onSwitch).finally(() =>
+diff --git a/src/main/acp/session/start/acp-structured-handshake.ts b/src/main/acp/session/start/acp-structured-handshake.ts
+index cbcd1d68..ec70e800 100644
+--- a/src/main/acp/session/start/acp-structured-handshake.ts
++++ b/src/main/acp/session/start/acp-structured-handshake.ts
+@@ -286,7 +286,7 @@ export async function initializeAcpStructuredSession(
+     withdrawPromptRequests: (clientMessageId) => prompts.withdrawPrompt(clientMessageId),
+     lane: liveLane,
+     agentName,
+-    ...acpTurnsDialectDeps(launch, child, started.sessionId, now),
++    ...acpTurnsDialectDeps(launch, child, started.sessionId, now, deps.abyssSuggestions),
+     now,
+     settle: onSettled,
+     sessionLost: input.onSessionLost,
+diff --git a/src/main/acp/session/start/acp-turns-dialect-deps.ts b/src/main/acp/session/start/acp-turns-dialect-deps.ts
+index a83420e9..4eec7f28 100644
+--- a/src/main/acp/session/start/acp-turns-dialect-deps.ts
++++ b/src/main/acp/session/start/acp-turns-dialect-deps.ts
+@@ -1,3 +1,4 @@
++import { suggestAbyss, type AbyssSuggestions } from '../abyss-suggestions'
+ import type { AcpStructuredChild } from '../children/acp-structured-child'
+ import { acpProcessEnvironment } from '../../launch/acp-launch-invocation'
+ import type { AcpStructuredLaunch } from '../../launch/acp-structured-launch-resolution'
+@@ -10,7 +11,8 @@ export function acpTurnsDialectDeps(
+   launch: AcpStructuredLaunch,
+   child: AcpStructuredChild,
+   sessionId: string,
+-  now: () => number
++  now: () => number,
++  prefs?: AbyssSuggestions
+ ): Pick<
+   AcpStructuredTurnsDeps,
+   'dialect' | 'compactCommand' | 'compactSession' | 'onPromptsDone' | 'onQueueBoundary'
+@@ -21,6 +23,7 @@ export function acpTurnsDialectDeps(
+     dialect: spec.dialect,
+     compactCommand: spec.dialect.compactCommand,
+     onPromptsDone: () => {
++      if (prefs) void suggestAbyss(child, sessionId, prefs)
+       if (child.lane) {
+         askAcpContextReport(child, child.lane, now)
+       }
+diff --git a/src/main/runtime/agent-session/installation/structured-agent-runtime-registrations.ts b/src/main/runtime/agent-session/installation/structured-agent-runtime-registrations.ts
+index a7f37178..5a4ba939 100644
+--- a/src/main/runtime/agent-session/installation/structured-agent-runtime-registrations.ts
++++ b/src/main/runtime/agent-session/installation/structured-agent-runtime-registrations.ts
+@@ -217,6 +217,9 @@ function createAcpAdapter(
+       spec.agent === 'cursor' ? withCursorAcpWorkspaceTrust(rawPart, deps.workspaceTrust) : rawPart
+     return new AcpStructuredSessionAdapter({
+       spec,
++      ...(spec.agent === 'abyss' && deps.nativeChatPromptSuggestions
++        ? { abyssSuggestions: { enabled: deps.nativeChatPromptSuggestions, readers: new Set<string>() } }
++        : {}),
+       textTaskLaunch: {
+         resolveEnvironment: sources.resolveBaseEnvironment,
+         resolveLaunchEnv: sources.resolveAgentLaunchEnv,
 diff --git a/src/renderer/src/components/settings/chat/chat-behavior-search.ts b/src/renderer/src/components/settings/chat/chat-behavior-search.ts
+index 69cdd61e..91032584 100644
 --- a/src/renderer/src/components/settings/chat/chat-behavior-search.ts
 +++ b/src/renderer/src/components/settings/chat/chat-behavior-search.ts
-@@ -252,7 +252,7 @@
+@@ -256,7 +256,7 @@ export const getChatBehaviorEntriesByKey = createLocalizedCatalog(() => ({
      title: translate('components.settings.nativeChat.promptSuggestionsTitle', 'Suggested prompts'),
      description: translate(
        'components.settings.nativeChat.promptSuggestionsCopy',
@@ -411,26 +231,230 @@ diff --git a/src/renderer/src/components/settings/chat/chat-behavior-search.ts b
      keywords: [
        ...translateSearchKeyword(
 diff --git a/src/renderer/src/i18n/locales/en.json b/src/renderer/src/i18n/locales/en.json
+index 3f4e58be..1de3ca9a 100644
 --- a/src/renderer/src/i18n/locales/en.json
 +++ b/src/renderer/src/i18n/locales/en.json
-@@ -25792,7 +25792,7 @@
+@@ -26170,7 +26170,7 @@
          "turnDiffsSearchChangedFiles": "changed files",
          "turnDiffsSearchEdits": "edits",
          "promptSuggestionsTitle": "Suggested prompts",
 -        "promptSuggestionsCopy": "Press Tab to accept. Each suggestion counts as an extra Claude or Codex request.",
 +        "promptSuggestionsCopy": "Press Tab to accept. Each suggestion can incur an additional model charge.",
-         "promptSuggestionsSearchNext": "next prompt",
-         "promptSuggestionsSearchGhost": "ghost text",
-         "displayFolderAndBranchDetailsTitle": "Show folder and branch",
+         "promptSuggestionsFallbackTitle": "Suggest next prompt for other agents",
+         "promptSuggestionsFallbackCopy": "Predict follow-ups for Antigravity, OpenCode, Grok, and other ACP chats using a fast sidecar request on an enabled agent.",
+         "promptSuggestionsFallbackRemoteCopy": "Predict follow-ups on {{host}} for Antigravity, OpenCode, Grok, and other ACP chats. Requires Suggested prompts to be enabled on {{host}}.",
 diff --git a/src/renderer/src/i18n/locales/ko.json b/src/renderer/src/i18n/locales/ko.json
+index 17ca67e3..2b36d260 100644
 --- a/src/renderer/src/i18n/locales/ko.json
 +++ b/src/renderer/src/i18n/locales/ko.json
-@@ -24704,7 +24704,7 @@
+@@ -24920,7 +24920,7 @@
          "turnDiffsSearchChangedFiles": "변경된 파일",
          "turnDiffsSearchEdits": "편집",
          "promptSuggestionsTitle": "추천 프롬프트",
 -        "promptSuggestionsCopy": "Tab 키로 수락하세요. 제안마다 Claude 또는 Codex 요청이 추가로 발생합니다.",
 +        "promptSuggestionsCopy": "Tab 키로 제안을 입력합니다. 제안을 생성할 때마다 모델 호출 요금이 추가될 수 있습니다.",
-         "promptSuggestionsSearchNext": "다음 프롬프트",
-         "promptSuggestionsSearchGhost": "고스트 텍스트",
-         "usageLimitContinueForcedBySwitching": "계정 자동 전환이 켜져 있는 동안 항상 켜집니다.",
+         "promptSuggestionsFallbackTitle": "다른 에이전트에 다음 프롬프트 제안",
+         "promptSuggestionsFallbackCopy": "활성화된 에이전트에 빠른 추가 요청을 보내 Antigravity, OpenCode, Grok 등 ACP 채팅의 다음 프롬프트를 예측합니다.",
+         "promptSuggestionsFallbackRemoteCopy": "{{host}}에서 Antigravity, OpenCode, Grok 등 ACP 채팅의 다음 프롬프트를 예측합니다. {{host}}에서 ‘추천 프롬프트’를 켜야 합니다.",
+diff --git a/src/renderer/src/lib/agent-catalog/agent-catalog-entries-primary.ts b/src/renderer/src/lib/agent-catalog/agent-catalog-entries-primary.ts
+index 64427912..a3d6a8cc 100644
+--- a/src/renderer/src/lib/agent-catalog/agent-catalog-entries-primary.ts
++++ b/src/renderer/src/lib/agent-catalog/agent-catalog-entries-primary.ts
+@@ -1,4 +1,5 @@
+ import { getCatalogPlatform } from './agent-catalog-platform'
++import abyssIcon from '../../../../shared/agent-icons/abyss.svg?url'
+ import openClaudeLogoUrl from '../../../../../resources/openclaude-logo.png?url'
+ import {
+   getTuiAgentLaunchCommand,
+@@ -48,6 +49,13 @@ export function primaryAgentCatalogEntries(): AgentCatalogEntry[] {
+       cmd: 'copilot',
+       homepageUrl: 'https://docs.github.com/en/copilot/how-tos/set-up/install-copilot-cli'
+     },
++    {
++      id: 'abyss',
++      label: 'Abyss',
++      cmd: 'abyss',
++      iconUrl: abyssIcon,
++      homepageUrl: ''
++    },
+     {
+       id: 'opencode2',
+       label: translate('auto.lib.agent.catalog.opencode2_label', 'OpenCode 2'),
+diff --git a/src/shared/agent-icons/abyss.svg b/src/shared/agent-icons/abyss.svg
+new file mode 100644
+index 00000000..0bdd2cca
+--- /dev/null
++++ b/src/shared/agent-icons/abyss.svg
+@@ -0,0 +1,11 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
++  <defs>
++    <linearGradient id="sea" x2="0" y2="1">
++      <stop stop-color="#71d5ff"/><stop offset=".6" stop-color="#327ef6"/><stop offset="1" stop-color="#1843bd"/>
++    </linearGradient>
++  </defs>
++  <path fill="url(#sea)" d="M1 7Q5 6 7 10Q9 6 13 7Q12 12 8 13Q9 19 14 14C24 2 35 12 30 20C25 29 6 28 6 13Q2 12 1 7"/>
++  <path fill="#ccefff" d="M10 21Q17 25 21 18Q25 21 30 18Q25 29 10 21"/>
++  <path fill="#2158dc" d="M20 18Q19 25 13 24Q15 19 20 18"/>
++  <circle fill="#102d6c" cx="24" cy="14" r="2"/><circle fill="white" cx="24.6" cy="13.4" r=".8"/>
++</svg>
+diff --git a/src/shared/agent-launch/catalog/tui-agent-config.ts b/src/shared/agent-launch/catalog/tui-agent-config.ts
+index 00aa91b9..332b5318 100644
+--- a/src/shared/agent-launch/catalog/tui-agent-config.ts
++++ b/src/shared/agent-launch/catalog/tui-agent-config.ts
+@@ -148,6 +148,12 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
+     // Why: Pi decodes CSI-u; Esc+CR submits after tool subprocesses reset live KKP state (#9703).
+     windowsShiftEnterEncoding: 'csi-u'
+   },
++  abyss: {
++    detectCmd: 'abyss',
++    launchCmd: 'abyss -i',
++    promptInjectionMode: 'argv',
++    argvPromptSeparator: '--'
++  },
+   omp: {
+     detectCmd: 'omp',
+     promptInjectionMode: 'argv',
+diff --git a/src/shared/agent-launch/catalog/tui-agent-display-names.ts b/src/shared/agent-launch/catalog/tui-agent-display-names.ts
+index 28bd9837..84e46e36 100644
+--- a/src/shared/agent-launch/catalog/tui-agent-display-names.ts
++++ b/src/shared/agent-launch/catalog/tui-agent-display-names.ts
+@@ -20,6 +20,7 @@ export const TUI_AGENT_DISPLAY_NAMES: Record<TuiAgent, string> = {
+   'mimo-code': 'MiMo Code',
+   'minimax-code': 'MiniMax Code',
+   pi: 'Pi',
++  abyss: 'Abyss',
+   omp: 'OMP',
+   'prime-agent': 'Prime Agent',
+   qoder: 'Qoder CLI',
+diff --git a/src/shared/agent-launch/catalog/tui-agent-selection.ts b/src/shared/agent-launch/catalog/tui-agent-selection.ts
+index 018ada64..63549f28 100644
+--- a/src/shared/agent-launch/catalog/tui-agent-selection.ts
++++ b/src/shared/agent-launch/catalog/tui-agent-selection.ts
+@@ -68,7 +68,8 @@ export const TUI_AGENT_AUTO_PICK_ORDER = [
+   'devin',
+   'openclaw',
+   'codebuddy',
+-  'jcode'
++  'jcode',
++  'abyss'
+ ] as const satisfies readonly TuiAgent[]
+ 
+ // Fresh installs show Agent Teams; the migration separately preserves legacy hidden defaults.
+diff --git a/src/shared/agent-launch/catalog/tui-agent.ts b/src/shared/agent-launch/catalog/tui-agent.ts
+index e6d908bc..bd9f7c91 100644
+--- a/src/shared/agent-launch/catalog/tui-agent.ts
++++ b/src/shared/agent-launch/catalog/tui-agent.ts
+@@ -45,4 +45,5 @@ export type TuiAgent =
+   | 'prime-agent' // Prime Agent (Prime Intellect)
+   | 'dsh' // DeepSeek Harness (`dsh`, launched through its `dsh-tui` terminal profile)
+   | 'reasonix' // Reasonix (DeepSeek-native, `reasonix` CLI)
++  | 'abyss'
+   | 'jcode'
+diff --git a/src/shared/agent-launch/permissions/agent-chat-permission-support.ts b/src/shared/agent-launch/permissions/agent-chat-permission-support.ts
+index 95f6405a..217d5964 100644
+--- a/src/shared/agent-launch/permissions/agent-chat-permission-support.ts
++++ b/src/shared/agent-launch/permissions/agent-chat-permission-support.ts
+@@ -38,6 +38,7 @@ export const NATIVE_CHAT_AGENTS = [
+   'grok',
+   'opencode',
+   'opencode2',
++  'abyss',
+   'omp',
+   'copilot',
+   'cursor',
+@@ -72,6 +73,7 @@ const AGENT_CHAT_PERMISSION_MODES_BY_AGENT: Record<
+   grok: ACP_CHAT_PERMISSION_MODES,
+   opencode: ACP_CHAT_PERMISSION_MODES,
+   opencode2: ACP_CHAT_PERMISSION_MODES,
++  abyss: ACP_CHAT_PERMISSION_MODES,
+   omp: ACP_CHAT_PERMISSION_MODES,
+   // Copilot ACP exposes native Manual (`off`), Assisted (`auto`), and Allow All (`on`) permissions.
+   copilot: ASK_WHEN_NEEDED_CHAT_PERMISSION_MODES,
+diff --git a/src/shared/agent-status/identity/agent-kind.ts b/src/shared/agent-status/identity/agent-kind.ts
+index 3d9f0eca..bd167ea7 100644
+--- a/src/shared/agent-status/identity/agent-kind.ts
++++ b/src/shared/agent-status/identity/agent-kind.ts
+@@ -17,6 +17,7 @@ const TUI_AGENT_KIND_BY_AGENT = {
+   'mimo-code': 'mimo-code',
+   'minimax-code': 'minimax-code',
+   pi: 'pi',
++  abyss: 'abyss',
+   omp: 'omp',
+   'prime-agent': 'prime-agent',
+   qoder: 'qoder',
+diff --git a/src/shared/agent-status/presentation/agent-type-icon-agent.ts b/src/shared/agent-status/presentation/agent-type-icon-agent.ts
+index 03523d6c..ec3bfc13 100644
+--- a/src/shared/agent-status/presentation/agent-type-icon-agent.ts
++++ b/src/shared/agent-status/presentation/agent-type-icon-agent.ts
+@@ -14,6 +14,7 @@ const ICONABLE_AGENT_TYPES: Record<TerminalAgent, true> = {
+   'mimo-code': true,
+   'minimax-code': true,
+   pi: true,
++  abyss: true,
+   omp: true,
+   'prime-agent': true,
+   qoder: true,
+diff --git a/src/shared/agent-status/process/agent-headless-command.ts b/src/shared/agent-status/process/agent-headless-command.ts
+index b01b01c9..581d6b22 100644
+--- a/src/shared/agent-status/process/agent-headless-command.ts
++++ b/src/shared/agent-status/process/agent-headless-command.ts
+@@ -16,6 +16,8 @@ import type { TerminalAgent } from '../identity/terminal-agent'
+ const HEADLESS_ONE_SHOT_MATCHERS: Partial<
+   Record<TerminalAgent, (tokens: readonly string[]) => boolean>
+ > = {
++  abyss: (tokens) =>
++    tokens.length > 1 && !tokens.includes('-i') && !tokens.includes('--interactive') && !tokens.includes('--predict'),
+   qoder: isQoderHeadlessCommand,
+   'qoder-cn': isQoderHeadlessCommand,
+   claude: isPrintModeHeadlessOneShotCommand,
+diff --git a/src/shared/bots/bot-agents.ts b/src/shared/bots/bot-agents.ts
+index 904fa316..9793e1e6 100644
+--- a/src/shared/bots/bot-agents.ts
++++ b/src/shared/bots/bot-agents.ts
+@@ -2,7 +2,7 @@
+ import type { NativeChatAgent } from '../agent-launch/permissions/agent-chat-permission-support'
+ 
+ /** Native-chat agents a bot cannot run on yet; each waits on a live check of its preamble delivery. */
+-export const BOT_HELD_BACK_AGENTS = [] as const
++export const BOT_HELD_BACK_AGENTS = ['abyss'] as const
+ 
+ /** Bots run in a native chat; every native-chat agent but the held-back ones. */
+ export const BOT_AGENTS = [
+diff --git a/src/shared/native-chat/input/commands/native-chat-agent-profiles.ts b/src/shared/native-chat/input/commands/native-chat-agent-profiles.ts
+index 23e83420..37777f74 100644
+--- a/src/shared/native-chat/input/commands/native-chat-agent-profiles.ts
++++ b/src/shared/native-chat/input/commands/native-chat-agent-profiles.ts
+@@ -164,7 +164,8 @@ const NATIVE_CHAT_AGENT_PROFILES: Record<NativeChatAgent, NativeChatAgentProfile
+     expandsSlashCommandsFromText: true
+   },
+   // Orca knows no Qoder CN skill folders yet; live sessions report their own commands.
+-  'qoder-cn': null
++  'qoder-cn': null,
++  abyss: null
+ }
+ 
+ /** Whether `skill` under `source` reaches `profile`'s agent: shared roots unless the profile sets
+diff --git a/src/shared/skills/installation/skills-cli-agent-keys.ts b/src/shared/skills/installation/skills-cli-agent-keys.ts
+index f89007bb..deb1f62a 100644
+--- a/src/shared/skills/installation/skills-cli-agent-keys.ts
++++ b/src/shared/skills/installation/skills-cli-agent-keys.ts
+@@ -16,6 +16,7 @@ export const SKILLS_CLI_AGENT_KEY_BY_TUI_AGENT = {
+   // Why: the community skills CLI has no MiniMax Code target key yet.
+   'minimax-code': null,
+   pi: 'pi',
++  abyss: null,
+   omp: null,
+   'prime-agent': null,
+   qoder: 'qoder',
+diff --git a/src/shared/telemetry/schemas/telemetry-property-schemas.ts b/src/shared/telemetry/schemas/telemetry-property-schemas.ts
+index 26f7fcbf..2936c52a 100644
+--- a/src/shared/telemetry/schemas/telemetry-property-schemas.ts
++++ b/src/shared/telemetry/schemas/telemetry-property-schemas.ts
+@@ -51,6 +51,7 @@ export const AGENT_KIND_VALUES = [
+   'grok',
+   'devin',
+   'ante',
++  'abyss',
+   'jcode',
+   'trae',
+   'muse',

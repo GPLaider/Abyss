@@ -18,6 +18,8 @@ CACHE = Path(os.environ.get("ABYSS_ORCA_CACHE") or Path.home() / "Library/Applic
 APP = Path("/Applications/Orca.app")
 REQUIREMENT = 'anchor apple generic and identifier "com.stablyai.orca" and certificate leaf[subject.OU] = "6CX3WHS9HZ"'
 PATH = "/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+SIGN_IDENTITY_ENV = "ABYSS_ORCA_SIGN_IDENTITY"
+DEFAULT_SIGN_IDENTITY = "Abyss Orca Local"
 
 
 class Deferred(Exception):
@@ -27,6 +29,22 @@ class Deferred(Exception):
 def run(*args, cwd=BASE, timeout=300, extra=None):
     env = {"PATH": PATH, "HOME": str(cwd), **(extra or {})}
     return subprocess.check_output(args, cwd=cwd, env=env, timeout=timeout, text=True)
+
+
+def signing_identity() -> str:
+    configured = os.environ.get(SIGN_IDENTITY_ENV, "").strip()
+    if configured:
+        return configured
+    try:
+        listing = subprocess.check_output(
+            ("/usr/bin/security", "find-identity", "-p", "codesigning"),
+            stderr=subprocess.DEVNULL, text=True, timeout=30,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return "-"
+    if f'"{DEFAULT_SIGN_IDENTITY}"' in listing:
+        return DEFAULT_SIGN_IDENTITY
+    return "-"
 
 
 def verify(app, official=False):
@@ -142,7 +160,7 @@ def build(app, work):
         "ABYSS_TYPESCRIPT": str(CACHE / "typescript"),
         "ABYSS_ORCA_CACHE": str(CACHE),
     })
-    run("/usr/bin/codesign", "--force", "--sign", "-", "--preserve-metadata=identifier,entitlements",
+    run("/usr/bin/codesign", "--force", "--sign", signing_identity(), "--preserve-metadata=identifier,entitlements",
         "--timestamp=none", staged)
     verify(staged)
     smoke(staged, work)
