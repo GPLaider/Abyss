@@ -1,14 +1,33 @@
+diff --git a/src/main/acp/acp-dialects/qoder-cn-dialect.ts b/src/main/acp/acp-dialects/qoder-cn-dialect.ts
+index 6ae4db8a..5c1391d6 100644
+--- a/src/main/acp/acp-dialects/qoder-cn-dialect.ts
++++ b/src/main/acp/acp-dialects/qoder-cn-dialect.ts
+@@ -1,8 +1,10 @@
+ import type { AcpDialect } from './acp-dialect'
++import { ACP_EXTENSION_SESSION_STEERING } from './acp-steering-dialect'
+ 
+ // `--list-models` names a built-in model only by its display name; the chat server accepts its key,
+ // listed as `<name>[ (default)]`. A name several models share stays unresolved.
+ export const QODER_CN_ACP_DIALECT: AcpDialect = {
++  sessionSteering: { ...ACP_EXTENSION_SESSION_STEERING, live: true },
+   // Qoder disables AskUserQuestion unless initialize advertises form elicitation.
+   clientCapabilities: { elicitation: { form: {} } },
+   unlistedChatModel: (value, listed) => {
 diff --git a/src/main/acp/launch/acp-launch-registry.ts b/src/main/acp/launch/acp-launch-registry.ts
-index 1f542afd..3e4bc9ec 100644
+index 1f542afd..566800b1 100644
 --- a/src/main/acp/launch/acp-launch-registry.ts
 +++ b/src/main/acp/launch/acp-launch-registry.ts
-@@ -1,4 +1,5 @@
+@@ -1,7 +1,9 @@
  import { join } from 'node:path'
 +import { resumeInvocationFromOptions } from '../../native-chat/conversation-adoption/structured-agent-cli-conversations'
  import { GROK_ACP_DIALECT } from '../acp-dialects/grok-dialect'
  import { OMP_ACP_DIALECT } from '../acp-dialects/omp-dialect'
  import { OPENCODE_REACTIVE_ACP_DIALECT } from '../acp-dialects/opencode-dialect'
-@@ -231,7 +232,46 @@ export const ACP_LAUNCH_SPECS: readonly AcpLaunchSpec[] = [
++import { ACP_EXTENSION_SESSION_STEERING } from '../acp-dialects/acp-steering-dialect'
+ import { directoryAccountBinding } from './acp-account-binding'
+ import { openCodeAcpAccountBinding } from '../../opencode/accounts/opencode-structured-account-home'
+ import { noteProfileSignIn } from '../../managed-data-accounts/profile-sign-in-marks'
+@@ -231,7 +233,47 @@ export const ACP_LAUNCH_SPECS: readonly AcpLaunchSpec[] = [
    CODEBUDDY_LAUNCH_SPEC,
    MUSE_LAUNCH_SPEC,
    DSH_LAUNCH_SPEC,
@@ -21,6 +40,7 @@ index 1f542afd..3e4bc9ec 100644
 +    env: {},
 +    dialect: {
 +      interactionModes: { default: 'agent', plan: 'chat' },
++      sessionSteering: ACP_EXTENSION_SESSION_STEERING,
 +      toolSubagents(update, tool) {
 +        if ((tool.name !== 'Independent review' && tool.name !== '독립 검토') || !update.status || update.status === 'pending') {
 +          return []
@@ -58,18 +78,19 @@ index 1f542afd..3e4bc9ec 100644
  export function acpLaunchSpecFor(agent: string): AcpLaunchSpec | null {
 diff --git a/src/main/acp/session/abyss-suggestions.ts b/src/main/acp/session/abyss-suggestions.ts
 new file mode 100644
-index 00000000..0ba1007c
+index 00000000..bfa708f9
 --- /dev/null
 +++ b/src/main/acp/session/abyss-suggestions.ts
-@@ -0,0 +1,44 @@
+@@ -0,0 +1,45 @@
 +import type { AcpStructuredChild } from './children/acp-structured-child'
 +import { readPromptSuggestionText } from '../../native-chat/agent-session-wire/publication/subscribers/agent-session-prompt-suggestion-text'
 +
 +export type AbyssSuggestions = { enabled: () => boolean; readers: Set<string> }
 +const pending = new WeakMap<object, object>()
++const isAbyssSuggestionAgent = (agent?: string): boolean => agent === 'abyss' || agent === 'qoder-cn'
 +
 +export function clearAbyssSuggestion(child?: Pick<AcpStructuredChild, 'events' | 'spec'>): void {
-+  if (child?.spec.agent !== 'abyss') return
++  if (!isAbyssSuggestionAgent(child?.spec.agent)) return
 +  pending.delete(child)
 +  child.events?.setPromptSuggestion?.(null)
 +}
@@ -80,7 +101,7 @@ index 00000000..0ba1007c
 +  prefs: AbyssSuggestions
 +): Promise<void> {
 +  const eligible = () =>
-+    child.spec.agent === 'abyss' &&
++    isAbyssSuggestionAgent(child.spec.agent) &&
 +    prefs.readers.has(child.sessionId) &&
 +    prefs.enabled() &&
 +    !child.closeRequested &&
@@ -204,14 +225,14 @@ index a83420e9..4eec7f28 100644
          askAcpContextReport(child, child.lane, now)
        }
 diff --git a/src/main/runtime/agent-session/installation/structured-agent-runtime-registrations.ts b/src/main/runtime/agent-session/installation/structured-agent-runtime-registrations.ts
-index a7f37178..5a4ba939 100644
+index a7f37178..571323de 100644
 --- a/src/main/runtime/agent-session/installation/structured-agent-runtime-registrations.ts
 +++ b/src/main/runtime/agent-session/installation/structured-agent-runtime-registrations.ts
 @@ -217,6 +217,9 @@ function createAcpAdapter(
        spec.agent === 'cursor' ? withCursorAcpWorkspaceTrust(rawPart, deps.workspaceTrust) : rawPart
      return new AcpStructuredSessionAdapter({
        spec,
-+      ...(spec.agent === 'abyss' && deps.nativeChatPromptSuggestions
++      ...((spec.agent === 'abyss' || spec.agent === 'qoder-cn') && deps.nativeChatPromptSuggestions
 +        ? { abyssSuggestions: { enabled: deps.nativeChatPromptSuggestions, readers: new Set<string>() } }
 +        : {}),
        textTaskLaunch: {
