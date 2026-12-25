@@ -4,6 +4,18 @@
 
 ## Unreleased
 
+## 0.1.4 — 2026-12-26
+
+### Added
+
+- **ACP 네이티브 중간 스티어링 (`_session/steering`)**: `initialize` 응답에 `_meta.steering.supported: true`를 광고하고, 진행 중인 ACP 턴에 `_session/steering` 요청을 `AgentSession` 스티어링 큐로 즉시 주입(`outcome: "injected"`)한다. 유휴·종료·취소 상태에서는 `outcome: "promptRequired"`를 반환해 Orca 데스크톱·안드로이드 리모트에서 작업 중 메시지가 큐에 묶이지 않고 바로 방향을 전환하도록 한다.
+- **Orca `v1.4.322` 로컬 패치·서명·Qoder 심 확장**: `integrations/orca/abyss.patch`를 Orca `v1.4.322` 기준으로 리베이스하고 `reapply.py`가 영구 로컬 코드 서명 인증서(`Abyss Orca Local`)를 우선 사용하도록 갱신했다. `abyss`와 `qoder-cn` 모두 ACP `_session/steering` 및 네이티브 `_abyss/predict`(Tab 다음 입력 제안)를 지원하도록 확장했다.
+
+### Fixed
+
+- **ACP `session/cancel` 안정화**: preflight(`agent_start` 이전) 취소 레이스를 막고, 스트리밍·실행 중 취소로 발생한 예외가 `-32603` RPC 오류로 새지 않고 `{ stopReason: "cancelled" }`로 정상 정산되어 후속 `session/prompt`가 `session_busy` 없이 이어지도록 수정했다.
+- 상류 Step Code의 TUI 터미널 포커스 보고(DECSET 1004)·Kitty/alt-screen 수정과 `agent-core` 병렬 `stopTurn` 형제 도구 건너뛰기 수정을 포팅했다.
+
 ## 0.1.3 — 2026-12-25
 
 ### Added
