@@ -313,7 +313,11 @@ function withoutDeletedHeaders(headers: ProviderHeaders | undefined): Record<str
 }
 
 export interface AgentSessionConfig {
-	workspaceWriteRoot?: string;
+	/**
+	 * Confine built-in file mutations and Bash writes to an existing directory under cwd.
+	 * Pass `null` to disable write-scope confinement while keeping workspace test observation.
+	 */
+	workspaceWriteRoot?: string | null;
 	agent: Agent;
 	sessionManager: SessionManager;
 	settingsManager: SettingsManager;

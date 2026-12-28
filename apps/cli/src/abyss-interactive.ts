@@ -33,6 +33,7 @@ export async function createInteractiveHost(
 	yolo = false,
 	sudoPromptOverride?: SudoPromptOverride,
 	writeRoot?: string,
+	noWriteScope = false,
 ) {
 	const choices = catalog();
 	const id = predictor === null ? undefined : (predictor ?? choices.explicitPrediction);
@@ -57,6 +58,7 @@ export async function createInteractiveHost(
 			event,
 			activeSudoPromptOverride,
 			writeRoot,
+			noWriteScope,
 		);
 	const first = await create(manager, selected);
 	if (model && first.session.model && savedModel(manager, choices) !== selected)
@@ -196,6 +198,7 @@ export async function interactive(
 	yolo = false,
 	sudoPromptOverride?: SudoPromptOverride,
 	writeRoot?: string,
+	noWriteScope = false,
 ) {
 	const { controls, host, dispose } = await createInteractiveHost(
 		manager,
@@ -204,6 +207,7 @@ export async function interactive(
 		yolo,
 		sudoPromptOverride,
 		writeRoot,
+		noWriteScope,
 	);
 	try {
 		const ui = new InteractiveMode(

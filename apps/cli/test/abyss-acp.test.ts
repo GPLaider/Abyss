@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -10,7 +10,7 @@ import { expect, it } from "vitest";
 import product from "../../../package.json" with { type: "json" };
 import { shellWriteScopeAvailable } from "./support/shell-write-scope.ts";
 
-function mockClient(home: string, source = false, extraArgs: string[] = []) {
+function mockClient(home: string, source = false, extraArgs: string[] = [], extraEnv: Record<string, string> = {}) {
 	// Resolve workspace packages through the same source aliases as the development CLI.
 	const config = fileURLToPath(new URL("../../../tsconfig.json", import.meta.url));
 	const args = source
@@ -30,6 +30,7 @@ function mockClient(home: string, source = false, extraArgs: string[] = []) {
 			PATH: process.env.PATH,
 			ABYSS_HOME: home,
 			TSX_TSCONFIG_PATH: source ? config : undefined,
+			...extraEnv,
 		},
 	});
 	const exited = once(child, "exit");
@@ -858,3 +859,102 @@ it("auto-approves read-only inspection tools over ACP while still gating write t
 		rmSync(home, { recursive: true, force: true });
 	}
 }, 15000);
+
+it("allows out-of-workspace write and unconfined bash in ACP when --no-write-scope or ABYSS_NO_WRITE_SCOPE=1 is set", async () => {
+	for (const mode of ["flag", "env"] as const) {
+		const home = realpathSync(mkdtempSync(join(tmpdir(), `abyss-acp-noscope-${mode}-`)));
+		const cwd = join(home, "project");
+		mkdirSync(cwd, { recursive: true });
+		const outsideWrite = join(home, "outside-acp-write.txt");
+		const outsideBash = join(home, "outside-acp-bash.txt");
+		let calls = 0;
+		const server = createServer((req, res) => {
+			req.resume();
+			calls++;
+			res.writeHead(200, { "Content-Type": "text/event-stream" });
+			if (calls === 1) {
+				const tool = {
+					index: 0,
+					id: "call-w",
+					type: "function",
+					function: { name: "write", arguments: JSON.stringify({ path: outsideWrite, content: "acp-unconfined" }) },
+				};
+				res.end(
+					`data: ${JSON.stringify({ id: "r1", choices: [{ index: 0, delta: { role: "assistant", tool_calls: [tool] }, finish_reason: "tool_calls" }], usage: { prompt_tokens: 10, completion_tokens: 5 } })}\n\ndata: [DONE]\n\n`,
+				);
+				return;
+			}
+			if (calls === 2) {
+				const tool = {
+					index: 0,
+					id: "call-b",
+					type: "function",
+					function: {
+						name: "bash",
+						arguments: JSON.stringify({ command: `printf acp-bash > ${JSON.stringify(outsideBash)}` }),
+					},
+				};
+				res.end(
+					`data: ${JSON.stringify({ id: "r2", choices: [{ index: 0, delta: { role: "assistant", tool_calls: [tool] }, finish_reason: "tool_calls" }], usage: { prompt_tokens: 15, completion_tokens: 5 } })}\n\ndata: [DONE]\n\n`,
+				);
+				return;
+			}
+			res.end(
+				`data: ${JSON.stringify({ id: "r3", choices: [{ index: 0, delta: { role: "assistant", content: "done" }, finish_reason: "stop" }], usage: { prompt_tokens: 20, completion_tokens: 2 } })}\n\ndata: [DONE]\n\n`,
+			);
+		});
+		server.listen(0, "127.0.0.1");
+		await once(server, "listening");
+		const address = server.address();
+		if (!address || typeof address === "string") throw new Error("No loopback address");
+		writeFileSync(
+			join(home, "providers.json"),
+			JSON.stringify({
+				profiles: [
+					{
+						enabled: true,
+						id: "local",
+						api: "openai-completions",
+						baseUrl: `http://127.0.0.1:${address.port}`,
+						models: [{ id: "demo", contextWindow: 32000, maxTokens: 1024 }],
+					},
+				],
+			}),
+		);
+		const c = mockClient(
+			home,
+			true,
+			mode === "flag" ? ["--no-write-scope"] : [],
+			mode === "env" ? { ABYSS_NO_WRITE_SCOPE: "1" } : {},
+		);
+		try {
+			await c.start();
+			c.request(2, "session/new", { cwd, mcpServers: [] });
+			const { sessionId } = (await c.next()).result;
+			c.request(3, "session/set_config_option", { sessionId, configId: "model", value: "local/demo" });
+			expect((await c.next()).result).toBeDefined();
+			c.prompt(4, sessionId, "write and bash outside");
+			c.answer(await c.permission(sessionId), "allow");
+			// Wait for tool_call_update in_progress and completed before next permission
+			expect(await c.next()).toMatchObject({
+				method: "session/update",
+				params: { sessionId, update: { sessionUpdate: "tool_call_update", status: "in_progress" } },
+			});
+			expect(await c.next()).toMatchObject({
+				method: "session/update",
+				params: { sessionId, update: { sessionUpdate: "tool_call_update", status: "completed" } },
+			});
+			c.answer(await c.permission(sessionId), "allow");
+			const end = await c.until(4);
+			expect(end.frame.result).toMatchObject({ stopReason: "end_turn" });
+			expect(readFileSync(outsideWrite, "utf8")).toBe("acp-unconfined");
+			expect(readFileSync(outsideBash, "utf8")).toBe("acp-bash");
+			await c.close();
+		} finally {
+			if (c.child.exitCode === null) c.child.kill();
+			server.closeAllConnections();
+			server.close();
+			rmSync(home, { recursive: true, force: true });
+		}
+	}
+}, 30000);

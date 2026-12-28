@@ -19,17 +19,18 @@ import { finalVerification } from "./abyss-verification.ts";
 import { abyssBanner, BRAND_COLUMNS, whale } from "./shared/abyss-brand.ts";
 
 const usage = `사용법
-  abyss [--persistent] [--yolo] [--write-root 폴더] [--model 공급자/모델] [--sudoprompt 파일] [--sudoprompt-mode append|replace] [--usage] [--resume 세션ID] 질문
-  abyss -i [--persistent] [--yolo] [--write-root 폴더] [--model 공급자/모델] [--sudoprompt 파일] [--sudoprompt-mode append|replace] [--predict 공급자/모델 | --no-predict] [--resume 세션ID] [질문]
+  abyss [--persistent] [--yolo] [--write-root 폴더] [--no-write-scope] [--model 공급자/모델] [--sudoprompt 파일] [--sudoprompt-mode append|replace] [--usage] [--resume 세션ID] 질문
+  abyss -i [--persistent] [--yolo] [--write-root 폴더] [--no-write-scope] [--model 공급자/모델] [--sudoprompt 파일] [--sudoprompt-mode append|replace] [--predict 공급자/모델 | --no-predict] [--resume 세션ID] [질문]
   abyss --usage --resume 세션ID
   abyss --models [--refresh 공급자]
   abyss --sudoprompt-reset
-  abyss acp [--home 절대경로] [--write-root 폴더] [--persistent]
+  abyss acp [--home 절대경로] [--write-root 폴더] [--no-write-scope] [--persistent]
 
 Tab 제안 수락 · Enter 전송 또는 추가 지시 · Esc 중단 · /exit 종료
 /model 모델 선택 · /connect 공급자·API 키 연결 · /sudoprompt 시스템 프롬프트 편집 · /persistent Persistent 모드 전환 · /hotkeys 단축키
 --yolo 또는 /yolo 사용 시 확인 없이 셸 명령과 파일 변경을 실행합니다.
 --write-root 폴더 또는 ABYSS_WRITE_ROOT로 파일·셸 쓰기를 작업 폴더의 기존 하위 폴더로 제한합니다.
+--no-write-scope 또는 ABYSS_NO_WRITE_SCOPE=1로 파일·셸 쓰기 범위 제한과 셸 샌드박스를 비활성화합니다.
 기본 쓰기 범위는 현재 작업 폴더입니다. /ask로 승인 요청을 복원하세요.
 기본 모의 모델은 오프라인으로 실행됩니다. 공급자 설정은 providers.json 또는 /connect에서 관리합니다.
 저장된 모델로 다시 시작하거나 세션을 재개하면 모델 호출과 자동완성에 요금이 발생할 수 있습니다.
@@ -44,6 +45,7 @@ async function runTurn(
 	yolo: boolean,
 	sudoPrompt?: SudoPromptOverride,
 	writeRoot?: string,
+	noWriteScope = false,
 ) {
 	const { session, finish, wasDenied } = await createAbyssTurn(
 		sessionManager,
@@ -56,6 +58,7 @@ async function runTurn(
 		undefined,
 		sudoPrompt,
 		writeRoot,
+		noWriteScope,
 	);
 	try {
 		await session.prompt(prompt, { expandPromptTemplates: false });
@@ -82,13 +85,15 @@ async function runTurn(
 async function main() {
 	if (
 		process.argv[2] === "acp" &&
-		(process.argv.length === 3 || ["--home", "--write-root", "--persistent"].includes(process.argv[3]))
+		(process.argv.length === 3 ||
+			["--home", "--write-root", "--no-write-scope", "--persistent"].includes(process.argv[3]))
 	) {
 		const { values } = parseArgs({
 			args: process.argv.slice(3),
 			options: {
 				home: { type: "string" },
 				"write-root": { type: "string" },
+				"no-write-scope": { type: "boolean" },
 				persistent: { type: "boolean" },
 			},
 		});
@@ -98,12 +103,13 @@ async function main() {
 			process.env.ABYSS_HOME = values.home;
 		}
 		const { runAcp } = await import("./abyss-acp.ts");
-		return runAcp(choices, values["write-root"], !!values.persistent);
+		return runAcp(choices, values["write-root"], !!values.persistent, !!values["no-write-scope"]);
 	}
 	const { values, positionals } = parseArgs({
 		options: {
 			yolo: { type: "boolean" },
 			"write-root": { type: "string" },
+			"no-write-scope": { type: "boolean" },
 			interactive: { type: "boolean", short: "i" },
 			predict: { type: "string" },
 			"no-predict": { type: "boolean" },
@@ -185,6 +191,7 @@ async function main() {
 					!!values.yolo,
 					sudoPromptOverride,
 					values["write-root"],
+					!!values["no-write-scope"],
 				);
 			};
 			if (values.resume !== undefined) return withSavedSession(cwd, values.resume, run);
@@ -219,6 +226,7 @@ async function main() {
 			!!values.yolo,
 			sudoPromptOverride,
 			values["write-root"],
+			!!values["no-write-scope"],
 		);
 	};
 	if (values.resume === undefined) return run(createAbyssSession(cwd));

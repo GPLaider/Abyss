@@ -102,8 +102,11 @@ export interface CreateAgentSessionOptions {
 	excludeTools?: string[];
 	/** Custom tools to register (in addition to built-in tools). */
 	customTools?: ToolDefinition[];
-	/** Confine built-in file mutations and Bash writes to an existing directory under cwd. */
-	workspaceWriteRoot?: string;
+	/**
+	 * Confine built-in file mutations and Bash writes to an existing directory under cwd.
+	 * Pass `null` to disable write-scope confinement while keeping workspace test observation.
+	 */
+	workspaceWriteRoot?: string | null;
 
 	/** Resource loader. When omitted, DefaultResourceLoader is used. */
 	resourceLoader?: ResourceLoader;

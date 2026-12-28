@@ -22,7 +22,7 @@ import {
 	Type,
 } from "@abyss/providers";
 import lockfile from "proper-lockfile";
-import { type Approval, fileGrant, workspaceWriteRoot } from "./abyss-approval.ts";
+import { type Approval, fileGrant, isWriteScopeDisabled, workspaceWriteRoot } from "./abyss-approval.ts";
 import { abyssHome, type Catalog, catalog, fakeId, selectedProvider } from "./abyss-catalog.ts";
 import { defaultResponseGuidance } from "./abyss-guidelines.ts";
 import { attachPersistentReminders, isPersistentEnabled, PERSISTENT_INSTRUCTIONS } from "./abyss-persistent.ts";
@@ -214,6 +214,7 @@ export async function createAbyssTurn(
 	sessionStartEvent?: SessionStartEvent,
 	sudoPromptOverride?: SudoPromptOverride,
 	writeRoot?: string,
+	noWriteScope = false,
 ) {
 	const agentDir = abyssHome();
 	const cwd = sessionManager.getCwd();
@@ -303,7 +304,12 @@ export async function createAbyssTurn(
 	});
 	const result = await createAgentSession({
 		sessionStartEvent,
-		workspaceWriteRoot: mode === "chat" ? undefined : workspaceWriteRoot(sessionManager, writeRoot),
+		workspaceWriteRoot:
+			mode === "chat"
+				? undefined
+				: isWriteScopeDisabled(noWriteScope)
+					? null
+					: workspaceWriteRoot(sessionManager, writeRoot),
 		modelRequestObserver: {
 			onRequestCompleted: (request) => (compaction ?? usage).observer.onRequestCompleted?.(request),
 		},

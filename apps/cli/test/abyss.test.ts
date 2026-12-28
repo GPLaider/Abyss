@@ -24,6 +24,8 @@ it("runs a fake tool turn and resumes only the requested workspace session acros
 		expect(help.status, help.stderr).toBe(0);
 		expect(help.stdout).toContain("ABYSS");
 		expect(help.stdout).toContain("사용법");
+		expect(help.stdout).toContain("--no-write-scope");
+		expect(help.stdout).toContain("ABYSS_NO_WRITE_SCOPE");
 		expect(help.stdout).not.toMatch(/Interactive:|Usage:|accepts a suggestion/);
 		expect(help.stdout).toContain(" ● ");
 		expect(help.stdout).not.toMatch(/Step Code|STEP CODE/);

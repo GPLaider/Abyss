@@ -4,7 +4,7 @@ import { createInterface } from "node:readline";
 import { isDeepStrictEqual } from "node:util";
 import { type AgentSession, isToolCommandFailure, type SessionManager, STEPCODE_VERSION } from "@abyss/coding-agent";
 import { contentText } from "@abyss/providers";
-import { workspaceWriteRoot } from "./abyss-approval.ts";
+import { isWriteScopeDisabled, workspaceWriteRoot } from "./abyss-approval.ts";
 import { type Catalog, catalog } from "./abyss-catalog.ts";
 import { isPersistentEnabled, setPersistentEnabled } from "./abyss-persistent.ts";
 import { predictionTarget, predictNext } from "./abyss-prediction.ts";
@@ -152,10 +152,12 @@ class AcpHost {
 	private readonly choices: Catalog;
 	private readonly writeRoot?: string;
 	private readonly defaultPersistent: boolean;
-	constructor(choices: Catalog, writeRoot?: string, defaultPersistent = false) {
+	private readonly noWriteScope: boolean;
+	constructor(choices: Catalog, writeRoot?: string, defaultPersistent = false, noWriteScope = false) {
 		this.choices = choices;
 		this.writeRoot = writeRoot;
 		this.defaultPersistent = defaultPersistent;
+		this.noWriteScope = noWriteScope;
 	}
 	private initialized = false;
 	private readonly sessions = new Map<string, Attached>();
@@ -246,6 +248,11 @@ class AcpHost {
 			undefined,
 			500,
 			mode === "chat" ? "chat" : "agent",
+			undefined,
+			undefined,
+			undefined,
+			this.writeRoot,
+			this.noWriteScope,
 		);
 		turn.session = session;
 		let stopping: Promise<void> | undefined;
@@ -463,6 +470,7 @@ class AcpHost {
 			const metaPersistent = object(params._meta) ? params._meta["abyss/persistent"] : undefined;
 			requireParam(metaPersistent === undefined || typeof metaPersistent === "boolean");
 			const bindRoot = (manager: SessionManager) => {
+				if (isWriteScopeDisabled(this.noWriteScope)) return;
 				try {
 					workspaceWriteRoot(manager, this.writeRoot, writeRoot);
 				} catch {
@@ -660,8 +668,8 @@ class AcpHost {
 	}
 }
 
-export async function runAcp(choices: Catalog, writeRoot?: string, defaultPersistent = false) {
-	const host = new AcpHost(choices, writeRoot, defaultPersistent);
+export async function runAcp(choices: Catalog, writeRoot?: string, defaultPersistent = false, noWriteScope = false) {
+	const host = new AcpHost(choices, writeRoot, defaultPersistent, noWriteScope);
 	const input = createInterface({ input: process.stdin, crlfDelay: Infinity });
 	const pending = new Set<Promise<void>>();
 	const close = () => {

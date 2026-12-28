@@ -7,6 +7,13 @@ export type Approval = boolean | "repeat";
 
 const scopeEntry = "abyss.writeRoot";
 
+/** Opt-in escape hatch to disable workspace write-scope restrictions and shell sandboxing. */
+export function isWriteScopeDisabled(flag = false, env: NodeJS.ProcessEnv = process.env): boolean {
+	if (flag) return true;
+	const raw = env.ABYSS_NO_WRITE_SCOPE?.trim().toLowerCase();
+	return raw === "1" || raw === "true" || raw === "yes";
+}
+
 function nested(parent: string, child: string) {
 	const rel = relative(parent, child);
 	return !isAbsolute(rel) && rel !== ".." && !rel.startsWith(`..${sep}`);

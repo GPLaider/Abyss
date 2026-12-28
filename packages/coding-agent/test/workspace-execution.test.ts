@@ -301,3 +301,28 @@ it("ignores the scoped Bash tool's own temporary directories", async () => {
 	writeFileSync(join(cwd, "input.txt"), "one");
 	expect(await inputSnapshot(cwd)).not.toBe(before);
 });
+
+it("runs unconfined file and shell operations when writeRoot is null without requiring a sandbox launcher", async () => {
+	const unconfined = new WorkspaceExecution(cwd, null, home, () => "unconfined");
+	const outsideDir = join(home, "outside-config");
+	const outsideFile = join(outsideDir, "settings.txt");
+	expect(unconfined.preflight("write", { path: outsideFile })).toBeUndefined();
+	expect(unconfined.preflight("edit", { path: outsideFile })).toBeUndefined();
+	const defs = new Map(unconfined.definitions().map((def) => [def.name, wrapToolDefinition(def)]));
+	const write = defs.get("write");
+	const edit = defs.get("edit");
+	const bash = defs.get("bash");
+	if (!write || !edit || !bash) throw new Error("missing tools");
+	await write.execute("w1", { path: outsideFile, content: "before value" });
+	expect(readFileSync(outsideFile, "utf8")).toBe("before value");
+	await edit.execute("e1", { path: outsideFile, edits: [{ oldText: "before", newText: "after" }] });
+	expect(readFileSync(outsideFile, "utf8")).toBe("after value");
+	const bashOut = join(outsideDir, "from-bash.txt");
+	const res = await bash.execute("b1", {
+		command: `printf shell-ok > ${JSON.stringify(bashOut)} && printf '%s' "\${TMPDIR:-}"`,
+	});
+	expect(res.details).toMatchObject({ execution: { status: "exited", exitCode: 0 } });
+	expect(readFileSync(bashOut, "utf8")).toBe("shell-ok");
+	const text = res.content[0]?.type === "text" ? res.content[0].text : "";
+	expect(text).not.toContain(workspaceTempPrefix);
+});

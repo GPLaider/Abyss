@@ -13,7 +13,7 @@ import { join } from "node:path";
 import { SessionManager } from "@abyss/coding-agent";
 import { contentText } from "@abyss/providers";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { workspaceWriteRoot } from "../src/abyss-approval.ts";
+import { isWriteScopeDisabled, workspaceWriteRoot } from "../src/abyss-approval.ts";
 import { shellWriteScopeAvailable } from "./support/shell-write-scope.ts";
 import { catalog } from "../src/abyss-catalog.ts";
 import { createAbyssTurn, withNewSession, withSavedSession } from "../src/abyss-runtime.ts";
@@ -49,6 +49,7 @@ beforeEach(() => {
 	for (const key of ["HOME", "USERPROFILE", "ABYSS_HOME"]) vi.stubEnv(key, home);
 	vi.stubEnv("ABYSS_OPENGATEWAY", "0");
 	vi.stubEnv("ABYSS_WRITE_ROOT", undefined);
+	vi.stubEnv("ABYSS_NO_WRITE_SCOPE", undefined);
 	vi.stubGlobal(
 		"fetch",
 		vi.fn(async () => response("끝")),
@@ -248,5 +249,82 @@ it("compares explicit units and ratios with the current turn and appends feedbac
 		expect(finalVerification(session.messages)).toBeUndefined();
 	} finally {
 		session.dispose();
+	}
+});
+
+it("parses ABYSS_NO_WRITE_SCOPE and --no-write-scope opt-in values", () => {
+	expect(isWriteScopeDisabled(false, {})).toBe(false);
+	for (const val of ["", "0", "false", "no", "off"]) {
+		expect(isWriteScopeDisabled(false, { ABYSS_NO_WRITE_SCOPE: val })).toBe(false);
+	}
+	for (const val of ["1", "true", "TRUE", "yes", "YES", " 1 "]) {
+		expect(isWriteScopeDisabled(false, { ABYSS_NO_WRITE_SCOPE: val })).toBe(true);
+	}
+	expect(isWriteScopeDisabled(true, {})).toBe(true);
+	expect(isWriteScopeDisabled(true, { ABYSS_NO_WRITE_SCOPE: "0" })).toBe(true);
+});
+
+it("allows out-of-workspace edit, write, and unconfined bash only when opted into no-write-scope", async () => {
+	const outsideDefault = join(home, "blocked-default.txt");
+	const defaultApprove = vi.fn(async () => true);
+	const confined = await createAbyssTurn(
+		SessionManager.inMemory(cwd),
+		"",
+		catalog(),
+		"mock/local",
+		undefined,
+		"interactive",
+		defaultApprove,
+	);
+	try {
+		vi.mocked(fetch).mockResolvedValueOnce(response("write", { path: outsideDefault, content: "nope" }));
+		await confined.session.prompt("write outside");
+		expect(defaultApprove).not.toHaveBeenCalled();
+		expect(existsSync(outsideDefault)).toBe(false);
+	} finally {
+		confined.session.dispose();
+	}
+
+	for (const mode of ["flag", "env"] as const) {
+		vi.stubEnv("ABYSS_NO_WRITE_SCOPE", mode === "env" ? "1" : undefined);
+		const outsideDir = join(home, `unconfined-${mode}`);
+		const outsideFile = join(outsideDir, "config.txt");
+		const bashFile = join(outsideDir, "bash.txt");
+		const execFile = join(outsideDir, "exec.txt");
+		const approve = vi.fn(async () => true);
+		const { session } = await createAbyssTurn(
+			SessionManager.inMemory(cwd),
+			"",
+			catalog(),
+			"mock/local",
+			undefined,
+			"interactive",
+			approve,
+			undefined,
+			undefined,
+			undefined,
+			mode === "flag",
+		);
+		try {
+			vi.mocked(fetch)
+				.mockResolvedValueOnce(response("write", { path: outsideFile, content: "alpha" }))
+				.mockResolvedValueOnce(response("edit", { path: outsideFile, edits: [{ oldText: "alpha", newText: "beta" }] }))
+				.mockResolvedValueOnce(
+					response("bash", {
+						command: `printf ok > ${JSON.stringify(bashFile)} && printf '%s' "\${TMPDIR:-}"`,
+					}),
+				);
+			await session.prompt("unconfined ops");
+			expect(approve).toHaveBeenCalledTimes(3);
+			expect(readFileSync(outsideFile, "utf8")).toBe("beta");
+			expect(readFileSync(bashFile, "utf8")).toBe("ok");
+			const bashResult = session.messages.filter((m) => m.role === "toolResult").at(-1);
+			expect(bashResult && contentText(bashResult.content)).not.toContain(".abyss-tmp-");
+			const execResult = await session.executeBash(`printf exec-ok > ${JSON.stringify(execFile)}`);
+			expect(execResult.exitCode).toBe(0);
+			expect(readFileSync(execFile, "utf8")).toBe("exec-ok");
+		} finally {
+			session.dispose();
+		}
 	}
 });

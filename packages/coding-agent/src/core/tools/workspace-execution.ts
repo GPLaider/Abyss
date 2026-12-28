@@ -5,7 +5,13 @@ import { dirname, join } from "node:path";
 import { Type } from "typebox";
 import { stripAnsi } from "../../utils/ansi.ts";
 import type { ToolDefinition } from "../extensions/types.ts";
-import { type BashOperations, type BashRenderState, type BashToolDetails, createBashToolDefinition } from "./bash.ts";
+import {
+	type BashOperations,
+	type BashRenderState,
+	type BashToolDetails,
+	createBashToolDefinition,
+	createLocalBashOperations,
+} from "./bash.ts";
 import { appendCommandOutputFooter, splitCommandOutputFooter } from "./command-outcome.ts";
 import { createEditToolDefinition } from "./edit.ts";
 import type { ToolDef } from "./index.ts";
@@ -138,18 +144,22 @@ export class WorkspaceExecution {
 	private readonly cwd: string;
 	private readonly agentDir: string;
 	private readonly sessionId: () => string;
-	private readonly writes: WorkspaceWrites;
+	private readonly writes?: WorkspaceWrites;
 	readonly shell: BashOperations;
 	private readonly recent = new Map<string, Observation>();
 	private readonly running = new Map<string, Promise<void>>();
 	private revision = 0;
 
-	constructor(cwd: string, root: string, agentDir: string, sessionId: () => string) {
+	constructor(cwd: string, root: string | null, agentDir: string, sessionId: () => string) {
 		this.cwd = cwd;
 		this.agentDir = agentDir;
 		this.sessionId = sessionId;
-		this.writes = new WorkspaceWrites(cwd, root);
-		this.shell = this.writes.shell(agentDir);
+		if (root !== null) {
+			this.writes = new WorkspaceWrites(cwd, root);
+			this.shell = this.writes.shell(agentDir);
+		} else {
+			this.shell = createLocalBashOperations({ agentDir });
+		}
 	}
 
 	get outputDirectory() {
@@ -163,6 +173,10 @@ export class WorkspaceExecution {
 	}
 
 	preflight(name: string, args: unknown): string | undefined {
+		if (!this.writes) {
+			if (name === "edit" || name === "write") this.reset();
+			return;
+		}
 		if (name === "powershell") return "쓰기 범위가 설정된 세션에서는 PowerShell을 실행할 수 없습니다.";
 		if (name !== "edit" && name !== "write") return;
 		if (!args || typeof args !== "object" || !("path" in args) || typeof args.path !== "string")
@@ -176,6 +190,9 @@ export class WorkspaceExecution {
 	}
 
 	definitions(): ToolDef[] {
+		if (!this.writes) {
+			return [createWriteToolDefinition(this.cwd), createEditToolDefinition(this.cwd), this.bash()];
+		}
 		return [
 			createWriteToolDefinition(this.cwd, { operations: this.writes.writer }),
 			createEditToolDefinition(this.cwd, { operations: this.writes.edit }),
