@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+## 0.1.5 — 2027-01-02
+
 ### Added
 
 - **선택적 쓰기 범위 제한 비활성화 (`--no-write-scope` / `ABYSS_NO_WRITE_SCOPE`)**: 기본 쓰기 범위 제한은 그대로 유지하면서, 명시적으로 `--no-write-scope`(`abyss`, `abyss -i`, `abyss acp`) 또는 `ABYSS_NO_WRITE_SCOPE=1`(`true`, `yes` 포함)을 설정한 경우 `edit`·`write`의 작업 폴더 제한과 `bash`의 `bwrap`/`sandbox-exec` 샌드박스를 비활성화한다. [쓰기 범위와 승인](ARCHITECTURE.md#쓰기-범위와-승인)
